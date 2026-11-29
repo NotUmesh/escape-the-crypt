@@ -78,7 +78,8 @@ test.describe('the four newer lock types', () => {
     const question = await open(page, 'combination-dial', mode);
     const value = Number(payloadOf(question)['exactValue']);
     await setWheels(page, value, mode);
-    await expect(typedEntry(page)).toHaveValue(String(value));
+    // The wheels write all three digits, including the leading zero for port 80.
+    await expect(typedEntry(page)).toHaveValue(String(value).padStart(3, '0'));
     if (mode === 'tap') await expectTouchTargets(page);
     await finish(page, question, mode);
   });
