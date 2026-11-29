@@ -13,6 +13,7 @@ The code, specs, tests, hooks and steering in this repository were built primari
 | Lock close-ups (`locks/<lock>/closed|open.webp` and `@2x`) | 24 WebP images | Rendered in Blender (Cycles) by the author, set up with Claude through the Blender MCP | Author's own work | Re-rendered Nov 28 (R2): lock framed in the left 60%, right 40% dark for the question panel |
 | Desk menu, desktop and mobile (`desk/desktop/*.webp`, `desk/mobile/*.webp`, `desk/scene.json`) | 31 WebP layers + JSON | Rendered in Blender (Cycles) by the author, set up with Claude through the Blender MCP | Author's own work | Nov 28 (R3): background without props, five prop layers with hover variants, window lightning pass and window ghost silhouette |
 | Title loop and push-in clips (`motion/title*`, `motion/to-desk*`) | WebM, MP4 and poster WebP | Rendered in Blender (Cycles) by the author, set up with Claude through the Blender MCP | Author's own work | Nov 29 (R4): 6 s seamless title loop over the desk, 2 s push-in ending on the desk-menu frame |
+| Stairway wait loop (`motion/stairs-loop*`) | WebM, MP4 and poster WebP | Rendered in Blender (Cycles) by the author, set up with Claude through the Blender MCP | Author's own work | Nov 29 (R5): 8 s seamless descent down the desk-scene spiral stair; right third (desktop) / bottom third (mobile) kept dark for the progress card |
 
 All interface elements (panels, buttons, text, candles' glow, grain, vignette, ghost wisps, the sigil outline) are drawn in code, not generated.
 
