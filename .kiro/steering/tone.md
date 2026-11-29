@@ -19,6 +19,6 @@ description: Voice and wording for any user-facing copy, UI text, feedback messa
 
 ## Don't
 - Mock, scold or shame the learner, ever.
-- Use horror that frightens: no gore, threats or jump-scare language.
+- Frighten through shock. Horror comes through consequence and story (scholars who stopped remembering, a crypt that keeps what you forget, ghosts that follow you). Old, dried stains are fine; no fresh gore, no threats aimed at the learner, no jump-scare language.
 - Overclaim accuracy or learning results (see `evidence-and-honesty.md`).
 - Use jargon in UI copy: say "question", not "item"; "challenge", not "dispute ticket".

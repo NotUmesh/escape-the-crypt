@@ -6,7 +6,13 @@ fileMatchPattern: ["apps/web/src/**/*.tsx", "apps/web/src/**/*.css", "apps/web/p
 # Design system: the desk and the crypt (final)
 
 ## The core metaphor
-Light is progress. The crypt starts cold teal and dark; every correct answer lights a candle, and gold appears only where a candle is lit. Mistakes summon ghosts; they never make anything harder to see or use. Mood: darker and ominous, never scary.
+Light is progress. The crypt starts cold teal and dark; every correct answer lights a candle, and gold appears only where a candle is lit. Mistakes summon ghosts that follow you until you recall what you missed; they never make anything harder to see or use.
+
+## Dread, not shock
+The mood is dread: a cold place that remembers you, a figure in the window, ghosts that follow. Never shock.
+- Lightning: one soft event at a time (flicker, flash, afterglow) every 10–20 s; never more than 3 flashes in any second; the brightest frame is soft, never pure white; off under reduced motion.
+- Ghost sweeps are quick (about 0.5 s), translucent and never block input or cover text.
+- No screen shake, no sudden loud sounds, no screams or stingers, no time pressure, no jump scares.
 
 ## Two places
 - **Desk (above):** warm, candle-lit study. Home screen, the book stack of saved crypts (device-local), bringing notes, the Autopsy.
@@ -49,12 +55,12 @@ A candle inside a keyhole. Used for the logo, the exit door and the favicon.
 
 ## Motion (the named moments)
 Title animation · camera move onto the desk · candle snuff → descent into the crypt · candle lighting · ghost rising · lock opening (≤600ms) · final door opening · ghost laid to rest · quill writing the Autopsy.
-- No flashing, no jump scares, no screen shake.
+- Flashing only as described in "Dread, not shock"; no jump scares, no screen shake.
 - `prefers-reduced-motion`: replace motion with fades or instant state changes, remove flicker and parallax.
 - Every transition can be skipped and never blocks input for more than 1s.
 
 ## Sound
-Optional, off by default, CC0 only, never required to understand anything.
+Starts after the first click, on by default, with a visible Sound toggle on the title and in the Menu (remembered). Quiet and low ("Dread, not shock"). CC0 or self-made only, logged in `ASSETS.md`. Never required to understand anything: everything a sound signals is also shown.
 
 ## Components
 Use native `button`, `input`, `textarea` and `form` elements styled to theme. Don't rebuild them from `div`s.

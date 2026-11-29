@@ -1,5 +1,7 @@
 # Handoff: art chat (Blender), from Nov 28
 
+> **Superseded on Nov 29** by `handoff-art-nov29.md`, `plan-nov29.md` and `asset-contract.md` v2.0. Kept for background; where they disagree, the Nov 29 docs win.
+
 > Copied into the repo on Nov 28 so the code chat can read the art plan and its constraints. Section 7.4 below matters to the code chat: the lock overlay always puts the parchment panel on the **right**.
 
 The art chat produces the rendered art for **Escape the Crypt** with the author, through the Blender MCP on computer 1. The contract is `docs/briefs/asset-contract.md` (v1.6) plus the additions in section 4.
