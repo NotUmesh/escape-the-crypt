@@ -52,6 +52,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
   const [openSlotId, setOpenSlotId] = useState<string | null>(null);
   const [statusText, setStatusText] = useState<string>('');
   const [hasOpenedLock, setHasOpenedLock] = useState(false);
+  const [enteredRoomId, setEnteredRoomId] = useState<string | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
   const room = state.rooms.find((r) => r.roomId === state.currentRoomId);
@@ -72,6 +73,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
   useEffect(() => {
     if (shownRoom.current === state.currentRoomId) return;
     shownRoom.current = state.currentRoomId;
+    setEnteredRoomId(state.currentRoomId);
     titleRef.current?.focus();
   }, [state.currentRoomId]);
   const ghosts = drawnGhosts(state);
@@ -174,7 +176,8 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
 
   return (
     <section className="room-screen" aria-labelledby="room-screen-title">
-      <div className={`room-screen__scene${hasStage ? ' room-screen__scene--full-bleed' : ''}`}>
+      <div className={`room-screen__scene${hasStage ? ' room-screen__scene--full-bleed' : ''}`}
+        data-room-entered={enteredRoomId !== null && enteredRoomId === state.currentRoomId ? 'true' : undefined}>
         <header className="costume-stone room-screen__hud">
           <h1 id="room-screen-title" className="room-screen__title" ref={titleRef} tabIndex={-1}>
             {room === undefined ? '' : roomDisplayName(roomIndex)}

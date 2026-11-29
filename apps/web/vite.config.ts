@@ -35,13 +35,12 @@ function workerOriginHeaders(rawOrigin: string | undefined, outDir: string): Plu
 }
 export default defineConfig(({ mode }) => {
   const workerUrl = loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "VITE_").VITE_WORKER_URL;
-  const introClips = ["title", "to-desk"].flatMap((clip) =>
-    ["webm", "mp4"].map((format) => `${clip}.${format}`)
-      .filter((file) => existsSync(new URL(`./public/art/motion/${file}`, import.meta.url))),
-  );
+  const motionFiles = ["title.webm", "title.mp4", "to-desk.webm", "to-desk.mp4",
+    "stairs-loop.webm", "stairs-loop.mp4", "stairs-loop-poster.webp"]
+    .filter((file) => existsSync(new URL(`./public/art/motion/${file}`, import.meta.url)));
   return {
   plugins: [react(), workerOriginHeaders(workerUrl, mode === "e2e" ? "dist-e2e" : "dist")],
-  define: { __INTRO_CLIPS__: JSON.stringify(introClips) },
+  define: { __MOTION_FILES__: JSON.stringify(motionFiles) },
   worker: { format: "es" },
   preview: { headers: pagesHeaders(workerUrl) },
   build: {

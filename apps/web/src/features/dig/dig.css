@@ -1,4 +1,4 @@
-/* The dig: a code-drawn cavern behind one solid panel. Colours from tokens only. */
+/* The dig: decorative stairs or cavern behind one solid panel. Colours from tokens only. */
 .dig {
   position: relative;
   min-height: 100svh;
@@ -37,6 +37,31 @@
 }
 .dig__panel > * {
   margin: 0;
+}
+.dig__motion {
+  justify-self: start;
+}
+.dig__stage-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.dig__stage-video[data-playing='false'] {
+  opacity: 0;
+}
+@media (min-width: 64rem) {
+  .dig--stairs .dig__content {
+    justify-items: end;
+    padding-inline: clamp(1rem, 3vw, 3rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dig__stage-video {
+    display: none;
+  }
 }
 .dig__fact {
   display: flex;

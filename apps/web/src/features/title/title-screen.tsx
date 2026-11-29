@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
+import { motionSources } from '../motion-art';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
 import './title-screen.css';
 
-// Vite lists only the optional clips present in public/art/motion at build time.
-declare const __INTRO_CLIPS__: readonly string[];
-
-const clips = typeof __INTRO_CLIPS__ === 'undefined' ? [] : __INTRO_CLIPS__;
-const sources = (clip: 'title' | 'to-desk') => clips.filter((file) => file.startsWith(`${clip}.`));
-const loopSources = sources('title');
-const transitionSources = sources('to-desk');
+const loopSources = motionSources('title');
+const transitionSources = motionSources('to-desk');
 
 export function TitleScreen({ baseUrl, onDone }: {
   readonly baseUrl: string;
@@ -78,7 +74,7 @@ export function TitleScreen({ baseUrl, onDone }: {
           <button type="button" className="fh-button" onClick={onDone}>{copy.skip}</button>
           {canLoop && !leaving ? (
             <button type="button" className="fh-button" onClick={() => setStopped((value) => !value)}>
-              {stopped ? copy.playMotion : copy.stopMotion}
+              {stopped ? FRONT_OF_HOUSE_COPY.motion.play : FRONT_OF_HOUSE_COPY.motion.stop}
             </button>
           ) : null}
         </div>

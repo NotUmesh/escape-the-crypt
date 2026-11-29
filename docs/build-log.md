@@ -1,5 +1,8 @@
 # Build log
 
+## Costume Step 6
+- The generation wait uses the stairs loop and still when shipped, with the cavern as the fallback. Reduced motion uses a still; the progress card, announcements, Cancel and first-room descent are unchanged. Moving between rooms fades the artwork without covering the HUD or blocking controls.
+
 ## Costume Step 5
 - First visits open a poster-backed title with a stone heading, three parchment cards, and Enter or Skip. Leaving the intro remembers the choice and focuses the desk heading; direct links still open the notes book. The build uses title and push-in clips only when they ship. Reduced motion uses the poster and enters the desk immediately.
 

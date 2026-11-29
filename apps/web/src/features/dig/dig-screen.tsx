@@ -1,11 +1,12 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { GENERATION_COPY } from '@escape-the-crypt/core';
 import { FRONT_OF_HOUSE_COPY, formatElapsed } from '@escape-the-crypt/core';
 import { isGenerating } from '../generate/generation-flow';
 import type { GenerationState } from '../generate/generation-flow';
 import { GenerationNotice } from '../generate/generation-notice';
-import { Cavern } from './cavern';
+import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
+import { DigBackdrop, HAS_STAIRS_ART, STAIRS_SOURCES } from './dig-backdrop';
 import { activeStageMessage, digStageRows } from './dig-stages';
 import type { DigStageInput } from './dig-stages';
 import { DigStageList } from './dig-stage-list';
@@ -27,14 +28,18 @@ export interface DigScreenProps {
 }
 
 /**
- * Generation progress over a dark cavern. Text sits on one solid panel. It shows the real elapsed
- * time, the real size of the notes, and the pipeline stages when the job reports them. There is no
+ * Generation progress over the stairs or the fallback cavern. One solid panel shows real elapsed
+ * time, the size of the notes, and pipeline stages when the job reports them. There is no
  * percentage, because nothing reports one. The progress sentence and Cancel come from the existing
  * `GenerationNotice`, so the text, the test ids and the focus on arrival are unchanged.
  */
 export function DigScreen({ state, onCancel, notes, stages, announce, now }: DigScreenProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY.dig;
   const generating = isGenerating(state);
+  const reducedMotion = usePrefersReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [clipFailed, setClipFailed] = useState(false);
+  const canPlay = generating && !reducedMotion && !clipFailed && STAIRS_SOURCES.length > 0;
   const seconds = useElapsed(generating, now);
   const minutes = Math.floor(seconds / 60);
   const labelId = useId();
@@ -58,8 +63,8 @@ export function DigScreen({ state, onCancel, notes, stages, announce, now }: Dig
   }, [generating, activeId, announce]);
 
   return (
-    <div className="dig" data-testid="dig-screen">
-      <Cavern />
+    <div className={`dig${HAS_STAIRS_ART ? ' dig--stairs' : ''}`} data-testid="dig-screen">
+      <DigBackdrop play={canPlay && !paused} onClipFailed={() => setClipFailed(true)} />
       <main className="dig__content">
         <section className="fh-panel dig__panel" aria-labelledby={labelId}>
           <h1 className="fh-title" id={labelId}>
@@ -76,6 +81,11 @@ export function DigScreen({ state, onCancel, notes, stages, announce, now }: Dig
             <span>{copy.notes}</span> <span>{copy.notesStats(notes.pieces, notes.words)}</span>
           </p>
           <DigStageList stages={stages} />
+          {canPlay ? (
+            <button type="button" className="dig__motion" onClick={() => setPaused((value) => !value)}>
+              {paused ? FRONT_OF_HOUSE_COPY.motion.play : FRONT_OF_HOUSE_COPY.motion.stop}
+            </button>
+          ) : null}
         </section>
       </main>
     </div>

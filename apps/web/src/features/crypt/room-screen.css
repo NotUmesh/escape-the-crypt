@@ -197,3 +197,21 @@
     width: 100%;
   }
 }
+
+/* Only the scenery fades; the HUD, focus outlines and hotspots stay interactive. */
+@media (prefers-reduced-motion: no-preference) {
+  .room-screen__scene[data-room-entered='true'] .art-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background: var(--stone-950);
+    animation: room-reveal 320ms ease-out both;
+  }
+}
+
+@keyframes room-reveal {
+  from { opacity: 0.6; }
+  to { opacity: 0; }
+}

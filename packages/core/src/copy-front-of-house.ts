@@ -13,8 +13,10 @@ export const FRONT_OF_HOUSE_COPY = {
     question: 'Every lock is a question from your notes, with its source.',
     escape: 'Escape, and see what you know.',
     skip: 'Skip intro',
-    stopMotion: 'Stop background motion',
-    playMotion: 'Play background motion',
+  },
+  motion: {
+    stop: 'Stop background motion',
+    play: 'Play background motion',
   },
   hub: {
     title: 'Escape the Crypt',
