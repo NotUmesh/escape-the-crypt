@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
 import type { Chunk } from '@escape-the-crypt/core';
 import type { CryptStartContext } from '../crypt/crypt-start-context';
@@ -39,6 +39,7 @@ export interface FrontOfHouseStartProps {
   /** Where the hub is, and where the notes book is. Plain links, so reload and Back work. */
   readonly homeHref: string;
   readonly ingestHref: string;
+  readonly deskHeadingRef?: Ref<HTMLHeadingElement>;
   readonly store: NotesStore;
   readonly createClient?: IngestFlowProps['createClient'];
   /** Set once the notes are confirmed; null before, and again after the run starts. */
@@ -65,6 +66,7 @@ export function FrontOfHouseStart({
   route,
   homeHref,
   ingestHref,
+  deskHeadingRef,
   store,
   createClient,
   notes,
@@ -133,6 +135,7 @@ export function FrontOfHouseStart({
     <>
       {screen === 'hub' ? (
         <DeskHub
+          headingRef={deskHeadingRef}
           shelf={shelf}
           samples={samples}
           bringHref={ingestHref}

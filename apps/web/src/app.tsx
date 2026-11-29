@@ -1,9 +1,12 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FrontOfHouse } from './features/desk/front-of-house';
 import type { FrontOfHouseProps } from './features/desk/front-of-house';
 import { createIdbStore } from './features/ingest/notes-store-idb';
 import { createMemoryStore } from './features/ingest/notes-store-memory';
 import { createSessionStore } from './features/ingest/notes-store';
 import type { NotesStore } from './features/ingest/notes-store';
+import { hasSeenIntro, rememberIntro } from './features/title/intro-seen';
+import { TitleScreen } from './features/title/title-screen';
 import { routeFor } from './routes';
 import './styles/app.css';
 
@@ -27,9 +30,27 @@ export function IngestScreen({ store: notesStore, createClient, useBinding, gene
   return <FrontOfHouse route="ingest" store={notesStore} createClient={createClient} useBinding={useBinding} generate={generate} />;
 }
 
-/** `/` is the desk; `/ingest` is the open book. Each screen draws its own `main`. */
+/** `/` opens the title once, then the desk; `/ingest` always opens the book directly. */
 export function App(): React.JSX.Element {
   const baseUrl = import.meta.env.BASE_URL;
   const route = routeFor(globalThis.location.pathname, baseUrl);
-  return <FrontOfHouse route={route} store={store} baseUrl={baseUrl} />;
+  const [intro, setIntro] = useState(() => route === 'home' && !hasSeenIntro());
+  const focusDesk = useRef(false);
+  const finishIntro = useCallback(() => {
+    rememberIntro();
+    focusDesk.current = true;
+    setIntro(false);
+  }, []);
+  const deskHeadingRef = useCallback((heading: HTMLHeadingElement | null) => {
+    if (heading === null || !focusDesk.current) return;
+    heading.focus();
+    focusDesk.current = false;
+  }, []);
+  useEffect(() => {
+    // A deep link takes visitors past the intro, including when they go back to the desk.
+    if (route === 'ingest') rememberIntro();
+  }, [route]);
+  return intro
+    ? <TitleScreen baseUrl={baseUrl} onDone={finishIntro} />
+    : <FrontOfHouse route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />;
 }

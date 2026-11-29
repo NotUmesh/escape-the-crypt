@@ -1,5 +1,5 @@
 /**
- * Learner-facing text for the desk, the open book, the dig and the descent. Checked against the
+ * Learner-facing text for the title, the desk, the open book, the dig and the descent. Checked against the
  * banned-wording list in `copy-front-of-house.test.ts`.
  */
 
@@ -9,6 +9,13 @@ export type DigStageId = (typeof DIG_STAGE_IDS)[number];
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 export const FRONT_OF_HOUSE_COPY = {
+  intro: {
+    question: 'Every lock is a question from your notes, with its source.',
+    escape: 'Escape, and see what you know.',
+    skip: 'Skip intro',
+    stopMotion: 'Stop background motion',
+    playMotion: 'Play background motion',
+  },
   hub: {
     title: 'Escape the Crypt',
     lede: 'Bring your notes to the desk. Every lock is a question from them.',

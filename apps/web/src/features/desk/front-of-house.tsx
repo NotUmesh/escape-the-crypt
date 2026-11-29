@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { Chunk } from '@escape-the-crypt/core';
 import { CryptFlow } from '../crypt/crypt-flow';
 import type { CryptFlowProps } from '../crypt/crypt-flow';
@@ -18,6 +18,7 @@ export interface FrontOfHouseProps {
   readonly store: NotesStore;
   /** Vite's `BASE_URL`: the links are built from it so a subpath deploy works. */
   readonly baseUrl?: string;
+  readonly deskHeadingRef?: Ref<HTMLHeadingElement>;
   /** Test seams, passed straight through. */
   readonly createClient?: IngestFlowProps['createClient'];
   readonly useBinding?: CryptFlowProps['useBinding'];
@@ -35,7 +36,7 @@ interface Notes {
  * button sends, to the worker) and the one announcer for the screens before the crypt. `CryptFlow`
  * owns the run; this hands it the start screens to draw while no run is playing.
  */
-export function FrontOfHouse({ route, store, baseUrl = '/', createClient, useBinding, generate }: FrontOfHouseProps): ReactNode {
+export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, createClient, useBinding, generate }: FrontOfHouseProps): ReactNode {
   const [notes, setNotes] = useState<Notes | null>(null);
   const { message, announce } = useShellAnnouncer();
   // The judge access code lives here and nowhere else: not in storage, not in a URL, not in a log.
@@ -55,6 +56,7 @@ export function FrontOfHouse({ route, store, baseUrl = '/', createClient, useBin
       route={route}
       homeHref={base}
       ingestHref={`${base}ingest`}
+      deskHeadingRef={deskHeadingRef}
       store={store}
       createClient={createClient}
       notes={notes === null ? null : { stats: notes.stats }}

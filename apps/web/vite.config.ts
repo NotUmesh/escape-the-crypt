@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -35,8 +35,13 @@ function workerOriginHeaders(rawOrigin: string | undefined, outDir: string): Plu
 }
 export default defineConfig(({ mode }) => {
   const workerUrl = loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "VITE_").VITE_WORKER_URL;
+  const introClips = ["title", "to-desk"].flatMap((clip) =>
+    ["webm", "mp4"].map((format) => `${clip}.${format}`)
+      .filter((file) => existsSync(new URL(`./public/art/motion/${file}`, import.meta.url))),
+  );
   return {
   plugins: [react(), workerOriginHeaders(workerUrl, mode === "e2e" ? "dist-e2e" : "dist")],
+  define: { __INTRO_CLIPS__: JSON.stringify(introClips) },
   worker: { format: "es" },
   preview: { headers: pagesHeaders(workerUrl) },
   build: {

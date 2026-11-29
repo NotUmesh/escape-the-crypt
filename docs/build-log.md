@@ -1,5 +1,8 @@
 # Build log
 
+## Costume Step 5
+- First visits open a poster-backed title with a stone heading, three parchment cards, and Enter or Skip. Leaving the intro remembers the choice and focuses the desk heading; direct links still open the notes book. The build uses title and push-in clips only when they ship. Reduced motion uses the poster and enters the desk immediately.
+
 ## Costume Step 4
 - Implemented outside Kiro with GitHub Copilot. The desk uses five named HTML controls over the layered props, with hover and focus lighting and a tagged fallback where full prop art is unavailable. The shelf, sample scrolls and import have parchment panels. The open notes book keeps its existing URL and workflow; the stairs continue the latest active crypt or open sample choices.
 

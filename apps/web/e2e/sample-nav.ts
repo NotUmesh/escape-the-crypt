@@ -13,6 +13,7 @@ import {
 import type { CryptManifest, LockType, SampleCryptResult, SampleQuestionsFile } from '@escape-the-crypt/core';
 import { SAMPLE_LIST } from '../src/features/desk/sample-list';
 import { openLockName, skipEndgameClip } from './crypt-helpers';
+import { gotoDesk } from './desk-nav';
 import { tabTo } from './keyboard-answers';
 
 // Shared navigation for the sample crypts: start one from the shelf, skip to any question by lock
@@ -55,7 +56,7 @@ export async function press(page: Page, target: Locator, mode: InputMode): Promi
 /** From the shelf to a playing room: choose the sample, get past the descent. */
 export async function startSample(page: Page, id: string, mode: InputMode): Promise<void> {
   const title = SAMPLE_LIST.find((entry) => entry.id === id)?.title ?? id;
-  await page.goto('/');
+  await gotoDesk(page);
   await press(page, button(page, FRONT_OF_HOUSE_COPY.hub.samplesTitle), mode);
   await press(page, button(page, `${ENTER_CRYPT_LABEL}: ${title} ${SAMPLE_CRYPT_LABEL}`), mode);
   await page.locator('.room-screen, [data-testid="descent-gate"]').first().waitFor();

@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { Browser, Page, TestInfo } from '@playwright/test';
 import { FRONT_OF_HOUSE_COPY, GENERATION_COPY, IMPORT_COPY, ROOM_PLAY_LABELS, renderError } from '@escape-the-crypt/core';
 import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, roomOneSlots, skipDescent } from './crypt-helpers';
+import { gotoDesk } from './desk-nav';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import { buildSample, skipLock, startSample } from './sample-nav';
 import { DB_NAME, STORES } from '../src/state/storage/db';
@@ -98,7 +99,7 @@ test.describe('import a crypt', () => {
     const file = await exportFromDesk(page, testInfo, 'sample-export.json');
 
     const other = await freshPage(browser, page, baseURL);
-    await other.goto('/');
+    await gotoDesk(other);
     await openShelf(other);
     await other.getByTestId('shelf-empty').waitFor();
     await chooseFile(other, file);
@@ -127,7 +128,7 @@ test.describe('import a crypt', () => {
     const file = await exportFromDesk(page, testInfo, 'printing-press-export.json');
 
     const other = await freshPage(browser, page, baseURL);
-    await other.goto('/');
+    await gotoDesk(other);
     await openShelf(other);
     await other.getByTestId('shelf-empty').waitFor();
     await chooseFile(other, file);
@@ -160,7 +161,7 @@ test.describe('import a crypt', () => {
     const other = await freshPage(browser, page, baseURL);
     const requested: string[] = [];
     other.on('request', (request) => requested.push(request.url()));
-    await other.goto('/');
+    await gotoDesk(other);
     await chooseFile(other, file);
     await expect(status(other)).toHaveText(IMPORT_COPY.done.active);
     await openShelf(other);
@@ -180,7 +181,7 @@ test.describe('import a crypt', () => {
     const file = await exportFromDesk(page, testInfo, 'duplicate-export.json');
 
     const other = await freshPage(browser, page, baseURL);
-    await other.goto('/');
+    await gotoDesk(other);
     await chooseFile(other, file);
     await expect(status(other)).toHaveText(IMPORT_COPY.done.active);
     await openShelf(other);
@@ -202,7 +203,7 @@ test.describe('import a crypt', () => {
   });
 
   test('a damaged or foreign file is refused with the typed copy, and the shelf stays empty', async ({ page }, testInfo) => {
-    await page.goto('/');
+    await gotoDesk(page);
     await openShelf(page);
     await page.getByTestId('shelf-empty').waitFor();
     const cases: { name: string; text: string; kind: keyof typeof IMPORT_COPY.errors }[] = [
@@ -231,7 +232,7 @@ test.describe('import a crypt', () => {
     const other = await page.context().browser()?.newContext({ baseURL: new URL(page.url()).origin });
     if (other === undefined) throw new Error('no browser');
     const fresh = await other.newPage();
-    await fresh.goto('/');
+    await gotoDesk(fresh);
     await openShelf(fresh);
     await fresh.getByTestId('shelf-empty').waitFor();
     await chooseFile(fresh, damaged);
@@ -249,7 +250,7 @@ test.describe('import a crypt', () => {
     writeFileSync(bad, '{');
 
     const other = await freshPage(browser, page, baseURL);
-    await other.goto('/');
+    await gotoDesk(other);
     await openImport(other);
     await other.getByTestId('import-crypt').waitFor();
     await scan(other);

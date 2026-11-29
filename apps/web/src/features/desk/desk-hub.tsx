@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent, ReactNode, Ref } from 'react';
 import { FRONT_OF_HOUSE_COPY, IMPORT_COPY } from '@escape-the-crypt/core';
 import { BookStack } from './book-stack';
 import { StatusIcon } from './book-spine';
@@ -27,9 +27,10 @@ export interface DeskHubProps {
   readonly selectKey?: string;
   readonly announcer?: ReactNode;
   readonly viewport?: Size;
+  readonly headingRef?: Ref<HTMLHeadingElement>;
 }
 
-export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, renderBookActions, importSlot, selectKey, announcer, viewport }: DeskHubProps): ReactNode {
+export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, renderBookActions, importSlot, selectKey, announcer, viewport, headingRef }: DeskHubProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY.hub;
   const [pick, setPick] = useState<{ key: string; importKey: string | undefined } | null>(null);
   const picked = pick?.importKey === selectKey ? pick?.key ?? selectKey : selectKey;
@@ -86,7 +87,7 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
     <DeskScene variant="hub" viewport={viewport} litProps={panel === null ? [hovered, focused] : undefined}>
       {(placement, stage) => <main className="desk-hub">
         <header className="fh-panel desk-hub__intro">
-          <h1 className="fh-title">{copy.title}</h1>
+          <h1 className="fh-title" ref={headingRef} tabIndex={-1}>{copy.title}</h1>
           <p>{copy.lede}</p>
         </header>
         <DeskMenu placement={placement} stage={stage} bringHref={bringHref} busy={busy}

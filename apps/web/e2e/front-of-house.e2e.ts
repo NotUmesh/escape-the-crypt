@@ -13,6 +13,8 @@ import {
   submitAnswer,
 } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
+import { gotoDesk } from './desk-nav';
+import { tabTo } from './keyboard-answers';
 
 // The screens before the crypt: the desk, the open book, the dig and the descent. Each is scanned
 // with axe on desktop and on a phone (the Pixel 7 project). In
@@ -53,7 +55,7 @@ const regionCount = (page: Page): Promise<number> => page.locator('[aria-live]')
 
 test.describe('the desk', () => {
   test('empty: axe clean in both lights, one main, one live region, a plain link to the book', async ({ page }) => {
-    await page.goto('/');
+    await gotoDesk(page);
     const bring = page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.hub.bringNotes });
     await bring.waitFor();
     expect(await page.locator('main').count()).toBe(1);
@@ -66,7 +68,7 @@ test.describe('the desk', () => {
   });
 
   test('panels are opaque, so text never sits on art', async ({ page }) => {
-    await page.goto('/');
+    await gotoDesk(page);
     await page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.hub.bringNotes }).waitFor();
     await page.getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.shelfTitle }).click();
     const alphas = await page.locator('.fh-panel, .desk-menu__tag').evaluateAll((panels) =>
@@ -96,7 +98,7 @@ test.describe('the desk', () => {
   });
 
   test('keyboard: Tab reaches the link to the notes book and Enter opens it', async ({ page }) => {
-    await page.goto('/');
+    await gotoDesk(page);
     const bring = page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.hub.bringNotes });
     await bring.waitFor();
     for (let i = 0; i < 10; i += 1) {
@@ -110,9 +112,9 @@ test.describe('the desk', () => {
   });
 
   test('the stairs open sample scrolls when nothing can be resumed, and Escape restores focus', async ({ page, isMobile }) => {
-    await page.goto('/');
+    await gotoDesk(page);
     const stairs = page.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true });
-    await stairs.focus();
+    await tabTo(page, stairs);
     await page.keyboard.press('Enter');
     const samples = page.getByRole('dialog', { name: FRONT_OF_HOUSE_COPY.hub.samplesTitle });
     await expect(samples.getByTestId('sample-shelf').locator('li')).toHaveCount(3);
@@ -135,7 +137,7 @@ test.describe('the desk', () => {
 
   test('the desk remains playable when scene metadata is unavailable', async ({ page }) => {
     await page.route('**/art/desk/scene.json', (route) => route.abort());
-    await page.goto('/');
+    await gotoDesk(page);
     await expect(page.getByRole('navigation', { name: FRONT_OF_HOUSE_COPY.hub.menuLabel })).toHaveAttribute('data-mapped', 'false');
     await page.getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.samplesTitle, exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
