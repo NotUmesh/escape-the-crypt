@@ -1,4 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { parseAuthoringQuestion } from '../authoring/parse';
+import { runRoomChecks } from '../checks/run-checks';
+import { buildDocumentChunkMaps } from '../mapper/manifest-mapper';
 import { parseCryptBundle } from '../mapper/crypt-bundle-parse';
 import { CryptContentSchema } from '../mapper/crypt-content';
 import { apply } from '../runtime/apply';
@@ -119,6 +122,32 @@ describe.each(SAMPLE_IDS)('sample crypt %s', (id) => {
       for (const slot of room.lockSlots) expect(sample.content.concepts[slot.conceptId]?.title, slot.conceptId).toBeTruthy();
     }
   });
+  it('has the advertised room count, two locks per room and distinct concepts', () => {
+    const { rooms, finalDoor } = sample.manifest;
+    expect(rooms).toHaveLength({ 'human-heart': 2, https: 3, 'printing-press': 4 }[id]);
+    for (const room of rooms) expect(room.lockSlots).toHaveLength(2);
+    expect(finalDoor.slots.length).toBeGreaterThanOrEqual(2);
+    expect(finalDoor.slots.length).toBeLessThanOrEqual(4);
+    const concepts = [...rooms.flatMap((room) => room.lockSlots), ...finalDoor.slots].map((s) => s.conceptId);
+    expect(new Set(concepts).size).toBe(concepts.length);
+    if (id === 'human-heart') {
+      expect([...new Set(allQuestions(sample.manifest).map((question) => question.lockType))].sort())
+        .toEqual(['rune-cipher', 'seance-board']);
+    }
+  });
+  it('passes grounding and room leak checks for the added locks', async () => {
+    const { notes, file } = await readSample(id);
+    const maps = buildDocumentChunkMaps(notes);
+    const parsedQuestions = file.questions.map(parseAuthoringQuestion);
+    for (const room of sample.manifest.rooms.slice(id === 'human-heart' ? 1 : 2)) {
+      const questions = room.lockSlots.map(({ primaryQuestion }) => {
+        const parsed = parsedQuestions.find((q) => q.ok && q.value.id === primaryQuestion.questionId);
+        if (parsed?.ok !== true) throw new Error(`Missing question ${primaryQuestion.questionId}`);
+        return parsed.value;
+      });
+      expect(runRoomChecks(questions, { chunks: maps.chunks, paragraphChunkIds: maps.chunksByParagraph })).toEqual([]);
+    }
+  });
   it('cites chunks that exist, and every quote is found in its chunk', () => {
     for (const q of allQuestions(sample.manifest)) {
       const entry = sample.content.questions[q.questionId];
@@ -129,6 +158,9 @@ describe.each(SAMPLE_IDS)('sample crypt %s', (id) => {
       for (const excerpt of entry?.excerpts ?? []) {
         const text = sample.chunks.get(excerpt.chunkId)?.text ?? '';
         expect(text.includes(excerpt.quote), `${q.questionId}: "${excerpt.quote}"`).toBe(true);
+        const words = excerpt.quote.trim().split(/\s+/).length;
+        expect(words, q.questionId).toBeGreaterThanOrEqual(4);
+        expect(words, q.questionId).toBeLessThanOrEqual(25);
       }
     }
   });

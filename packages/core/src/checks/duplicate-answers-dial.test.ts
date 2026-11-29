@@ -128,9 +128,9 @@ describe('combination-dial duplicate-answer keys', () => {
     expect(answerKeysOf(spec({ kind: 'range', min: 9, max: 1, unit: 'km' }), undefined)).toEqual([]);
   });
 
-  it('gives the authoring key and the published key for all 26 real dial questions the same value', () => {
+  it('gives the authoring key and the published key for all 29 real dial questions the same value', () => {
     const real = loadRealDials();
-    expect(real).toHaveLength(26);
+    expect(real).toHaveLength(29);
     for (const d of real) {
       const r = mapAuthoringQuestionToSpec(d.question, buildDocumentChunkMaps(d.notes), d.question.id, 'Concept');
       if (!r.ok) throw new Error(`unmapped ${d.question.id}`);

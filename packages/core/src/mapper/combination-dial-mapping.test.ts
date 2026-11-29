@@ -126,8 +126,8 @@ describe('mapCombinationDialPayload (units)', () => {
 });
 
 describe('mapAuthoringQuestionToSpec for every real combination-dial question', () => {
-  it('covers all 26 dev and sample dial questions', () => {
-    expect(dials).toHaveLength(26);
+  it('covers all 29 dev and sample dial questions', () => {
+    expect(dials).toHaveLength(29);
   });
 
   it.each(dials.map((d) => [d.question.id, d] as const))('%s maps to a schema-valid spec the judge solves', (_id, d) => {

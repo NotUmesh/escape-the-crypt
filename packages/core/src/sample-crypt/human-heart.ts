@@ -20,10 +20,10 @@ export const SAMPLE_CONCEPT_TITLES: Readonly<Record<string, string>> = {
   'hh-c05': 'The four chambers',
   'hh-c06': 'Resting heart rate',
   'hh-c07': "The heart's natural pacemaker",
+  'hh-c08': "The heart's position",
+  'hh-c09': 'The purpose of valves',
 };
 
-// Fixed selection. Room 1: rune cipher, séance board. Room 2: bone ordering, bound threads.
-// Final door: cursed object, combination dial, rune cipher. All six types, each cited from the notes.
 const LAYOUT: SampleLayout = {
   manifestId: 'human-heart-sample',
   rooms: [
@@ -43,10 +43,23 @@ const LAYOUT: SampleLayout = {
   conceptTitles: SAMPLE_CONCEPT_TITLES,
 };
 
+const SHORT_LAYOUT: SampleLayout = {
+  ...LAYOUT,
+  manifestId: 'human-heart-sample-v2',
+  rooms: [...LAYOUT.rooms, {
+    roomId: 'hh-room-2',
+    slots: [
+      { slotId: 'hh-slot-3', stationType: 'rune-cipher', conceptId: 'hh-c08', primaryId: 'hh-q13', alternateId: null },
+      { slotId: 'hh-slot-4', stationType: 'seance-board', conceptId: 'hh-c09', primaryId: 'hh-q14', alternateId: null },
+    ],
+  }],
+};
+
 /** Builds the human-heart sample crypt from `samples/human-heart.txt` and its questions file. */
 export function buildHumanHeartSampleCrypt(
   notesText: string,
   questionsJson: HumanHeartQuestionsFile,
+  expanded = false,
 ): Result<SampleCryptResult, SampleCryptError> {
-  return buildSampleFromLayout(LAYOUT, notesText, questionsJson);
+  return buildSampleFromLayout(expanded ? SHORT_LAYOUT : LAYOUT, notesText, questionsJson);
 }

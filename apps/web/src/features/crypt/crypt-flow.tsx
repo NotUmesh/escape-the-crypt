@@ -16,7 +16,7 @@ import type { AnnounceTracker } from './announce-step';
 import { CryptErrorBoundary } from './crypt-error-boundary';
 import { DescentLayer, useDescent } from './crypt-descent';
 import { CryptRunView } from './crypt-run-view';
-import { buildCryptForSample } from './sample-sources';
+import { buildCryptForSample, sampleLengthFor } from './sample-sources';
 import type { RenderStart } from './crypt-start-context';
 import { RunConflictNotice } from './conflict-notice';
 import { useGeneratedNotices } from './use-generated-notices';
@@ -34,7 +34,7 @@ import { StartView } from './start-view';
 import { SettingsSlot } from '../desk/settings-slot';
 import { useRunChoice } from '../desk/use-run-choice';
 import type { SceneLoader } from './use-scene';
-import { DEFAULT_SAMPLE_ID, sampleTitleFor } from '../desk/sample-list';
+import { sampleTitleFor } from '../desk/sample-list';
 import './crypt-stage.css';
 
 export interface CryptFlowProps {
@@ -72,7 +72,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const sampleSettings = useRef(() => RUN_SETTINGS);
   const buildCrypt = useCallback<BuildCrypt>(() => {
     if (playRef.current !== null) return { ok: true, value: playRef.current };
-    const sample = buildCryptForSample(playedSample.current ?? DEFAULT_SAMPLE_ID)();
+    const sample = buildCryptForSample(playedSample.current)();
     return sample.ok ? { ok: true, value: { ...sample.value, settings: sampleSettings.current() } } : sample;
   }, []);
   const binding = useBinding(buildCrypt);
@@ -86,7 +86,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   });
   const canGenerate = origin !== null && notesText !== undefined;
   const choice = useRunChoice(notesText, canGenerate);
-  sampleSettings.current = () => choice.settingsFor('sample');
+  sampleSettings.current = () => choice.settingsFor('sample', sampleLengthFor(playedSample.current));
   const { state, notices, phase } = binding;
   const descent = useDescent(renderStart !== undefined);
   const beginDescent = descent.begin;

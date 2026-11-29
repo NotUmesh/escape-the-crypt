@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { lengthAvailabilityForNotes } from '@escape-the-crypt/core';
-import type { LengthAvailability, RunSettings } from '@escape-the-crypt/core';
+import type { LengthAvailability, RunLength, RunSettings } from '@escape-the-crypt/core';
 import { DEFAULT_RUN_CHOICE, settingsForChoice } from './run-choice';
 import type { RunChoice } from './run-choice';
 
@@ -10,7 +10,7 @@ export interface RunChoiceState {
   /** Null when there is nothing to generate: only the difficulty is offered. */
   readonly availability: LengthAvailability | null;
   /** The settings a run starts with, for a generated crypt or for the sample. */
-  readonly settingsFor: (kind: 'generated' | 'sample') => RunSettings;
+  readonly settingsFor: (kind: 'generated' | 'sample', sampleLength?: RunLength) => RunSettings;
 }
 
 /**
@@ -27,6 +27,6 @@ export function useRunChoice(notesText: string | undefined, canGenerate: boolean
     value,
     onChange: setValue,
     availability,
-    settingsFor: (kind) => settingsForChoice(value, availability, kind),
+    settingsFor: (kind, sampleLength) => settingsForChoice(value, availability, kind, sampleLength),
   };
 }

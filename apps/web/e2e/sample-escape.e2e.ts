@@ -19,12 +19,19 @@ for (const id of SAMPLE_IDS) {
   test(`keyboard only: ${id} from the shelf to the Autopsy`, async ({ page }) => {
     test.setTimeout(300_000);
     const crypt = buildSample(id);
+    const roomCount = { 'human-heart': 2, https: 3, 'printing-press': 4 }[id];
 
     await startSample(page, id, 'keyboard');
     await expect(page.locator('.room-screen__entrance-hint')).toHaveText(ROOM_PLAY_LABELS.chooseLock);
 
     // The rooms, in order. After the last, the final door.
     for (const [index, room] of crypt.manifest.rooms.entries()) {
+      await expect(page.locator('.room-screen__position')).toHaveText(`Room ${index + 1} of ${roomCount}`);
+      await expect(page.getByTestId('art-stage').locator('.room-screen__lock-button')).toHaveCount(2);
+      if (index === 3) {
+        await expect(page.locator('#room-screen-title')).toHaveText('Burial chamber');
+        await expect(page.getByTestId('art-stage').locator('img[src*="/burial-chamber/"][src$="/background.webp"]')).toBeVisible();
+      }
       for (const slot of room.lockSlots) {
         const lock = button(page, openLockName(slot.stationType));
         await tabTo(page, lock);

@@ -1,7 +1,7 @@
 import { IDBKeyRange as FakeIDBKeyRange } from 'fake-indexeddb';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { SAMPLE_IDS, makeNotesRecord } from '@escape-the-crypt/core';
-import { buildCryptForSample } from '../../features/crypt/sample-sources';
+import { LEGACY_SAMPLE_MANIFEST_IDS, SAMPLE_IDS, SAMPLE_MANIFEST_IDS, makeNotesRecord } from '@escape-the-crypt/core';
+import { buildCryptForSampleManifest } from '../../features/crypt/sample-sources';
 import { SAMPLE_CRYPT } from '../../test-support/sample-bundle';
 import { importCryptFromText } from './import-crypt';
 import { GOOD, PLAYED, SETTINGS, notesChunksFor, parse, refused, sampleScenario, stringify } from './import-run-fixtures';
@@ -47,9 +47,9 @@ describe('importing a copy of the bundled sample', () => {
 });
 
 describe.each(SAMPLE_IDS)('importing a copy of the %s sample', (id) => {
-  const scenario = (): ExportScenario => {
-    const built = buildCryptForSample(id)();
-    if (!built.ok) throw new Error(`sample ${id} did not build`);
+  const scenario = (manifestId = SAMPLE_MANIFEST_IDS[id]): ExportScenario => {
+    const built = buildCryptForSampleManifest(manifestId)?.();
+    if (built?.ok !== true) throw new Error(`sample ${manifestId} did not build`);
     return {
       run: playAccepted(built.value.manifest, SETTINGS, [0, 0, 1, 2, 0, 0]),
       chunks: [...built.value.chunks.values()],
@@ -67,10 +67,17 @@ describe.each(SAMPLE_IDS)('importing a copy of the %s sample', (id) => {
 
   it('then restores, with the sample\'s own notes', async () => {
     const device = freshDevice();
-    await importCryptFromText(device.deps, exportTextOf(scenario()));
-    const restored = await restoreRun({ factory: device.factory, notesStore: device.notes }, 'imported-1');
-    expect(restored.ok, JSON.stringify(restored)).toBe(true);
-    expect(restored.ok && restored.value.assets.source).toBe('sample');
+    for (const manifestId of [LEGACY_SAMPLE_MANIFEST_IDS[id], SAMPLE_MANIFEST_IDS[id]]) {
+      const sample = scenario(manifestId);
+      const imported = await importCryptFromText(device.deps, exportTextOf(sample));
+      expect(imported).toMatchObject({ ok: true, value: { manifestId } });
+      if (!imported.ok) throw new Error(JSON.stringify(imported));
+      const restored = await restoreRun({ factory: device.factory, notesStore: device.notes }, imported.value.runId);
+      expect(restored).toMatchObject({
+        ok: true,
+        value: { assets: { source: 'sample' }, crypt: { manifestId }, events: sample.run.events },
+      });
+    }
   });
 
   it('is refused when its notes are not the bundled notes', async () => {

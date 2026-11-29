@@ -241,7 +241,7 @@ export { buildSampleFromLayout, isSampleHumanReviewed } from './sample-crypt/sam
 export type { SampleQuestionsFile, SampleLayout } from './sample-crypt/sample-builder';
 export { buildHttpsSampleCrypt, HTTPS_CONCEPT_TITLES } from './sample-crypt/https';
 export { buildPrintingPressSampleCrypt, PRINTING_PRESS_CONCEPT_TITLES } from './sample-crypt/printing-press';
-export { getSampleBuilder, isSampleId, sampleIdForManifestId, SAMPLE_IDS, SAMPLE_MANIFEST_IDS } from './sample-crypt/sample-registry';
+export { getSampleBuilder, getSampleBuilderForManifestId, isSampleId, sampleIdForManifestId, LEGACY_SAMPLE_MANIFEST_IDS, SAMPLE_IDS, SAMPLE_LENGTHS, SAMPLE_MANIFEST_IDS } from './sample-crypt/sample-registry';
 export type { SampleBuilder, SampleId, UnknownSampleError } from './sample-crypt/sample-registry';
 export { IMPORT_COPY, IMPORT_ERROR_KINDS, type ImportErrorKind } from './copy-import';
 export { conflictLeftOut, conflictNext, conflictPassage } from './copy-conflict';

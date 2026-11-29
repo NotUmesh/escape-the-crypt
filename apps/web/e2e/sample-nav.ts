@@ -58,7 +58,14 @@ export async function startSample(page: Page, id: string, mode: InputMode): Prom
   const title = SAMPLE_LIST.find((entry) => entry.id === id)?.title ?? id;
   await gotoDesk(page);
   await press(page, button(page, FRONT_OF_HOUSE_COPY.hub.samplesTitle), mode);
-  await press(page, button(page, `${ENTER_CRYPT_LABEL}: ${title} ${SAMPLE_CRYPT_LABEL}`), mode);
+  const sample = button(page, `${ENTER_CRYPT_LABEL}: ${title} ${SAMPLE_CRYPT_LABEL}`);
+  const description = new Map([
+    ['human-heart', 'Short (2 rooms)'],
+    ['https', 'Standard (3 rooms)'],
+    ['printing-press', 'Long (4 rooms)'],
+  ]).get(id);
+  if (description !== undefined) await expect(sample).toHaveAccessibleDescription(`· ${description}`);
+  await press(page, sample, mode);
   await page.locator('.room-screen, [data-testid="descent-gate"]').first().waitFor();
   const skip = button(page, FRONT_OF_HOUSE_COPY.descent.skip);
   if ((await skip.count()) > 0) await press(page, skip, mode);

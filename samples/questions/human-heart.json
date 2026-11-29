@@ -326,6 +326,32 @@
       ],
       "explanation": "Paragraph 9 names the sinoatrial node.",
       "note": "No alternate."
+    },
+    {
+      "id": "hh-q13",
+      "conceptId": "hh-c08",
+      "role": "primary",
+      "lockType": "rune-cipher",
+      "prompt": "According to your notes, the heart sits in the ______, slightly to the left.",
+      "answer": "chest",
+      "aliases": [],
+      "caseSensitive": false,
+      "evidence": [{ "paragraph": 2, "quote": "It sits in the chest, slightly to the left, between the lungs." }],
+      "explanation": "The notes place the heart in the chest."
+    },
+    {
+      "id": "hh-q14",
+      "conceptId": "hh-c09",
+      "role": "primary",
+      "lockType": "seance-board",
+      "prompt": "According to your notes, what do heart valves do to the direction of blood flow?",
+      "options": [
+        { "id": "a", "text": "Keep it flowing in one direction", "label": "supported", "evidence": { "paragraph": 6, "quote": "Valves keep blood flowing in one direction." } },
+        { "id": "b", "text": "Let it flow in either direction", "label": "contradicted", "evidence": { "paragraph": 6, "quote": "Valves keep blood flowing in one direction." } },
+        { "id": "c", "text": "Stop it from flowing at all", "label": "contradicted", "evidence": { "paragraph": 6, "quote": "Valves keep blood flowing in one direction." } }
+      ],
+      "answer": "a",
+      "explanation": "The notes say valves keep blood flowing in one direction."
     }
   ]
 }

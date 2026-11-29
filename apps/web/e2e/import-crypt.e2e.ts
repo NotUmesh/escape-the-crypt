@@ -126,6 +126,7 @@ test.describe('import a crypt', () => {
     await page.locator('.room-screen__lock-button[data-status="settled"]').first().waitFor();
     await waitForSavedSkip(page, first.slotId);
     const file = await exportFromDesk(page, testInfo, 'printing-press-export.json');
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ settings: { length: 'long' } });
 
     const other = await freshPage(browser, page, baseURL);
     await gotoDesk(other);

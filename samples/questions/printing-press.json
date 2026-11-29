@@ -274,6 +274,52 @@
       "answer": "a",
       "explanation": "Printing made books cheaper and helped ideas spread.",
       "note": "No alternate."
+    },
+    {
+      "id": "pp-q11",
+      "conceptId": "pp-c08",
+      "role": "primary",
+      "lockType": "rune-cipher",
+      "prompt": "According to your notes, Gutenberg used ______ ink because it stuck well to metal type.",
+      "answer": "oil-based",
+      "aliases": ["oil based"],
+      "caseSensitive": false,
+      "evidence": [{ "paragraph": 3, "quote": "He used an oil-based ink that stuck well to metal type." }],
+      "explanation": "The oil-based ink stuck well to metal type."
+    },
+    {
+      "id": "pp-q12",
+      "conceptId": "pp-c09",
+      "role": "primary",
+      "lockType": "combination-dial",
+      "prompt": "According to your notes, by about what year had Gutenberg developed his printing press in Germany?",
+      "answer": { "kind": "exact", "value": 1450 },
+      "units": "year",
+      "evidence": [{ "paragraph": 2, "quote": "By about 1450, Johannes Gutenberg had developed a printing press in Mainz" }],
+      "explanation": "The notes place the development of the press at about 1450."
+    },
+    {
+      "id": "pp-q13",
+      "conceptId": "pp-c10",
+      "role": "primary",
+      "lockType": "rune-cipher",
+      "prompt": "According to your notes, the screw press Gutenberg adapted was similar to presses used for pressing ______.",
+      "answer": "grapes",
+      "aliases": [],
+      "caseSensitive": false,
+      "evidence": [{ "paragraph": 3, "quote": "He adapted a screw press, similar to those used for pressing grapes" }],
+      "explanation": "The notes compare his screw press to presses used for grapes."
+    },
+    {
+      "id": "pp-q14",
+      "conceptId": "pp-c11",
+      "role": "primary",
+      "lockType": "combination-dial",
+      "prompt": "According to your notes, around what year was the Gutenberg Bible finished?",
+      "answer": { "kind": "exact", "value": 1455 },
+      "units": "year",
+      "evidence": [{ "paragraph": 6, "quote": "The Gutenberg Bible, finished around 1455" }],
+      "explanation": "The notes date the finished Gutenberg Bible to around 1455."
     }
   ]
 }

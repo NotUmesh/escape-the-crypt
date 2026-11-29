@@ -480,3 +480,7 @@ Free replay of the conflict-check dev cassettes with `--sufficiency off` (all si
 ## Known gap: a conflict that leaves no buildable room (Requirement 18.4)
 
 When conflict exclusions leave no room that can be assembled, the run ends with the generic not-enough-material failure and the exclusion notice is not carried on the failure. The learner sees an honest failure but not the reason. Fixing it needs an optional notice on the failure body across core, worker, web client and UI; it is left for after the submission because the case needs many contradictions in one short note.
+
+## Costume overhaul Step 7: sample lengths
+
+On the desk, The Human Heart is Short (2 rooms), HTTPS is Standard (3), and Printing Press is Long (4). Each room has two locks; Printing Press room 4 reuses Burial chamber art. The shelf shows each length and new runs store it without changing their difficulty choices. Expanded samples use new manifest IDs so original saved runs and exported copies continue to resolve their original layouts and citations. The unnamed notes-book practice run is unchanged.

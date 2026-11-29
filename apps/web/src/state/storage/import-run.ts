@@ -6,7 +6,6 @@ import {
   makeNotesRecord,
   parseCryptBundle,
   parseNotesRecord,
-  sampleIdForManifestId,
 } from '@escape-the-crypt/core';
 import type {
   Chunk,
@@ -20,7 +19,7 @@ import type {
   State,
 } from '@escape-the-crypt/core';
 import type { NotesStore } from '../../features/ingest/notes-store';
-import { buildCryptForSample } from '../../features/crypt/sample-sources';
+import { buildCryptForSampleManifest } from '../../features/crypt/sample-sources';
 import { canonicalJson } from './crypt-repository';
 import { ExportFileSchema } from './export-run';
 import { notesChunks } from './notes-chunks';
@@ -108,9 +107,8 @@ function replay(
 /** The bundled sample with this manifest ID: its normalised bundle and notes chunks, or null when it is not one. */
 function bundledSample(manifestId: string, deps: ValidateDeps): { manifestId: string; canonical: string; chunks: string } | null {
   try {
-    const id = sampleIdForManifestId(manifestId);
-    const build = deps.buildSample ?? (id === null ? undefined : buildCryptForSample(id));
-    if (build === undefined) return null;
+    const build = deps.buildSample ?? buildCryptForSampleManifest(manifestId);
+    if (build === null) return null;
     const built = build();
     if (!built.ok) return null;
     const bundle = parseCryptBundle({ manifest: built.value.manifest, content: built.value.content });

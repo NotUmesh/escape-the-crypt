@@ -303,6 +303,29 @@
       ],
       "explanation": "Paragraph 4 says a certificate authority signs certificates.",
       "note": "No alternate."
+    },
+    {
+      "id": "hs-q11",
+      "conceptId": "hs-c08",
+      "role": "primary",
+      "lockType": "rune-cipher",
+      "prompt": "According to your notes, a website can still see your ______ when you connect using TLS.",
+      "answer": "IP address",
+      "aliases": [],
+      "caseSensitive": false,
+      "evidence": [{ "paragraph": 3, "quote": "the website still sees your IP address" }],
+      "explanation": "Your notes say the website can still see your IP address."
+    },
+    {
+      "id": "hs-q12",
+      "conceptId": "hs-c09",
+      "role": "primary",
+      "lockType": "combination-dial",
+      "prompt": "According to your notes, what port does plain HTTP use by default?",
+      "answer": { "kind": "exact", "value": 80 },
+      "units": "port number",
+      "evidence": [{ "paragraph": 2, "quote": "while plain HTTP uses port 80." }],
+      "explanation": "Plain HTTP uses port 80 by default."
     }
   ]
 }

@@ -10,6 +10,10 @@ export const PRINTING_PRESS_CONCEPT_TITLES: Readonly<Record<string, string>> = {
   'pp-c05': 'How many copies were printed',
   'pp-c06': 'Where the press was built',
   'pp-c07': 'What the press changed',
+  'pp-c08': 'The ink used with metal type',
+  'pp-c09': 'When the press was developed',
+  'pp-c10': 'The press that inspired Gutenberg',
+  'pp-c11': 'When the Gutenberg Bible was finished',
 };
 
 // Room 1: bone ordering, cursed object. Room 2: bound threads, rune cipher.
@@ -40,10 +44,33 @@ const LAYOUT: SampleLayout = {
   conceptTitles: PRINTING_PRESS_CONCEPT_TITLES,
 };
 
+const LONG_LAYOUT: SampleLayout = {
+  ...LAYOUT,
+  manifestId: 'printing-press-sample-v2',
+  rooms: [
+    ...LAYOUT.rooms,
+    {
+      roomId: 'pp-room-3',
+      slots: [
+        { slotId: 'pp-slot-5', stationType: 'rune-cipher', conceptId: 'pp-c08', primaryId: 'pp-q11', alternateId: null },
+        { slotId: 'pp-slot-6', stationType: 'combination-dial', conceptId: 'pp-c09', primaryId: 'pp-q12', alternateId: null },
+      ],
+    },
+    {
+      roomId: 'pp-room-4',
+      slots: [
+        { slotId: 'pp-slot-7', stationType: 'rune-cipher', conceptId: 'pp-c10', primaryId: 'pp-q13', alternateId: null },
+        { slotId: 'pp-slot-8', stationType: 'combination-dial', conceptId: 'pp-c11', primaryId: 'pp-q14', alternateId: null },
+      ],
+    },
+  ],
+};
+
 /** Builds the printing-press sample crypt from `samples/printing-press.txt` and its questions file. */
 export function buildPrintingPressSampleCrypt(
   notesText: string,
   questionsJson: SampleQuestionsFile,
+  expanded = false,
 ): Result<SampleCryptResult, SampleCryptError> {
-  return buildSampleFromLayout(LAYOUT, notesText, questionsJson);
+  return buildSampleFromLayout(expanded ? LONG_LAYOUT : LAYOUT, notesText, questionsJson);
 }

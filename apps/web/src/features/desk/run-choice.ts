@@ -19,14 +19,15 @@ export function effectiveLength(choice: RunChoice, availability: LengthAvailabil
 }
 
 /**
- * The settings a run starts with. A generated crypt uses the effective length; the sample keeps
- * its fixed size (stored as Short) and takes only the difficulty.
+ * A generated crypt uses the effective length; a sample keeps its fixed size and takes the
+ * learner's difficulty choice.
  */
 export function settingsForChoice(
   choice: RunChoice,
   availability: LengthAvailability | null,
   kind: 'generated' | 'sample',
+  sampleLength: RunLength = 'short',
 ): RunSettings {
-  const length = kind === 'sample' ? 'short' : effectiveLength(choice, availability);
+  const length = kind === 'sample' ? sampleLength : effectiveLength(choice, availability);
   return runSettingsFor(length, choice.difficulty);
 }

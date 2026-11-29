@@ -48,9 +48,9 @@ describe('SAMPLE_CONCEPT_TITLES', () => {
     for (const pattern of PLACEHOLDER_PATTERNS) expect(title).not.toMatch(pattern);
   });
 
-  it('covers hh-c01 to hh-c07', () => {
+  it('covers hh-c01 to hh-c09', () => {
     expect(Object.keys(SAMPLE_CONCEPT_TITLES).sort()).toEqual(
-      ['hh-c01', 'hh-c02', 'hh-c03', 'hh-c04', 'hh-c05', 'hh-c06', 'hh-c07'],
+      ['hh-c01', 'hh-c02', 'hh-c03', 'hh-c04', 'hh-c05', 'hh-c06', 'hh-c07', 'hh-c08', 'hh-c09'],
     );
   });
 });

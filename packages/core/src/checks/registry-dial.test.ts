@@ -99,8 +99,8 @@ const real = realQuestions();
 const realDials = real.filter((r) => r.raw['lockType'] === 'combination-dial');
 
 describe('runChecks on combination-dial questions', () => {
-  it('finds the 26 real dial questions in eval/dev and samples', () => {
-    expect(realDials).toHaveLength(26);
+  it('finds the 29 real dial questions in eval/dev and samples', () => {
+    expect(realDials).toHaveLength(29);
   });
 
   it.each(realDials.map((r) => [r.label, r] as const))('%s: runChecks returns no failures', (_label, r) => {

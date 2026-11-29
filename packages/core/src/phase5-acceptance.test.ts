@@ -25,7 +25,7 @@ const EXPECTED_SAMPLE_QUESTIONS: Readonly<Record<Phase5Type, number>> = {
   'bone-ordering': 3,
   'bound-threads': 5,
   'cursed-object': 3,
-  'combination-dial': 7,
+  'combination-dial': 10,
 };
 const EXPECTED_CODE_FIXTURES: Readonly<Record<Phase5Type, number>> = {
   'bone-ordering': 2,
