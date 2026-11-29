@@ -1,6 +1,6 @@
-# Handoff: art chats (Person B, Blender), from Nov 29
+# Handoff: art chats (Person A, Blender), from Nov 29
 
-You're making the rendered art and motion for **Escape the Crypt** (Kiroween 2026, Costume Contest) with Person B, through the Blender MCP. You build chunks **W1–W6** in `docs/briefs/plan-nov29.md`. Sound has its own chat and handoff (`handoff-sound-nov29.md`).
+You're making the rendered art and motion for **Escape the Crypt** (Kiroween 2026, Costume Contest) with Person A, through the Blender MCP. You build chunks **W1–W6** in `docs/briefs/plan-nov29.md`. Person A also runs a front-of-house code chat (`handoff-code-nov29.md`, chunks F0–F4) that consumes most of this art; Person B does sound and the crypt code.
 
 **Read first:** `plan-nov29.md` (ownership, calendar, decisions D1–D9), `master-change-list.md` (what the game does with each asset), `asset-contract.md` (**the spec you deliver to**: sections 1–6 for the existing rules, 7–13 for the new sets), then this doc.
 
@@ -22,7 +22,7 @@ You're making the rendered art and motion for **Escape the Crypt** (Kiroween 202
 
 ## 2. Your paths (and only these)
 
-You write to `apps/web/public/art/**`, `ASSETS.md`, `docs/art-log.md` and `docs/briefs/asset-contract.md`. **Never edit** code (`apps/web/src/**`, `packages/**` and so on) or the other docs. If the code shows your art wrong, post it as an "Ask" for Person A at the check-in, with a screenshot and the file name.
+This art chat writes only to `apps/web/public/art/**`, the **Art** section of `ASSETS.md`, `docs/log-a.md` and `docs/briefs/asset-contract.md`. **Never edit code**, even code Person A owns: Person A's separate code chat does that (chunks F0–F4 in `handoff-code-nov29.md`). If art shows up wrong in the code, note it for that code chat (Person A's area) or as an Ask for Person B (the crypt screens), with a screenshot and the file name.
 
 **You never wait for code.** Every new asset is optional, and the code already has a fallback. Your file just makes it better when it lands. Whole-screen sets (`desk-top/`, `final-door/`) switch on in the code only when their `scene.json` and every file it names exist, so **commit a set's `scene.json` last, together with its files**, never on its own.
 
@@ -41,7 +41,7 @@ Check `git log -- apps/web/public/art` before starting, so you don't redo someth
 
 ## 4. Your chunks, in order
 
-**W1. Top-down desk, desktop** (most important; it unblocks the code's C4). Contract section 8.
+**W1. Top-down desk, desktop** (most important; it unblocks Person A's F2). Contract section 8.
 - Set up a new camera looking straight down over the existing desk scene. Keep the same props, materials and lighting mood.
 - Lay out the five props with breathing room, and keep the central ~60% × 75% clear enough for the Autopsy scroll (props may sit under its edges).
 - Put the stairwell opening at the right edge of the frame.
@@ -78,7 +78,7 @@ Check `git log -- apps/web/public/art` before starting, so you don't redo someth
 
 **W6. Gaps and fixes.**
 - Mobile sets for rooms that still lack them.
-- Anything Person A's review flags.
+- Anything flagged by Person B's review of the crypt screens or by Person A's code chat.
 - Optional lock reactions (only if everything above is done): extra close-up states, such as the planchette at each option position.
 
 ---
@@ -92,12 +92,12 @@ Check `git log -- apps/web/public/art` before starting, so you don't redo someth
 - `scene.json` parses (`node -e "JSON.parse(require('fs').readFileSync('<path>','utf8'))"`), and every file it names exists.
 - Hotspots checked by eye: draw the polygons over the render and look at them.
 - `ASSETS.md` updated: one line per new file, saying how it was made.
-- `docs/art-log.md`: one short entry per chunk.
+- `docs/log-a.md`: one short entry per chunk.
 
 **Commit** (PowerShell, in the repo folder):
 ```
 git pull --rebase
-git add -- apps/web/public/art/<exact folders or files> ASSETS.md docs/art-log.md
+git add -- apps/web/public/art/<exact folders or files> ASSETS.md docs/log-a.md
 git diff --cached --stat
 git commit -m "Art: <chunk> <what>"
 git push
@@ -106,8 +106,8 @@ Never `git add -A`, never `.blend` files. Wait for CI to go green, then check th
 
 ---
 
-## 6. Working with Person B
+## 6. Working with Person A
 
-- At the 13:00 and 21:00 IST check-ins, give Person B four lines to post: **Pushed / Next / Blocked / Asks.**
-- Need a new asset or field in the contract? Propose it. If Person B agrees, edit `asset-contract.md` (bump to 2.1, 2.2…, with one changelog line), keep it optional, and tell Person A in the next check-in. Never rename an existing file or field.
+- At the 13:00 and 21:00 IST check-ins, give Person A four lines to post: **Pushed / Next / Blocked / Asks.**
+- Need a new asset or field in the contract? Propose it. If Person A agrees, edit `asset-contract.md` (bump to 2.1, 2.2…, with one changelog line), keep it optional, and tell Person A in the next check-in. Never rename an existing file or field.
 - After the 20:00 IST Dec 4 cut-off: fixes only.
