@@ -24,7 +24,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 4. **One visual system.** Use the costume pieces (`apps/web/src/styles/costume.css`, `features/costume/`) and `tokens.css`. No one-off colours, no browser-default controls.
 5. **Readable and comfortable:**
    - real HTML text on evenly lit parchment or stone;
-   - body text ≥ 18px on desktop and 16px on phones;
+   - body text ≥ 18px (desktop only, D10: no phone layouts; touch devices get the notice);
    - AA contrast;
    - every target ≥ 44px;
    - nothing blocks input for more than 1 s;
@@ -52,7 +52,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
    ```
    Give the expected file count for `--stat`.
 6. **Wait for CI** (lint, typecheck, unit tests, Playwright on chromium, firefox and pixel). If it's red, fix it in the next patch before anything else. Never stack features on a red CI.
-7. **After a green push,** check the live site (https://escape-the-crypt.pages.dev) in the built-in browser at 1280×800 and at a phone size, if the session has it.
+7. **After a green push,** check the live site (https://escape-the-crypt.pages.dev) in the built-in browser at 1280×720 and 1920×1080, if the session has it.
 8. **Log it:** one short entry per chunk in your person's log.
 
 **Git on a person's computer:** don't run git there through the device shell. It can't delete files and leaves `.git/*.lock` files behind. If one appears, move it aside (`mv .git/index.lock .git/stale-index-lock`). Never commit `eval/results/ledger-*.json`, `docs/captures/*.yml`, `.blend` files or secrets.
@@ -88,6 +88,8 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 
 **F0. Seams on A's side.**
 - `apps/web/src/features/art-sets/`: `assetExists(url)` (a HEAD request or image `onerror` probe, cached per session) and `useArtSet(name)`, which returns the parsed `scene.json` only when it and every file it names exist, otherwise `null`. Add typed parsers for `desk-top/scene.json` v3, `final-door/scene.json`, and the room additions (`hauntLane`, `-sealed`, `door-chains`), since B will import them. Add tests.
+- **The desktop-only notice (D10):** in `app.tsx`, when `matchMedia('(hover: none) and (pointer: coarse)')` matches, render only the notice: the title poster behind a parchment card with the heading "The crypt needs a bigger desk", one line from `copy-landing.ts` ("Escape the Crypt is made for a desktop or laptop with a mouse or trackpad and a keyboard."), the site link as text, and a "Copy link" plaque. No other app code loads.
+- Remove the phone code paths in A's folders: the desk's `mobile` layout (`desk-scene-layout.ts`) and the `-mobile` clip and poster choice (title, to-desk, stairs loop, descent).
 - Once B's R0 is merged, mount `SoundProvider` once in `app.tsx`.
 
 **F1. Landing.**
@@ -110,7 +112,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
   - **Chest:** `chest-open` with three `scroll-sample` sprites at `sampleScrolls`, each tagged with the sample name and length ("Notes left behind").
   - **Stack:** fans the saved crypts out as book spines (reuse `art/desk/books/*`), each with Continue, Start again and Export; a finished crypt shows a tied scroll and reopens its Autopsy.
   - **Letter:** `letter-open` holding the import flow.
-  - **Stairs:** continues the latest crypt, or opens the chest if there's none.
+  - **Enter the crypt** (contract v2.1: there's no stairs prop any more): a code-drawn arrow button at `enterCrypt` plays `desk-top-tilt`, then `descent-desk`. It continues the latest crypt, or opens the chest if there's none.
 - **Title → desk:** play `to-desk-top`, falling back to a crossfade.
 - **Fallback for each open state:** the costume parchment sheet on the desk.
 
@@ -132,7 +134,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 
 **F4. Front-of-house QA.**
 - e2e and axe specs for A's screens (title, desk, notes book, import, scroll): update them for the new desk.
-- A keyboard pass and a phone pass on A's screens.
+- A keyboard pass, and a small-window (1024×640) and 200% zoom pass, on A's screens.
 - Then README, `docs/kiro.md` and the Devpost text, with Person A.
 
 ### Crypt chat (Person B)
@@ -147,6 +149,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
   - the `SoundCue` union type matching `sound-contract.md`, with a test that parses the contract's table and compares the IDs.
 - Create empty `packages/core/src/copy-landing.ts` and `copy-autopsy-scroll.ts` (each exporting an empty `as const` object), and export them from `index.ts`. They're A's from then on.
 - Remove the leftover lantern references (`haunting-scope.ts`) and the overlay's use of `panelSide` (keep the type field for old files).
+- **Desktop only (D10):** remove the `pixel` project from `apps/web/playwright.config.ts` and the phone-only branches in e2e (`isMobile` checks, the `'tap'` mode in `sample-nav.ts`: coordinate with the samples chat, which owns that file); remove the crypt's phone layout code (reading `mobile` blocks in `scene-types.ts` / `scene-layout.ts`, the stacked panel CSS). Tests that pin mobile behaviour are removed, not skipped.
 
 **R1. Shell.**
 - One full-screen stage component for rooms, the final door and escape. This fixes the 48rem final door: the width override must apply to every stage, not only `.room-screen`.
@@ -157,7 +160,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 - No save warning after replay.
 
 **R2. Question panel.**
-- Close-up on the left, parchment on the right, about 50/50 at ≥ 1024px; stacked on phones.
+- Close-up on the left, parchment on the right, about 50/50 (desktop only; at 200% zoom the parchment scrolls).
 - Every action under the answers: wax-seal Submit, plaques for Hint (n), Skip, Challenge, then one Close.
 - Full-row option targets with smaller radios.
 - Evidence in place.
@@ -225,7 +228,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 - **QA:**
   - crypt e2e updated for the panel, ghosts, final door and sealed stations;
   - axe on every crypt screen; a full keyboard run; a screen-reader run;
-  - a phone pass and the drifting-ghost performance;
+  - a small-window and 200% zoom pass, and the drifting-ghost performance;
   - the Power bundle; the release tag.
 
 ### Samples chat (Person B)

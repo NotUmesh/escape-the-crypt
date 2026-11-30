@@ -4,6 +4,13 @@ What we're building from now to submission. Agreed vision: **"The crypt remember
 
 Every art and sound item has a code fallback, so the code side ships without waiting for it.
 
+## Desktop only (D10, Nov 30)
+- [ ] Touch-only devices show the "The crypt needs a bigger desk" notice with the link and Copy link (F0)
+- [ ] Remove phone code paths: desk and clips (F0), crypt layouts and the stacked panel (R0)
+- [ ] Remove the `pixel` e2e project and phone-only test branches (R0)
+- [ ] Delete all mobile art and the `mobile` blocks in `scene.json`, after F0 and R0 are merged (W6)
+- [ ] Supported windows: 1024×640 and up, designed for 1280×720 to 1920×1080; 200% zoom still works
+
 ## Removing
 - [ ] Remaining lantern-mode references (R0)
 - [ ] The overlay's use of `panelSide` (R0)
@@ -26,7 +33,8 @@ Every art and sound item has a code fallback, so the code side ships without wai
 - [ ] Title → top-down desk camera move (`to-desk-top` clip)
 - [ ] Props are the only buttons: idle bob; on hover or focus the prop lifts while its shadow stays and softens; a candle-glow rim acts as the focus ring
 - [ ] Blank tags on strings in the art; code writes the labels on them
-- [ ] Book → Bring your notes; chest → Notes left behind; stack → Your crypts; letter → Import; stairs → Descend / continue
+- [ ] Book → Bring your notes; chest → Notes left behind; stack → Your crypts; letter → Import (four props, contract v2.1)
+- [ ] A code-drawn "Enter the crypt" arrow at `enterCrypt` → the `desk-top-tilt` clip → `descent-desk`; it continues the latest crypt, or opens the chest if there's none
 - [ ] Opens in the scene: the book's pages are the form; the chest opens to show 3 scrolls; the stack fans out into spines; the letter unfolds into the import page
 - [ ] Every prop is a real button with an accessible name
 

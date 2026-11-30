@@ -1,4 +1,6 @@
-# Art asset contract (v2.1, Nov 30)
+# Art asset contract (v2.2, Nov 30)
+
+**v2.2 (Nov 30): desktop only (plan decision D10).** No mobile art is made from now on. Ignore every mention of `mobile/`, `-mobile` clips and `"mobile"` blocks below: the code stops reading them (F0, R0), and then the existing mobile files and blocks are deleted (W6). New sets (`desk-top/`, `final-door/`) have a `desktop` block only.
 
 **v2.1 (Nov 30):** the top-down desk fills the whole screen and has **four** props (`crypt-stairs` is gone from `desk-top/`). Entering the crypt is a code-drawn arrow at the new `enterCrypt` point (top centre, over the desk's far edge); pressing it plays the new `desk-top-tilt` clip (the camera tilts up from the desk to the stone arch over the stairs), which flows straight into `descent-desk` (re-rendered with the new desk at 30 fps). The title still comes first. Section 8 and section 13 are updated; everything else is unchanged.
 

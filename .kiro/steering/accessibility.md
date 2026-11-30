@@ -24,11 +24,11 @@ Keep text and controls readable at all times. Follow `prefers-reduced-motion` au
 - State changes (solved, settled, ghost summoned, candle lit) are announced via a polite live region.
 - Evidence panels are real text, not images.
 
-## Touch
-Targets at least 44×44px. No interaction depends on hover.
+## Pointer and keyboard
+Desktop only (touch-only devices get a notice instead of the game). Targets at least 44×44px. No interaction depends on hover: every hover effect also appears on keyboard focus.
 
 ## Colour
 Never communicate state with colour alone; pair it with an icon and text label.
 
 ## Testing
-axe runs in hooks and CI, but it supplements manual checks: keyboard-only play, touch on a mid-range Android phone, 200% zoom, and one screen reader before each milestone.
+axe runs in hooks and CI, but it supplements manual checks: keyboard-only play, a small desktop window (1024×640), 200% zoom, and one screen reader before each milestone.

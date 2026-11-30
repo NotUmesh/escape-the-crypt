@@ -31,7 +31,7 @@ Question panels, answer options, the evidence panel, navigation and every focuse
 - `--ember-600` text only on `--stone-950` or `--parchment-100`, and only as large text; never on `--stone-800` panels (2.8:1).
 
 ## Typography
-- Questions and body: Crimson Pro (fallback EB Garamond), minimum 18px desktop, 16px mobile, line-height 1.5.
+- Questions and body: Crimson Pro (fallback EB Garamond), minimum 18px, line-height 1.5. Desktop only: no phone or tablet layouts; touch-only devices get the desktop-only notice.
 - Titles only: Cinzel / Cinzel Decorative. Never for questions or options.
 
 ## Art: what is code, what is art

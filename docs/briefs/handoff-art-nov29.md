@@ -13,7 +13,9 @@ You're making the rendered art and motion for **Escape the Crypt** (Kiroween 202
 1. **One look everywhere.** Reuse the existing Blender scenes, materials, lighting rig and camera conventions (`design-refs/3d/*.blend`). Simpler and matching beats detailed and different.
 2. **Dark, with one warm light.** Cold blue-black and teal ambient; warm gold only from candles; ghosts pale cyan. Interactive objects get a dim, even cool key light so their silhouette is always clear.
 3. **Sharp where it matters.** No depth of field or fog on interactive objects; clean alpha edges; contact shadows inside lock layers (v1.6). On the top-down desk, shadows go in their **own** layer (contract section 8).
-4. **Strong silhouettes**, recognisable at phone size.
+4. **Strong silhouettes**, readable at a glance on a laptop screen.
+
+**Desktop only (plan D10, Nov 30): make no mobile art.** Every mention of mobile below is cancelled. In W6, after the code stops reading mobile files, delete all existing mobile art.
 5. **No words in the art.** Tags, labels and pages are blank; code writes on them. The only exception is the final door's decorative scratches.
 6. **Dread, not shock:** old dried stains are fine (brown, not red); no fresh gore.
 7. **Drop-in ready:** exact names, sizes, formats and budgets from the contract.
@@ -57,11 +59,10 @@ Check `git log -- apps/web/public/art` before starting, so you don't redo someth
 - Parchment: `sheet-tile` (seamless, evenly lit), `scroll-top` and `scroll-bottom` ends, `scroll-rolled` (tied with cord and a wax blob), `stain-1..3` (old brown stains, a smudged fingerprint).
 - Simple procedural Blender materials are fine here, rendered flat and orthographic.
 
-**W3. Desk-top open states, mobile, dawn and the clip.**
+**W3. Desk-top open states, dawn and the clip.**
 - `book-open`, `chest-open` (empty interior), `scroll-sample` (a sprite), `letter-open`, all blank, from the same top-down camera. Then fill in `bookPages`, `sampleScrolls` and `letterPage` in `scene.json`.
 - `background-dawn` (the same frame lit by cool grey-gold dawn from one side).
-- The mobile desk-top set (1080×1920 portrait; rearrange the props to fit; its own `mobile` block).
-- `motion/to-desk-top.*` (1.5–2.5 s: the title frame tipping over and pushing down to exactly the desk-top background frame) + poster + mobile.
+- `motion/to-desk-top.*` (1.5–2.5 s: the title frame tipping over and pushing down to exactly the desk-top background frame) + poster.
 
 **W4. Room additions.** Contract section 11, for all three rooms, desktop first.
 - `lock-<lock>-sealed` for all six locks: darkened, desaturated, wrapped in chains with a padlock, same frame position as `lock-<lock>`.
@@ -74,10 +75,10 @@ Check `git log -- apps/web/public/art` before starting, so you don't redo someth
 - A great sealed door filling the frame, with old scratch marks near the frame (decoration).
 - `seal-intact` and `seal-broken` sprites (dark-red wax with the sigil: a candle inside a keyhole).
 - 8 seal positions in reading order, plus a `hauntLane`, in `final-door/scene.json`.
-- Desktop, then mobile.
+- Desktop only.
 
 **W6. Gaps and fixes.**
-- Mobile sets for rooms that still lack them.
+- Once Person A's F0 and Person B's R0 are merged (check `git log`), delete every mobile file: `art/**/mobile/`, `art/motion/*-mobile*`, and the `mobile` blocks in each `scene.json`. Commit the deletion on its own, then check CI and the live site.
 - Anything flagged by Person B's review of the crypt screens or by Person A's code chat.
 - Optional lock reactions (only if everything above is done): extra close-up states, such as the planchette at each option position.
 

@@ -82,24 +82,24 @@ Each seam is added by its owner in their **first** patch and works **with or wit
 
 | ID | Chunk | Target |
 |---|---|---|
-| **F0** | `art-sets` helper; mount `SoundProvider` in `app.tsx` once B's R0 is merged | Nov 30 |
+| **F0** | `art-sets` helper; the **desktop-only notice** for touch devices (D10); remove phone code paths in A's folders (desk mobile layout, `-mobile` clip choice); mount `SoundProvider` in `app.tsx` once B's R0 is merged | Nov 30 |
 | **W1** | Art: top-down desk, desktop: empty desk plate, five props with separate shadow layers, blank tags, `desk-top/scene.json` v3 | Nov 30 |
 | **W2** | Art: ghosts ×3, spirit candle, parchment set (sheet, scroll ends, rolled scroll, stains) | Nov 30–Dec 1 |
 | **F1** | Landing: 3 s lightning event, the figure on about 1 in 3 events, stained-parchment lore, Skip intro, Sound toggle, safe-flash rules, thunder cues | Dec 1 |
-| **W3** | Art: open book, open chest with scrolls, open letter, dawn desk, mobile desk-top set, the title → desk-top clip | Dec 1 |
+| **W3** | Art: open book, open chest with scrolls, open letter, dawn desk, the title → desk-top clip | Dec 1 |
 | **F2** | Top-down desk: props as the only buttons, bob and lift with the shadow staying, code labels on the tags, in-scene opens (book form on its pages, chest scrolls, stack fan, letter import), desk cues | Dec 2 |
 | **W4** | Art: sealed lock layers, door chains plus chainless doors, door-open showing the next chamber, `hauntLane` in each room's `scene.json`; finish crisp v1.6 rooms | Dec 2 |
 | **F3** | Autopsy scroll on the desk via `renderAutopsy`: unroll, the order of contents, Roll it up into the stack, Replay, reopen read-only from the stack, scroll cues | Dec 3 |
 | **W5** | Art: final-door stage (sealed door with scratches, intact and broken seals, `final-door/scene.json`) | Dec 3 |
-| **F4** | Own-area e2e and axe updates, phone pass, keyboard pass | Dec 4 |
-| **W6** | Art: mobile gaps, fixes from B's review | Dec 4 |
+| **F4** | Own-area e2e and axe updates, keyboard pass, small-window and 200% zoom pass | Dec 4 |
+| **W6** | Art: fixes from B's review; once F0 and R0 are merged, delete every mobile art file (`*/mobile/`, `*-mobile*` clips and posters) and the `mobile` blocks in `scene.json` | Dec 4 |
 | **V1** | Demo video on the live build after the cut-off; Devpost text and media; README and `docs/kiro.md` | Dec 4–5 |
 
 ### Person B: sound and crypt code
 
 | ID | Chunk | Target |
 |---|---|---|
-| **R0** | Foundations: `renderAutopsy` seam; `sound/` (provider, cue type, unlock on first click, toggle remembered, silent without files); create the empty `copy-landing.ts` and `copy-autopsy-scroll.ts` and export them; remove the last lantern references and the overlay's use of `panelSide` | Nov 30 |
+| **R0** | Foundations: `renderAutopsy` seam; `sound/` (provider, cue type, unlock on first click, toggle remembered, silent without files); create the empty `copy-landing.ts` and `copy-autopsy-scroll.ts` and export them; remove the last lantern references and the overlay's use of `panelSide`; **desktop only (D10)**: drop the `pixel` Playwright project and the phone-only e2e branches (`isMobile`, `'tap'`), and remove the crypt's phone layout code (scene `mobile` blocks, the stacked panel) | Nov 30 |
 | **R1** | Shell: one full-screen stage (rooms, final door, escape); HUD; Menu (Return to desk, save status, Sound); Return vs Replay; fix the 48rem final door, the blank close-up and the save warning after replay | Nov 30–Dec 1 |
 | **R2** | Question panel: 50/50, actions under the answers, one Close, full-row options; skip = broken seal (no candle); challenged state; evidence | Dec 1 |
 | **S1** | *(samples chat, in parallel)* The human heart as 2 rooms × 3 locks covering all six types; HTTPS 3 rooms; the printing press 4 rooms; all questions pass the checks; manifest IDs bumped to v3; sample e2e helpers updated | Dec 1–2 |
@@ -109,7 +109,7 @@ Each seam is added by its owner in their **first** patch and works **with or wit
 | **R5** | Final door: sealed stage, THE FINAL RECALL, seals in the same panel, ghosts as seals, scratches as text, escape clip, YOU ESCAPED card, then hand to `renderAutopsy` | Dec 3 |
 | **R6** | Autopsy data: learning-outcome order, room and door counts kept separate, the challenge count fixed, source passages for review-due concepts | Dec 3 |
 | **SND2** | Sound: all one-shots | Dec 3 |
-| **R7** | Crypt-side sound wiring (ambience per scene, event cues, throttling); the mixer; then QA: crypt e2e, axe, keyboard, phone, performance; Power bundle; release tag | Dec 4–5 |
+| **R7** | Crypt-side sound wiring (ambience per scene, event cues, throttling); the mixer; then QA: crypt e2e, axe, keyboard, small-window and 200% zoom, performance; Power bundle; release tag | Dec 4–5 |
 
 ---
 
@@ -131,7 +131,7 @@ Each seam is added by its owner in their **first** patch and works **with or wit
    - Logs are separate: `docs/log-a.md` for A, `docs/build-log.md` for B.
    - `ASSETS.md`: A edits only its Art section, B only its Sound section.
    - Push one thing at a time and wait for CI to go green. Whoever turns CI red fixes it before anyone pushes again.
-4. **Review on the live site** after each green push (https://escape-the-crypt.pages.dev, desktop 1280×800 and a phone size). If something of yours shows up wrong in the other person's area, post an Ask with a screenshot.
+4. **Review on the live site** after each green push (https://escape-the-crypt.pages.dev, at 1280×720 and 1920×1080). If something of yours shows up wrong in the other person's area, post an Ask with a screenshot.
 5. **A decision made in chat isn't a decision** until it's in the master change list. Whoever proposes it edits the list in the same commit as the change.
 
 ---
@@ -166,3 +166,9 @@ After the Dec 4 cut-off: bug fixes only, and nothing that changes how a screen l
   - Right turns it into a spirit candle; a second miss leaves it "review due".
 - **D8.** The Autopsy is a scroll on the top-down desk. "Roll it up" saves it into Your crypts and leaves you at the desk; Escape and Menu → Return to desk do the same.
 - **D9.** Steering rules: "Dread, not shock" and "Horror through consequence and story".
+- **D10. Desktop only** (decided Nov 30).
+  - There are no phone or tablet layouts, art or tests.
+  - Touch-only devices (`(hover: none) and (pointer: coarse)`) get one full-screen notice instead of the app: the title art behind a parchment card reading "The crypt needs a bigger desk", one line saying it's made for a desktop or laptop, the site link, and a "Copy link" plaque.
+  - Desktop windows from 1024×640 upward are supported and designed for 1280×720 to 1920×1080; below 1024 wide, the stage keeps its layout and the page scrolls.
+  - 200% browser zoom must still work (text grows; panels scroll).
+  - Order: F0 and R0 remove the phone code first, then W6 deletes the mobile art, so nothing ever points at a deleted file.
