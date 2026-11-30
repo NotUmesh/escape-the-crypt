@@ -492,3 +492,5 @@ Touch-only devices get a static notice before the playable app loads; narrow des
 ## R1: Crypt shell
 
 Rooms, the final door and escape share the full-width stage. The stone HUD shows room position, settled lock progress (including solved and challenged locks), returning concepts and hint candles. The Menu is reachable in rooms, close-ups, at the door, on escape and in the Autopsy; it reports save state and uses the existing sound preference. Returning flushes progress without leaving the saved run, while Autopsy replay preserves the escaped run and starts a fresh one. Close-ups display a drawn poster until closed art loads, then keep the closed art until solved art is ready.
+
+R1 CI correction: the exact-copy regression test now expects the documented "Replay this crypt" label. The earlier local core run predated the label change; check the committed tree before delivering future patches.

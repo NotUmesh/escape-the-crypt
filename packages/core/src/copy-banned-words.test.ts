@@ -168,7 +168,7 @@ describe('Room-play copy', () => {
     });
     expect(CITATION_COPY.sampleParagraph(3)).toBe('Paragraph 3 of the sample notes');
     expect(ROOM_PLAY_LABELS.openAutopsy).toBe('Open the Autopsy');
-    expect(ROOM_PLAY_LABELS.playAgain).toBe('Play again');
+    expect(ROOM_PLAY_LABELS.playAgain).toBe('Replay this crypt');
     expect(ROOM_PLAY_LABELS.noHintsLeft).toBe('No hints left');
     expect(ROOM_PLAY_LABELS.runeHint('t', 4)).toBe('Hint: the answer starts with "t" and has 4 letters.');
     expect(ROOM_PLAY_LABELS.seanceGroupLabel).toBe('Choose one answer');
