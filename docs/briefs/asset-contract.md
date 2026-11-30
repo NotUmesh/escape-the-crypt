@@ -1,4 +1,6 @@
-# Art asset contract (v2.0, Nov 29)
+# Art asset contract (v2.1, Nov 30)
+
+**v2.1 (Nov 30):** the top-down desk fills the whole screen and has **four** props (`crypt-stairs` is gone from `desk-top/`). Entering the crypt is a code-drawn arrow at the new `enterCrypt` point (top centre, over the desk's far edge); pressing it plays the new `desk-top-tilt` clip (the camera tilts up from the desk to the stone arch over the stairs), which flows straight into `descent-desk` (re-rendered with the new desk at 30 fps). The title still comes first. Section 8 and section 13 are updated; everything else is unchanged.
 
 **v2.0 (Nov 29):** adds sections 7–14: the top-down desk (`art/desk-top/`), the parchment set, ghosts and the spirit candle, room additions (sealed layers, door chains, `hauntLane`), the final-door stage (`art/final-door/`), new clips, and a pointer to the sound contract. **Every v2.0 asset is optional to the code:** each one lists the fallback code shows until it exists. Sections 1–6 still apply unchanged except where section 7 says otherwise. Person A owns this file; Person B asks for changes (see `plan-nov29.md` section 5). Every later change bumps the version and adds a line here.
 
@@ -167,7 +169,7 @@ Each room shows each lock type **at most once**. Unused types are not drawn. The
 
 ## 8. Top-down desk: `art/desk-top/`
 
-Camera looks straight down at the desk. Same palette as the room art: dark wood, cold teal ambient, one warm candle. The frame should leave a clear central area (about 60% × 75%) where the Autopsy scroll unrolls. The stairs are a dark stone stairwell opening into the floor at the right edge of the frame, beside the desk.
+Camera looks straight down at the desk. Same palette as the room art: dark wood, cold teal ambient, one warm candle. The frame should leave a clear central area (about 60% × 75%) where the Autopsy scroll unrolls. (v2.1) The desk fills the whole frame; its far edge is at the top. There is no stairwell in this view: "Enter the crypt" is an arrow the code draws at `enterCrypt`, and the stairs are reached by the `desk-top-tilt` clip.
 
 ```
 art/desk-top/
@@ -184,7 +186,7 @@ art/desk-top/
   mobile/                            1080×1920 portrait, same names (portrait framing, props re-arranged to fit)
 ```
 
-**Prop IDs** (same as v1 desk): `notes-book`, `sample-chest`, `crypt-stack`, `import-letter`, `crypt-stairs`. No `-hover` layers: the code does the lift by moving `prop-<id>` up and slightly larger while `prop-<id>-shadow` stays put, spreading and softening.
+**Prop IDs** (v2.1): `notes-book`, `sample-chest`, `crypt-stack`, `import-letter`. (`crypt-stairs` exists only in the v2 front-view desk, `art/desk/`.) No `-hover` layers: the code does the lift by moving `prop-<id>` up and slightly larger while `prop-<id>-shadow` stays put, spreading and softening.
 
 ```json
 {
@@ -202,6 +204,7 @@ art/desk-top/
     "candle": { "x": 0.70, "y": 0.30, "scale": 1.0 },
     "scrollArea": { "x": 0.20, "y": 0.08, "w": 0.60, "h": 0.84 },
     "stackDrop": { "x": 0.18, "y": 0.30 },
+    "enterCrypt": { "x": 0.485, "y": 0.055 },
     "sampleScrolls": [ { "x": 0.42, "y": 0.45, "rotate": -8 }, { "x": 0.50, "y": 0.50, "rotate": 4 }, { "x": 0.58, "y": 0.46, "rotate": -2 } ],
     "bookPages": { "left": { "x": 0.14, "y": 0.12, "w": 0.34, "h": 0.76 }, "right": { "x": 0.52, "y": 0.12, "w": 0.34, "h": 0.76 } },
     "letterPage": { "x": 0.30, "y": 0.10, "w": 0.40, "h": 0.80 }
@@ -212,6 +215,7 @@ art/desk-top/
 - `tag`: the centre of the blank tag in the art, where code writes the label (rotate in degrees to match the tag).
 - `scrollArea`: where the Autopsy scroll unrolls.
 - `stackDrop`: where the rolled scroll lands (on top of `crypt-stack`).
+- `enterCrypt` (v2.1): the centre of the clear strip at the top edge where code draws the "Enter the crypt" arrow (pointing up) and its label. Keep it a real `<button>`; pressing it plays `desk-top-tilt`, then `descent-desk`, then the crypt.
 - `sampleScrolls`: where code places the 3 scrolls inside `chest-open`.
 - `bookPages` and `letterPage`: the blank page areas code writes into.
 
@@ -288,6 +292,8 @@ art/final-door/
 ## 13. Motion additions (in `art/motion/`)
 
 - `to-desk-top.webm|mp4` + `-poster.webp` (+ `-mobile`): 1.5–2.5 s, from the title frame tipping over to exactly the `desk-top` background frame. **Fallback:** a crossfade.
+- (v2.1) `desk-top-tilt.webm|mp4` + `-poster.webp` (+ `-mobile`): 2 s, from exactly the `desk-top` frame (props in place) tilting up to face the stone arch over the stairs. Its last frame is the first frame of `descent-desk`, so play them back to back. **Fallback:** a fade to black, then `descent-desk` or `descent`.
+- (v2.1) `descent-desk.*` re-rendered with the top-down desk's props and lighting, at 30 fps (was 24). Same name, same role.
 - (Optional) `room-to-room.*`: the clip for passing through the door. **Fallback:** a short fade.
 
 ## 14. Sound
