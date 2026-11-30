@@ -141,7 +141,7 @@ describe('FinalDoor', () => {
     expect(panel?.getAttribute('data-side')).toBe('right');
     const labels = Array.from(panel?.querySelectorAll('button') ?? []).map((b) => b.textContent);
     expect(labels).toContain(ROOM_PLAY_LABELS.skip);
-    expect(labels).toContain(ROOM_PLAY_LABELS.hint);
+    expect(labels).toContain(ROOM_PLAY_LABELS.hintWithCount(binding.state?.remainingHints ?? 0));
     expect(labels).toContain(ROOM_PLAY_LABELS.challenge);
   });
 

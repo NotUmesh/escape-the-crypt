@@ -26,7 +26,7 @@ async function snapshot(page: Page): Promise<ScreenSnapshot> {
     status: ((await page.getByTestId('slot-status').innerText()) ?? '').trim(),
     ghostText: (await page.getByTestId('ghost-list').allInnerTexts()).join('|').trim(),
     // Transient screen-reader announcements now share the dialog, but are not part of the restored question.
-    panelText: (await panel.locator('.lock-overlay__hud, .lock-overlay__paper, .lock-overlay__ledge').allInnerTexts()).join('\n').trim(),
+    panelText: (await panel.locator('.lock-overlay__hud, .lock-overlay__paper').allInnerTexts()).join('\n').trim(),
     optionValues,
     optionLabels,
   };

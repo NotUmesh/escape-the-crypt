@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { lockName } from './accessible-names';
+import { SealGraphic } from './seal-graphic';
 import type { DrawnLock } from './scene-layout';
 
 export interface HotspotButtonProps {
@@ -34,7 +35,9 @@ export function HotspotButton({ lock, showContour = false, zIndex, onActivate, o
         onPointerLeave={() => onHoverChange(false)}
         onFocus={() => onFocusChange(true)}
         onBlur={() => onFocusChange(false)}
-      />
+      >
+        {slot.status === 'settled' ? <SealGraphic broken className="room-screen__broken-seal" /> : null}
+      </button>
       {showContour ? (
         <svg className="room-hotspot__contour" aria-hidden="true" focusable="false" style={{ zIndex }}>
           <polygon points={lock.polygon.map(({ x, y }) => `${x},${y}`).join(' ')} />

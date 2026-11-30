@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
-import { CandleIcon } from '../costume/ornaments';
 
 export interface QuestionControlsProps {
   readonly slotId: string;
@@ -41,11 +40,9 @@ export function QuestionControls({
               aria-describedby={countId}
               onClick={() => dispatch({ type: 'useHint', slotId })}
             >
-              <CandleIcon lit={!noHints} />{ROOM_PLAY_LABELS.hint}
+              {ROOM_PLAY_LABELS.hintWithCount(remainingHints)}
             </button>
-            <span id={countId} className="question-controls__count">
-              <CandleIcon lit={!noHints} />{countText}
-            </span>
+            <span id={countId} hidden>{countText}</span>
           </>
         ) : null}
         <button

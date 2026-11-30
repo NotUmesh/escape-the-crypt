@@ -128,7 +128,9 @@ export async function expectWheelsRead(page: Page, value: number): Promise<void>
 
 /** Every control in the open panel is at least 44 by 44 CSS pixels. `atLeast` guards against a scan that finds nothing. */
 export async function expectControlTargets(page: Page, atLeast = 1): Promise<void> {
-  const controls = panelSlot(page).locator('button:visible, input:visible, [role="spinbutton"]:visible');
+  const controls = panelSlot(page).locator(
+    'button:visible, input:not([type="radio"]):visible, [role="spinbutton"]:visible, label:has(input[type="radio"]):visible',
+  );
   const count = await controls.count();
   expect(count).toBeGreaterThanOrEqual(atLeast);
   for (let i = 0; i < count; i += 1) {

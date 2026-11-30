@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ESCAPE_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, selectFinalDoor } from '@escape-the-crypt/core';
 import type { Event, Outcome_Notice, State, Typed_Rejection } from '@escape-the-crypt/core';
@@ -100,19 +100,28 @@ function PlayingDoor({
   const openerRef = useRef<HTMLElement | null>(null);
   const door = selectFinalDoor(state);
   const playing = state.status === 'in progress';
-
   const escaped = state.status === 'escaped';
+  // The answer that completed the run keeps its evidence until Continue.
+  const openSlot = escaped
+    ? state.finalDoor.slots.find((s) => s.evidencePanelOpen)
+    : state.finalDoor.slots.find((s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen));
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (openSlot !== undefined || openerRef.current === null || escaped) return;
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (openSlotId !== null) setOpenSlotId(null);
+    if (opener.isConnected) opener.focus();
+    else panelRef.current?.parentElement?.querySelector<HTMLElement>('.final-door__seal-button')?.focus();
+  }, [escaped, openSlot, openSlotId]);
 
   function close(): void {
     setOpenSlotId(null);
     if (escaped) {
       // The escape view takes over and moves focus to its own button.
       onEscapeEvidenceDismissed?.();
-      return;
     }
-    const opener = openerRef.current;
-    if (opener !== null && opener.isConnected) opener.focus();
-    else document.querySelector<HTMLElement>('.final-door__seal-button')?.focus();
   }
 
   function openSeal(slotId: string, opener: HTMLButtonElement): void {
@@ -146,11 +155,6 @@ function PlayingDoor({
     );
   }
 
-  // After the escape no seal can be opened, so the slot to show is the one whose Evidence_Panel is still open.
-  const openSlot = escaped
-    ? state.finalDoor.slots.find((s) => s.evidencePanelOpen)
-    : state.finalDoor.slots.find((s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen));
-
   return (
     <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title"
       progress={<>
@@ -177,7 +181,7 @@ function PlayingDoor({
       ) : (
         <SealList slots={door.slots} playing={playing} points={null} onOpen={openSeal} />
       )}
-      <div className="final-door__panel-slot" data-testid="panel-slot">
+      <div className="final-door__panel-slot" data-testid="panel-slot" ref={panelRef}>
         {openSlot === undefined || assets === null ? null : LOCK_PANELS[openSlot.currentQuestionType] === undefined ? (
           <UnplayablePanel
             slotId={openSlot.slotId}

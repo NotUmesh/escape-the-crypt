@@ -123,6 +123,8 @@ export const ROOM_PLAY_LABELS = {
   hint: 'Hint',
   skip: 'Skip',
   challenge: 'Challenge',
+  questionWithdrawn: 'Question withdrawn',
+  hintWithCount: (count: number): string => `Hint (${count})`,
   continue: 'Continue',
   noHintsLeft: 'No hints left',
   hintsLeft: (n: number): string => (n === 1 ? '1 hint left' : `${n} hints left`),

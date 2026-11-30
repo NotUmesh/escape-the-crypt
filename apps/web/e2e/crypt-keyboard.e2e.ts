@@ -6,6 +6,32 @@ import { buildSampleCrypt, correctAnswerFor, enterCrypt, roomOneSlots, skipEndga
 
 const MAX_TABS = 80;
 
+test('the parchment scrolls to the actions at a 200% zoom-equivalent viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  const crypt = buildSampleCrypt();
+  const slot = roomOneSlots(crypt).find((candidate) => candidate.primaryQuestion.lockType === 'seance-board');
+  if (slot === undefined) throw new Error('Expected a seance board');
+  const answer = correctAnswerFor(crypt, slot.primaryQuestion);
+  if (answer.kind !== 'seance-board') throw new Error('Expected a radio answer');
+  await enterCrypt(page);
+  await page.locator('.room-screen__lock-button[data-lock="seance-board"]').click();
+  const paper = panelSlot(page).locator('.lock-overlay__paper');
+  const row = paper.locator(`label:has(input[value="${answer.optionId}"])`);
+  const radio = row.locator('input');
+  const rowBox = await row.boundingBox();
+  const radioBox = await radio.boundingBox();
+  expect(rowBox?.height).toBeGreaterThanOrEqual(44);
+  expect(radioBox?.width).toBeLessThan(30);
+  await row.click({ position: { x: 70, y: 20 } });
+  await expect(radio).toBeChecked();
+  const submit = paper.getByRole('button', { name: ROOM_PLAY_LABELS.submitAnswer });
+  await tabTo(page, submit);
+  expect(await paper.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('Enter');
+  await expect(paper.locator('.evidence-panel')).toBeFocused();
+  await expect(paper.locator('.evidence-panel__citation').first()).toBeVisible();
+});
+
 async function isFocused(locator: Locator): Promise<boolean> {
   return locator.first().evaluate((el) => el === document.activeElement);
 }
@@ -63,20 +89,19 @@ test('keyboard only: hint, skip and challenge, with focus moving into each panel
   await expect(panelSlot(page).locator('.question-panel')).toHaveCount(0);
   await expect(lockButton(0)).toBeFocused();
 
-  for (const exit of [ROOM_PLAY_LABELS.backToRoom, ROOM_PLAY_LABELS.closePanel]) {
-    await page.keyboard.press('Enter');
-    await expect(panelHeading(page)).toBeFocused();
-    await tabTo(page, panelButton(page, exit), exit === ROOM_PLAY_LABELS.backToRoom ? 'Shift+Tab' : 'Tab');
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(lockButton(0)).toBeFocused();
-  }
+  await page.keyboard.press('Enter');
+  await expect(panelHeading(page)).toBeFocused();
+  await expect(panelButton(page, ROOM_PLAY_LABELS.backToRoom)).toHaveCount(0);
+  await tabTo(page, panelButton(page, ROOM_PLAY_LABELS.closePanel));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(lockButton(0)).toBeFocused();
 
   // Space reopens it. Use a hint, answer, and read the evidence.
   await page.keyboard.press('Space');
   await expect(panelHeading(page)).toBeFocused();
   const hintsBefore = (await hints.innerText()).trim();
-  await tabTo(page, panelButton(page, ROOM_PLAY_LABELS.hint));
+  await tabTo(page, panelSlot(page).getByRole('button', { name: /^Hint \(\d+\)$/ }));
   await page.keyboard.press('Enter');
   await expect(hints).not.toHaveText(hintsBefore);
   await answerWithKeyboard(page, correctAnswerFor(crypt, first.primaryQuestion));
@@ -94,11 +119,13 @@ test('keyboard only: hint, skip and challenge, with focus moving into each panel
   await tabTo(page, lockButton(1));
   await page.keyboard.press('Enter');
   await expect(panelHeading(page)).toBeFocused();
-  const firstPrompt = (await panelSlot(page).locator('.question-panel').innerText()).trim();
+  const prompt = panelSlot(page).locator('[class$="__prompt"]');
+  const firstPrompt = (await prompt.innerText()).trim();
   await tabTo(page, panelButton(page, ROOM_PLAY_LABELS.challenge));
   await page.keyboard.press('Enter');
   await expect(panelHeading(page)).toBeFocused();
-  await expect(panelSlot(page).locator('.question-panel')).not.toHaveText(firstPrompt);
+  await expect(panelSlot(page).getByText(ROOM_PLAY_LABELS.questionWithdrawn, { exact: true })).toBeVisible();
+  await expect(prompt).not.toHaveText(firstPrompt);
 
   // Skip the Alternate: the panel closes and focus returns to the lock.
   await tabTo(page, panelButton(page, ROOM_PLAY_LABELS.challenge));
@@ -107,6 +134,9 @@ test('keyboard only: hint, skip and challenge, with focus moving into each panel
   await expect(panelSlot(page).locator('.question-panel')).toHaveCount(0);
   await expect(lockButton(1)).toBeFocused();
   await expect(lockButton(1)).toHaveAttribute('data-status', 'settled');
+  await expect(lockButton(1).locator('svg[data-broken="true"]')).toBeVisible();
+  await expect(page.locator(`[data-layer="light"][data-lock="${second.stationType}"]`)).toHaveCount(0);
+  await expect(page.locator(`[data-flame="progress"][data-lock="${second.stationType}"]`)).toHaveCount(0);
 
   // The final door opens with the keyboard too, and a seal's panel takes focus.
   const door = page.getByRole('button', { name: FINAL_DOOR_BUTTON_TEXT, exact: true });

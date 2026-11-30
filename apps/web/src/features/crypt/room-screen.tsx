@@ -20,6 +20,7 @@ import { drawnGhosts } from './drawn-ghosts';
 import { GhostList } from './ghost-list';
 import { LockOverlay } from './lock-overlay';
 import { PlayStage } from './play-stage';
+import { SealGraphic } from './seal-graphic';
 import { useRoomArt } from './use-room-art';
 import type { SceneLoader } from './use-scene';
 import './room-screen.css';
@@ -86,23 +87,14 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
     (s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen),
   );
 
-  // A cracked seal on a challenged slot closes its panel (Req 16.9). On an open slot the panel stays,
-  // and its key change shows the Alternate with a fresh draft and focus on the heading (Req 16.8).
-  useEffect(() => {
-    const cracked = notices.filter((n) => n.kind === 'sealCracked').map((n) => n.slotId);
-    if (cracked.length === 0) return;
-    const challenged = slots.find((s) => s.slotId === openSlotId && s.status === 'challenged');
-    if (challenged === undefined || !cracked.includes(challenged.slotId)) return;
-    setOpenSlotId(null);
-  }, [notices, slots, openSlotId]);
-
   useLayoutEffect(() => {
-    if (openSlotId !== null || openerRef.current === null) return;
+    if (openSlot !== undefined || openerRef.current === null) return;
     const opener = openerRef.current;
     openerRef.current = null;
+    if (openSlotId !== null) setOpenSlotId(null);
     if (opener.isConnected) opener.focus();
     else titleRef.current?.closest('.room-screen')?.querySelector<HTMLElement>('.room-screen__lock-button')?.focus();
-  }, [openSlotId]);
+  }, [openSlot, openSlotId]);
 
   function close(): void {
     setOpenSlotId(null);
@@ -230,6 +222,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
                   onClick={(event) => activate(slot, event.currentTarget)}
                 >
                   {lockName(slot.stationType, slot.status)}
+                  {slot.status === 'settled' ? <SealGraphic broken className="room-screen__broken-seal" /> : null}
                 </button>
                 {slot.status === 'challenged' ? (
                   <span className="room-screen__challenged">{ROOM_PLAY_LABELS.challengedLabel}</span>
@@ -252,6 +245,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
                     onClick={(event) => activate(slot, event.currentTarget)}
                   >
                     {name}
+                    {slot.status === 'settled' ? <SealGraphic broken className="room-screen__broken-seal" /> : null}
                   </button>
                 </li>
               );

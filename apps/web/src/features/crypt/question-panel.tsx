@@ -1,11 +1,9 @@
-import { createElement, useContext, useEffect, useRef } from 'react';
+import { createElement, useEffect, useRef } from 'react';
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
-import { createPortal } from 'react-dom';
 import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import type { LockType } from '@escape-the-crypt/core';
 import { LOCK_PANELS } from './lock-panel-registry';
 import type { LockPanelRegistry } from './lock-panel-registry';
-import { LockActionHost } from './lock-overlay-context';
 import './question-panel.css';
 
 export interface QuestionPanelProps {
@@ -26,6 +24,7 @@ export interface QuestionPanelProps {
   readonly panels?: LockPanelRegistry;
   /** True for a generated crypt: shows the blind model review label under the heading. */
   readonly reviewPassed?: boolean;
+  readonly replacement?: boolean;
   /** Evidence panel and hint, skip and challenge controls arrive here in tasks 6 and 7. */
   readonly children?: ReactNode;
 }
@@ -48,11 +47,11 @@ function PanelShell({
   side = 'right',
   panels = LOCK_PANELS,
   reviewPassed = false,
+  replacement = false,
   children,
 }: QuestionPanelProps): ReactNode {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasOpen = useRef(false);
-  const actionHost = useContext(LockActionHost);
 
   useEffect(() => {
     if (open && !wasOpen.current) headingRef.current?.focus();
@@ -87,7 +86,11 @@ function PanelShell({
       aria-labelledby={`question-panel-heading-${slotId}`}
       onKeyDown={onKeyDown}
     >
-      <h3 id={`question-panel-heading-${slotId}`} ref={headingRef} tabIndex={-1} className="question-panel__heading">
+      {replacement ? <p id={`question-replacement-${slotId}`} className="question-panel__replacement">
+        {ROOM_PLAY_LABELS.questionWithdrawn}
+      </p> : null}
+      <h3 id={`question-panel-heading-${slotId}`} ref={headingRef} tabIndex={-1} className="question-panel__heading"
+        aria-describedby={replacement ? `question-replacement-${slotId}` : undefined}>
         {heading}
       </h3>
       {reviewPassed ? <p className="question-panel__review">{ROOM_PLAY_LABELS.reviewPassed}</p> : null}
@@ -96,7 +99,7 @@ function PanelShell({
       ) : (
         createElement(LockPanel, { slotId, questionId, questionType })
       )}
-      {actionHost === null ? secondary : createPortal(secondary, actionHost)}
+      {secondary}
     </section>
   );
 }

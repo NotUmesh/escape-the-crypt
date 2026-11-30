@@ -1,9 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { chooseOption, payloadOf, setWheels, textOf, typeNumber } from './lock-actions';
-import { buildSample, findTarget, panelButton, panelSlot, press, questionOf, routeTo, startSample } from './sample-nav';
+import { buildSample, findTarget, panelSlot, press, questionOf, routeTo, startSample } from './sample-nav';
 
 // Accessibility evidence: axe on each newer Lock_Panel while it is open. Each type is scanned fresh,
 // with a hint applied (where the type has one), and part way through an answer, so the selected,
@@ -29,8 +28,9 @@ async function open(page: Page, lockType: Parameters<typeof findTarget>[1]) {
   return questionOf(target);
 }
 async function useHint(page: Page): Promise<void> {
-  await press(page, panelButton(page, ROOM_PLAY_LABELS.hint), 'click');
-  await expect(panelButton(page, ROOM_PLAY_LABELS.hint)).toBeDisabled();
+  const hint = panelSlot(page).getByRole('button', { name: /^Hint \(\d+\)$/ });
+  await press(page, hint, 'click');
+  await expect(hint).toBeDisabled();
 }
 
 test.describe('axe with each newer lock panel open', () => {

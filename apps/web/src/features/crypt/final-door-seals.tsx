@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { FINAL_DOOR_STATUS_LABELS } from '@escape-the-crypt/core';
 import type { selectFinalDoor } from '@escape-the-crypt/core';
 import { sealName } from './accessible-names';
+import { SealGraphic } from './seal-graphic';
 import type { PlacedSeal } from './seal-layout';
 
 type SealSlot = ReturnType<typeof selectFinalDoor>['slots'][number];
@@ -52,14 +53,5 @@ export function SealList({ slots, playing, points, onOpen }: SealListProps): Rea
         );
       })}
     </ul>
-  );
-}
-
-function SealGraphic({ broken }: { readonly broken: boolean }): ReactNode {
-  return (
-    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" focusable="false" data-broken={broken}>
-      <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" strokeWidth="3" />
-      {broken ? <path d="M22 4 L18 22 L26 30 L22 40" fill="none" stroke="currentColor" strokeWidth="3" /> : null}
-    </svg>
   );
 }

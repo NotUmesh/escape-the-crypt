@@ -69,6 +69,15 @@
   margin: 0.75rem 0 0 auto;
 }
 
+.question-panel__replacement {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.question-panel .lock-submit {
+  margin-block-start: 0.5rem;
+}
+
 .question-controls {
   margin-top: 1rem;
   border-top: 1px solid var(--stone-300);

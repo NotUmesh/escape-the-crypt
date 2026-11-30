@@ -1,16 +1,16 @@
 /* The lock close-up behind the Question_Panel (Requirements 13.1 to 13.4). Colours from tokens only. */
 .lock-closeup {
   position: relative;
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  height: max(12rem, min(70svh, 42rem));
   overflow: hidden;
   background: var(--stone-950);
 }
 
 .lock-closeup__object {
   position: relative;
-  flex: 1;
-  min-width: 16rem;
   background: radial-gradient(ellipse at center, var(--stone-800), var(--stone-950));
 }
 
@@ -43,6 +43,8 @@
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  width: min(100%, 36rem);
-  padding: 1rem;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  background: var(--parchment-100);
 }

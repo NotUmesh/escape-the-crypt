@@ -38,17 +38,18 @@ describe('QuestionControls', () => {
   it('Hint dispatches useHint and shows the remaining count', () => {
     const { dispatch } = setup();
     expect(mount.container.textContent).toContain(ROOM_PLAY_LABELS.hintsLeft(2));
-    expect(mount.container.querySelector('.question-controls__count svg[aria-hidden="true"] [data-lit]')).not.toBeNull();
-    act(() => buttons(mount.container)[ROOM_PLAY_LABELS.hint]?.click());
+    const hint = buttons(mount.container)['Hint (2)'];
+    const description = hint?.getAttribute('aria-describedby');
+    expect(mount.container.querySelector(`[id="${description}"]`)?.textContent).toBe('2 hints left');
+    act(() => hint?.click());
     expect(dispatch).toHaveBeenCalledWith({ type: 'useHint', slotId: 's1' });
   });
 
   it('disables Hint and says "No hints left" at 0', () => {
     const { dispatch } = setup({ remainingHints: 0 });
-    const hint = buttons(mount.container)[ROOM_PLAY_LABELS.hint];
+    const hint = buttons(mount.container)['Hint (0)'];
     expect(hint?.disabled).toBe(true);
     expect(hint?.getAttribute('aria-disabled')).toBe('true');
-    expect(mount.container.querySelector('.question-controls__count svg [data-lit]')).toBeNull();
     expect(mount.container.textContent).toContain('No hints left');
     act(() => hint?.click());
     expect(dispatch).not.toHaveBeenCalled();
@@ -56,7 +57,7 @@ describe('QuestionControls', () => {
 
   it('disables Hint while the question has an applied hint', () => {
     setup({ hintApplied: true });
-    expect(buttons(mount.container)[ROOM_PLAY_LABELS.hint]?.disabled).toBe(true);
+    expect(buttons(mount.container)['Hint (2)']?.disabled).toBe(true);
     expect(mount.container.textContent).toContain(ROOM_PLAY_LABELS.hintsLeft(2));
   });
 

@@ -31,12 +31,14 @@ async function open(page: Page, lockType: Parameters<typeof findTarget>[1]) {
   await expect(panelSlot(page).locator(`.${lockType}-panel`)).toBeVisible();
   if (target.kind === 'lock') {
     const dialog = panelSlot(page).getByRole('dialog');
-    await expect(dialog.locator('.lock-overlay__ledge').getByRole('button', { name: ROOM_PLAY_LABELS.submitAnswer })).toBeInViewport();
+    const parchment = dialog.locator('.lock-overlay__paper');
+    await expect(parchment.getByRole('button', { name: ROOM_PLAY_LABELS.submitAnswer })).toBeAttached();
     const art = await dialog.locator('.lock-overlay__frame').boundingBox();
-    const paper = await dialog.locator('.lock-overlay__paper').boundingBox();
+    const paper = await parchment.boundingBox();
     if (art === null || paper === null) throw new Error('Lock art and parchment must both be visible');
     expect(art.x + art.width).toBeLessThan(paper.x);
-    expect(paper.width).toBeLessThanOrEqual(520);
+    const object = await dialog.locator('.lock-overlay__object').boundingBox();
+    expect(object?.width).toBeCloseTo(paper.width, 0);
   }
   // Hint, Skip and Challenge, Submit, and the type's own controls.
   await expectControlTargets(page, 5);

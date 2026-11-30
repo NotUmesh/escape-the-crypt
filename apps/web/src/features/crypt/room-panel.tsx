@@ -144,6 +144,7 @@ export function RoomPanel({
         }
         open
         reviewPassed={assets.source === 'notes'}
+        replacement={eventLog.some((event) => event.kind === 'Challenged' && event.slotId === slot.slotId)}
         openerRef={openerRef}
         onClose={onClose}
         awaitingContinue={slot.evidencePanelOpen}

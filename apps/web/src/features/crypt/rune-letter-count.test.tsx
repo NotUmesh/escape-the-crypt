@@ -100,7 +100,7 @@ describe('QuestionControls without hints', () => {
 
   it('still shows a disabled hint and "No hints left" once a run spent its hints', () => {
     mount.render(<QuestionControls slotId="s1" remainingHints={0} hintAllowance={2} hintApplied={false} dispatch={() => undefined} onClose={() => undefined} />);
-    const hint = Array.from(mount.container.querySelectorAll('button')).find((b) => b.textContent === ROOM_PLAY_LABELS.hint);
+    const hint = Array.from(mount.container.querySelectorAll('button')).find((b) => b.textContent === 'Hint (0)');
     expect(hint?.disabled).toBe(true);
     expect(mount.container.textContent).toContain(ROOM_PLAY_LABELS.noHintsLeft);
   });
