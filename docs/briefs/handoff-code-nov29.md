@@ -2,15 +2,14 @@
 
 You're writing code for **Escape the Crypt** (Kiroween 2026, Costume Contest). The engine is finished. Steps 0–7 of the Nov 28 costume plan are live (no lantern mode, the costume system, the room screen, the lock overlay, the desk menu, the title, the generation transitions, samples by length).
 
-There are **three code chats**, each with its own paths (`plan-nov29.md` section 2):
+All code is **Person A's** (plan decision D11, Nov 30). There are **two code chats**:
 
-| Chat | Person | Chunks | Paths |
-|---|---|---|---|
-| **Front-of-house chat** | A | F0–F4 | `features/title`, `desk`, `dig`, `descent`, `ingest`, `share`, `art-sets`; `app.tsx`, `main.tsx`, `routes.ts`; `styles/`; A's core copy files; A's e2e specs |
-| **Crypt chat** | B | R0–R7 | `features/crypt`, `start`, `generate`, `sound`; `state/`; `packages/` (except A's copy files); worker, scripts, `.kiro`, CI and configs; the other e2e specs |
-| **Samples chat** | B | S1 | `samples/`, `packages/core/src/sample-crypt/`, `state/sample-crypt-source.ts`, `e2e/sample-nav.ts`, `e2e/crypt-helpers.ts` (until S1 is merged) |
+| Chat | Chunks | Paths |
+|---|---|---|
+| **Main code chat** | R0 + F0, R1, R2, F1, F2, R3, R4, R5, R6 + F3, R7 + F4, in that order (`plan-nov29.md` section 4) | All code, tests, CI and configs, except the samples files until S1 is merged |
+| **Samples chat** | S1 | `samples/`, `packages/core/src/sample-crypt/`, `state/sample-crypt-source.ts`, `e2e/sample-nav.ts`, `e2e/crypt-helpers.ts` (until S1 is merged) |
 
-**The first thing to do in a new chat:** say which chat you are, and re-read your row. Everything outside your paths is read-only to you. The halves meet only at the four seams in `plan-nov29.md` section 3 (`renderAutopsy`, `useSound()`, `art-sets`, return to desk).
+**The first thing to do in a new chat:** say which chat you are. Neither chat writes art (`public/art/`, owned by A's art chats) or sound (`public/audio/`, `sound-contract.md`, owned by Person B). The section 4 headings still name a "Front-of-house" and a "Crypt" part; they're now the same chat, and the seams in `plan-nov29.md` section 3 still apply as internal structure.
 
 **Read first, in this order:** `plan-nov29.md`, `master-change-list.md`, `asset-contract.md` (sections 7–13), `sound-contract.md`, `.kiro/steering/*.md`, then this doc.
 
@@ -20,7 +19,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 
 1. **Playable at every commit.** Each patch leaves the live site playable from the title to the Autopsy. Never push a half-built screen.
 2. **Never wait for art or sound.** Every v2.0 asset is optional. Build each feature with its fallback first (the fallbacks are listed in the contract), then make it pick up the real file when it exists. Whole-screen sets (`desk-top/`, `final-door/`) switch on only when their `scene.json` and every file it names exist.
-3. **Stay inside your chat's paths** (the table above). Code chats never write art, audio, `ASSETS.md` or the contracts. Need something outside your paths? Write it as an **Ask** for your person to raise at the check-in: the exact file, field or behaviour, and why. Log your work in your person's log: `docs/log-a.md` for A, `docs/build-log.md` for B.
+3. **Stay inside your chat's paths** (the table above). Code chats never write art, audio, `ASSETS.md` or the contracts. Need art or sound changed? Write it as an **Ask** for Person A to pass on (art: A's art chat; sound: Person B), with the exact file, field or cue and why. Log code work in `docs/build-log.md`.
 4. **One visual system.** Use the costume pieces (`apps/web/src/styles/costume.css`, `features/costume/`) and `tokens.css`. No one-off colours, no browser-default controls.
 5. **Readable and comfortable:**
    - real HTML text on evenly lit parchment or stone;
@@ -40,8 +39,8 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 1. **Clone in the cloud workspace:** `git clone https://github.com/NotUmesh/escape-the-crypt.git etc && cd etc && corepack enable && corepack prepare pnpm@12.23.0 --activate && pnpm install --frozen-lockfile`. Before each patch: `git fetch && git reset --hard origin/main`.
 2. **Change, then run:** `pnpm typecheck`, `pnpm lint`, `cd packages/core && npx vitest run --maxWorkers=50%`, `cd apps/web && npx vitest run --maxWorkers=50%`, `cd apps/worker && npx vitest run`, `pnpm exec vitest run --project scripts`. All green.
 3. **Read the affected e2e specs** in `apps/web/e2e/` and update them in the same patch when you change a selector, a heading, a button name or a layout.
-4. **Make the patch:** commit with the attribution lines from your system reminder and run `git format-patch -1 HEAD`. Then save it to your person's computer: with `device_commit_files` if the session is linked (into their `patches/` folder beside the repo), otherwise send it with `SendUserFile`. Name it `<A|B><NNNN>-<name>.patch` and number upward within your person's own series, so the two series never clash.
-5. **Give your person these commands** (PowerShell on Windows; the same git commands work in bash):
+4. **Make the patch:** commit with the attribution lines from your system reminder and run `git format-patch -1 HEAD`. Then save it to Person A's computer: with `device_commit_files` if the session is linked (into `~/Desktop/Kiroween 2026/patches/`), otherwise send it with `SendUserFile`. Name it `A<NNNN>-<name>.patch` (samples chat: `S<NNNN>-<name>.patch`) and number upward within that series.
+5. **Give Person A these commands** (PowerShell on Windows; the same git commands work in bash):
    ```
    git pull --rebase
    git apply --3way ..\patches\<NNNN>-<name>.patch
@@ -53,7 +52,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
    Give the expected file count for `--stat`.
 6. **Wait for CI** (lint, typecheck, unit tests, Playwright on chromium, firefox and pixel). If it's red, fix it in the next patch before anything else. Never stack features on a red CI.
 7. **After a green push,** check the live site (https://escape-the-crypt.pages.dev) in the built-in browser at 1280×720 and 1920×1080, if the session has it.
-8. **Log it:** one short entry per chunk in your person's log.
+8. **Log it:** one short entry per chunk in `docs/build-log.md`.
 
 **Git on a person's computer:** don't run git there through the device shell. It can't delete files and leaves `.git/*.lock` files behind. If one appears, move it aside (`mv .git/index.lock .git/stale-index-lock`). Never commit `eval/results/ledger-*.json`, `docs/captures/*.yml`, `.blend` files or secrets.
 
@@ -84,13 +83,13 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 
 ## 4. The chunks (details; acceptance = the matching section of the master change list)
 
-### Front-of-house chat (Person A)
+### Front-of-house part
 
-**F0. Seams on A's side.**
-- `apps/web/src/features/art-sets/`: `assetExists(url)` (a HEAD request or image `onerror` probe, cached per session) and `useArtSet(name)`, which returns the parsed `scene.json` only when it and every file it names exist, otherwise `null`. Add typed parsers for `desk-top/scene.json` v3, `final-door/scene.json`, and the room additions (`hauntLane`, `-sealed`, `door-chains`), since B will import them. Add tests.
+**F0. Foundations, front-of-house side** (in the same patch as R0).
+- `apps/web/src/features/art-sets/`: `assetExists(url)` (a HEAD request or image `onerror` probe, cached per session) and `useArtSet(name)`, which returns the parsed `scene.json` only when it and every file it names exist, otherwise `null`. Add typed parsers for `desk-top/scene.json` v3, `final-door/scene.json`, and the room additions (`hauntLane`, `-sealed`, `door-chains`). Add tests.
 - **The desktop-only notice (D10):** in `app.tsx`, when `matchMedia('(hover: none) and (pointer: coarse)')` matches, render only the notice: the title poster behind a parchment card with the heading "The crypt needs a bigger desk", one line from `copy-landing.ts` ("Escape the Crypt is made for a desktop or laptop with a mouse or trackpad and a keyboard."), the site link as text, and a "Copy link" plaque. No other app code loads.
 - Remove the phone code paths in A's folders: the desk's `mobile` layout (`desk-scene-layout.ts`) and the `-mobile` clip and poster choice (title, to-desk, stairs loop, descent).
-- Once B's R0 is merged, mount `SoundProvider` once in `app.tsx`.
+- Mount `SoundProvider` once in `app.tsx`.
 
 **F1. Landing.**
 - Replace the periodic flash with the 3 s lightning event: flicker → main flash → afterglow → small second flash, every 10–20 s at random. Never more than 3 flashes in any second; the brightest frame is soft, not white.
@@ -116,7 +115,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 - **Title → desk:** play `to-desk-top`, falling back to a crossfade.
 - **Fallback for each open state:** the costume parchment sheet on the desk.
 
-**F3. Autopsy scroll** (rendered through B's `renderAutopsy` seam, passed from `front-of-house.tsx`; the data comes from B's selectors, so ask B for any data change).
+**F3. Autopsy scroll** (rendered through the `renderAutopsy` seam, passed from `front-of-house.tsx`; the data comes from R6's selectors).
 - Back at the desk (`background-dawn` if present, else a warm CSS overlay); a scroll unrolls inside `scrollArea` (`scroll-top`, a `sheet-tile` body, `scroll-bottom`; fallback: CSS) and `scroll-unroll` plays.
 - **Contents, in this order:**
   1. learning outcomes (first time / with hint / on retry / review due / challenged);
@@ -130,16 +129,16 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
   - plaque "Replay this crypt": saves first, then restarts.
 - Escape and Menu → Return to desk act as "Roll it up".
 - The scroll scrolls internally with its rods fixed. Reduced motion: it appears open, and closes with a fade.
-- Once the scroll ships, ask B to delete the old `AutopsyView` path. Reopen read-only from the stack.
+- Once the scroll ships, delete the old `AutopsyView` path. Reopen read-only from the stack.
 
 **F4. Front-of-house QA.**
 - e2e and axe specs for A's screens (title, desk, notes book, import, scroll): update them for the new desk.
 - A keyboard pass, and a small-window (1024×640) and 200% zoom pass, on A's screens.
-- Then README, `docs/kiro.md` and the Devpost text, with Person A.
+- Then README, `docs/kiro.md` and the Devpost text.
 
-### Crypt chat (Person B)
+### Crypt part
 
-**R0. Foundations and seams on B's side** (push it first: the seams unblock A).
+**R0. Foundations and seams** (one patch together with F0).
 - `renderAutopsy?: (ctx: AutopsyContext) => ReactNode` on `CryptFlow`, used in `crypt-run-view.tsx` in place of `AutopsyView` when it's passed (contract in `plan-nov29.md` section 3).
 - `apps/web/src/features/sound/`:
   - `SoundProvider` and `useSound()` → `{ play(cue), setAmbience(cue | null), enabled, setEnabled }`;
@@ -149,7 +148,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
   - the `SoundCue` union type matching `sound-contract.md`, with a test that parses the contract's table and compares the IDs.
 - Create empty `packages/core/src/copy-landing.ts` and `copy-autopsy-scroll.ts` (each exporting an empty `as const` object), and export them from `index.ts`. They're A's from then on.
 - Remove the leftover lantern references (`haunting-scope.ts`) and the overlay's use of `panelSide` (keep the type field for old files).
-- **Desktop only (D10):** remove the `pixel` project from `apps/web/playwright.config.ts` and the phone-only branches in e2e (`isMobile` checks, the `'tap'` mode in `sample-nav.ts`: coordinate with the samples chat, which owns that file); remove the crypt's phone layout code (reading `mobile` blocks in `scene-types.ts` / `scene-layout.ts`, the stacked panel CSS). Tests that pin mobile behaviour are removed, not skipped.
+- **Desktop only (D10):** remove the `pixel` project from `apps/web/playwright.config.ts` and the phone-only branches in e2e (`isMobile` checks, the `'tap'` mode in `sample-nav.ts`: leave that one to the samples chat, which owns that file); remove the crypt's phone layout code (reading `mobile` blocks in `scene-types.ts` / `scene-layout.ts`, the stacked panel CSS). Tests that pin mobile behaviour are removed, not skipped.
 
 **R1. Shell.**
 - One full-screen stage component for rooms, the final door and escape. This fixes the 48rem final door: the width override must apply to every stage, not only `.room-screen`.
@@ -217,13 +216,13 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 
 **R6. Autopsy data.**
 - In the core selectors: learning outcomes in order (first time, with hint, on retry, review due, challenged); rooms and final door counted separately; the challenge count fixed; a source passage for each review-due concept.
-- The `AutopsyContext.state` already carries this. Expose any new derived data as selectors A can call.
+- The `AutopsyContext.state` already carries this. Expose any new derived data as selectors the scroll can call.
 
-**R7. Sound wiring and QA** (crypt side; A wires the title, desk and scroll cues in F1–F3).
-- Ambience for the crypt scenes (crossfade about 1.5 s): rooms → `amb-crypt`, final door → `amb-final-door`, escape → `amb-dawn`. A sets the rest in F1–F3: title → `amb-title`, desk → `amb-desk`, generation wait → `amb-stairs`, and the Autopsy scroll keeps `amb-dawn`.
+**R7. Sound wiring and QA** (the title, desk and scroll cues are wired in F1–F3).
+- Ambience for the crypt scenes (crossfade about 1.5 s): rooms → `amb-crypt`, final door → `amb-final-door`, escape → `amb-dawn`. F1–F3 set the rest: title → `amb-title`, desk → `amb-desk`, generation wait → `amb-stairs`, and the Autopsy scroll keeps `amb-dawn`.
 - Each event plays its cue from the contract table.
 - Throttle `ui-hover` to once per 250 ms. Never play the same cue twice at once. Pause ambience when the tab is hidden.
-- The Sound toggle in the Menu (B) and on the title (A) both use `useSound().setEnabled`; it starts on and is remembered.
+- The Sound toggle in the Menu and on the title both use `useSound().setEnabled`; it starts on and is remembered.
 - Sound is never the only signal for anything.
 - **QA:**
   - crypt e2e updated for the panel, ghosts, final door and sealed stations;
@@ -231,7 +230,7 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
   - a small-window and 200% zoom pass, and the drifting-ghost performance;
   - the Power bundle; the release tag.
 
-### Samples chat (Person B)
+### Samples chat
 
 **S1. Samples** (only this chat touches the sample files until S1 is merged).
 - The room layouts are in `packages/core/src/sample-crypt/<sample>.ts` (the builders) and the questions in `samples/questions/<sample>.json`, with each question's `lockType`, `role` (primary or alternate), its evidence quoted exactly from `samples/<sample>.txt` (4–25 words) and its hint.
@@ -240,13 +239,13 @@ There are **three code chats**, each with its own paths (`plan-nov29.md` section
 - **The printing press:** Long, 4 rooms × 3 locks; room 4 uses room 1's art unless `crypt-hall` exists.
 - Bump `SAMPLE_MANIFEST_IDS` to `-v3`, keeping v2 and the legacy IDs resolving, so saved runs still load their old layout.
 - Each new question must pass `runChecks`. Run the sample tests (`packages/core/src/sample-crypt/*.test.ts` and `packages/core/src/mapper/*.test.ts`).
-- Update `apps/web/e2e/crypt-helpers.ts` and `sample-nav.ts` for the new layouts (they answer sample questions), then the room-binding tests in `apps/web/src/state/` if they pin counts. Those `state/` tests are the crypt chat's area: tell Person B, so the two patches aren't applied at the same time.
+- Update `apps/web/e2e/crypt-helpers.ts` and `sample-nav.ts` for the new layouts (they answer sample questions), then the room-binding tests in `apps/web/src/state/` if they pin counts. Those `state/` tests are the main chat's area: say so in the patch, so Person A doesn't apply it alongside a main-chat patch that touches them.
 - Copy that frames each sample as a lost scholar's notes is A's (F2).
 
-## 5. Working with your person
+## 5. Working with Person A
 
 - Plain status: what's done, what isn't, what's risky. Exact commands and exact `--stat` counts.
 - One feature per patch. Say which CI result you're waiting for.
-- At the 13:00 and 21:00 IST check-ins, give your person four lines to post: **Pushed / Next / Blocked / Asks.**
+- At the 13:00 and 21:00 IST check-ins, give Person A four lines to post: **Pushed / Next / Blocked / Asks.**
 - Any change in behaviour that isn't in the master change list: propose it, and if both people agree, edit `master-change-list.md` in the same patch.
 - After the 20:00 IST Dec 4 cut-off: bug fixes only.

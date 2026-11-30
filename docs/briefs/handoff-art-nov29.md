@@ -1,6 +1,6 @@
 # Handoff: art chats (Person A, Blender), from Nov 29
 
-You're making the rendered art and motion for **Escape the Crypt** (Kiroween 2026, Costume Contest) with Person A, through the Blender MCP. You build chunks **W1–W6** in `docs/briefs/plan-nov29.md`. Person A also runs a front-of-house code chat (`handoff-code-nov29.md`, chunks F0–F4) that consumes most of this art; Person B does sound and the crypt code.
+You're making the rendered art and motion for **Escape the Crypt** (Kiroween 2026, Costume Contest) with Person A, through the Blender MCP. You build chunks **W1–W6** in `docs/briefs/plan-nov29.md`. Person A also runs the code chats (`handoff-code-nov29.md`; all code is Person A's, plan D11); Person B does sound, playtesting and the video.
 
 **Read first:** `plan-nov29.md` (ownership, calendar, decisions D1–D9), `master-change-list.md` (what the game does with each asset), `asset-contract.md` (**the spec you deliver to**: sections 1–6 for the existing rules, 7–13 for the new sets), then this doc.
 
@@ -24,7 +24,7 @@ You're making the rendered art and motion for **Escape the Crypt** (Kiroween 202
 
 ## 2. Your paths (and only these)
 
-This art chat writes only to `apps/web/public/art/**`, the **Art** section of `ASSETS.md`, `docs/log-a.md` and `docs/briefs/asset-contract.md`. **Never edit code**, even code Person A owns: Person A's separate code chat does that (chunks F0–F4 in `handoff-code-nov29.md`). If art shows up wrong in the code, note it for that code chat (Person A's area) or as an Ask for Person B (the crypt screens), with a screenshot and the file name.
+This art chat writes only to `apps/web/public/art/**`, the **Art** section of `ASSETS.md`, `docs/log-a.md` and `docs/briefs/asset-contract.md`. **Never edit code**, even code Person A owns: Person A's separate code chat does that (chunks F0–F4 in `handoff-code-nov29.md`). If art shows up wrong in the code, note it for Person A's code chat, with a screenshot and the file name.
 
 **You never wait for code.** Every new asset is optional, and the code already has a fallback. Your file just makes it better when it lands. Whole-screen sets (`desk-top/`, `final-door/`) switch on in the code only when their `scene.json` and every file it names exist, so **commit a set's `scene.json` last, together with its files**, never on its own.
 
@@ -78,8 +78,8 @@ Check `git log -- apps/web/public/art` before starting, so you don't redo someth
 - Desktop only.
 
 **W6. Gaps and fixes.**
-- Once Person A's F0 and Person B's R0 are merged (check `git log`), delete every mobile file: `art/**/mobile/`, `art/motion/*-mobile*`, and the `mobile` blocks in each `scene.json`. Commit the deletion on its own, then check CI and the live site.
-- Anything flagged by Person B's review of the crypt screens or by Person A's code chat.
+- Once the R0 + F0 code patch is merged (check `git log`), delete every mobile file: `art/**/mobile/`, `art/motion/*-mobile*`, and the `mobile` blocks in each `scene.json`. Commit the deletion on its own, then check CI and the live site.
+- Anything flagged by Person B's playtests (P1) or by Person A's code chat.
 - Optional lock reactions (only if everything above is done): extra close-up states, such as the planchette at each option position.
 
 ---

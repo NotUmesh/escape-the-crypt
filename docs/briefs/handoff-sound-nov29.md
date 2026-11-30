@@ -1,6 +1,8 @@
 # Handoff: sound chats (Person B), from Nov 29
 
-You're making the sound for **Escape the Crypt** with Person B: chunks **SND1** (ambience loops) and **SND2** (one-shots) in `docs/briefs/plan-nov29.md`. The code (B's own crypt code chat and Person A's front-of-house code) plays each cue by its ID through `useSound()` and stays silent for any cue that doesn't exist yet. So every file you add improves the game on its own, and you never wait for code.
+You're making the sound for **Escape the Crypt** with Person B: chunks **SND1** (ambience loops) and **SND2** (one-shots) in `docs/briefs/plan-nov29.md`. The code (Person A's code chat) plays each cue by its ID through `useSound()` and stays silent for any cue that doesn't exist yet. So every file you add improves the game on its own, and you never wait for code.
+
+**Person B also owns playtesting (P1) and the demo video (V1)**: see `plan-nov29.md` section 4.
 
 **Read first:** `plan-nov29.md` (ownership, calendar, decision D6), `sound-contract.md` (formats, loudness, budgets and the complete cue list: your spec), and `master-change-list.md` for what each moment is.
 
@@ -19,7 +21,7 @@ You're making the sound for **Escape the Crypt** with Person B: chunks **SND1** 
 
 ## 2. Your paths (and only these)
 
-This sound chat writes only to `apps/web/public/audio/**` (files plus `manifest.json`), the **Sound** section of `ASSETS.md`, `docs/build-log.md` and `docs/briefs/sound-contract.md`. Never edit code. If a cue plays at the wrong moment, note it for Person B's crypt code chat (the screens below ground) or as an Ask for Person A (title, desk, Autopsy scroll), with the cue ID, what happens and what should happen.
+This sound chat writes only to `apps/web/public/audio/**` (files plus `manifest.json`), the **Sound** section of `ASSETS.md`, `docs/log-b.md` and `docs/briefs/sound-contract.md`. Never edit code: all code is Person A's (plan D11). If a cue plays at the wrong moment or volume, post an Ask for Person A at the check-in, with the cue ID, what happens and what should happen.
 
 ---
 
@@ -69,11 +71,11 @@ After each batch, update `audio/manifest.json` (add each cue, plus `gain` if it 
 - Each cue has both `<cue>.webm` and `<cue>.mp3`, named exactly as in the contract table.
 - Loudness and budgets are checked; loops are seamless (listen to three repeats).
 - `manifest.json` parses and lists only cues whose files exist.
-- The Sound section of `ASSETS.md` and `docs/build-log.md` are updated.
+- The Sound section of `ASSETS.md` and `docs/log-b.md` are updated.
 
 ```
 git pull --rebase
-git add -- apps/web/public/audio ASSETS.md docs/build-log.md
+git add -- apps/web/public/audio ASSETS.md docs/log-b.md
 git diff --cached --stat
 git commit -m "Sound: <batch>"
 git push

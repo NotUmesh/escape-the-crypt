@@ -1,6 +1,6 @@
 # Sound contract (v1.0, Nov 29)
 
-The interface between the sound files (Person B's sound chats) and the code that plays them (B's crypt code and A's front-of-house code, both through `useSound()` from `apps/web/src/features/sound/`). **Person B owns this file**; Person A asks for changes. Every change bumps the version and adds a changelog line. Cues are only ever added, never renamed. Every cue is optional: a missing cue is silent.
+The interface between the sound files (Person B's sound chats) and the code that plays them (Person A's code, through `useSound()` from `apps/web/src/features/sound/`). **Person B owns this file**; Person A asks for changes. Every change bumps the version and adds a changelog line. Cues are only ever added, never renamed. Every cue is optional: a missing cue is silent.
 
 **v1.0 (Nov 29):** moved here from the asset contract (formerly section 14), unchanged.
 

@@ -1,6 +1,6 @@
 # Master change list (Nov 29)
 
-What we're building from now to submission. Agreed vision: **"The crypt remembers what you forget."** Each item is tagged with the chunk that builds it. **Person A** (art + front-of-house code): `F*`, `W*`, `V1`. **Person B** (sound + crypt code): `R*`, `S1`, `SND*`. Who and when are in `plan-nov29.md`; names and fields are in `asset-contract.md` (art) and `sound-contract.md` (sound).
+What we're building from now to submission. Agreed vision: **"The crypt remembers what you forget."** Each item is tagged with the chunk that builds it. **Person A** (all code + art, D11): `F*`, `R*`, `S1`, `W*`. **Person B** (sound, playtesting, video): `SND*`, `P1`, `V1`. Who and when are in `plan-nov29.md`; names and fields are in `asset-contract.md` (art) and `sound-contract.md` (sound).
 
 Every art and sound item has a code fallback, so the code side ships without waiting for it.
 
@@ -99,6 +99,7 @@ Every art and sound item has a code fallback, so the code side ships without wai
 - [ ] A fourth room, `crypt-hall`
 
 ## The author
-- [ ] Holdout notes (8–10 files in `eval/holdout/notes/`); 2 raters; 5–8 testers
+- [ ] Holdout notes (8–10 files in `eval/holdout/notes/`); 2 raters
+- [ ] 5–8 testers (P1, Person B)
 - [ ] Render: Starter plan, `JUDGE_ACCESS_TOKEN`, `WEB_ORIGIN`
-- [ ] Devpost text, blog and social posts; video (V1, Person A)
+- [ ] Devpost text, blog and social posts; video (V1, Person B)
