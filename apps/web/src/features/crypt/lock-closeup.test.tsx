@@ -37,13 +37,21 @@ describe('LockCloseUp', () => {
     expect(mount.container.querySelector('[data-testid="lock-closeup"]')?.getAttribute('data-side')).toBe('right');
   });
 
-  it('shows closed.webp for an open slot and open.webp for a solved slot, with empty alt', () => {
+  it('shows a poster until closed art loads and keeps it closed until open art is ready', () => {
     closeUp(mount, { lockType: 'seance-board', solved: false });
     const closed = mount.container.querySelector('img');
     expect(closed?.getAttribute('src')).toBe('/art/locks/seance-board/closed.webp');
     expect(closed?.getAttribute('alt')).toBe('');
+    expect(mount.container.querySelector('.lock-closeup__poster')).not.toBeNull();
+    act(() => closed?.dispatchEvent(new Event('load')));
+    expect(closed?.getAttribute('data-visible')).toBe('true');
     closeUp(mount, { lockType: 'seance-board', solved: true });
-    expect(mount.container.querySelector('img')?.getAttribute('src')).toBe('/art/locks/seance-board/open.webp');
+    const open = mount.container.querySelector('img[src$="/open.webp"]');
+    expect(closed?.getAttribute('data-visible')).toBe('true');
+    expect(open?.getAttribute('data-visible')).toBe('false');
+    act(() => open?.dispatchEvent(new Event('load')));
+    expect(open?.getAttribute('data-visible')).toBe('true');
+    expect(closed?.getAttribute('data-visible')).toBe('true');
   });
 
   it.each(['bone-ordering', 'bound-threads', 'combination-dial', 'cursed-object'] as const)(
@@ -52,7 +60,7 @@ describe('LockCloseUp', () => {
       closeUp(mount, { lockType: type, solved: false });
       expect(mount.container.querySelector('img')?.getAttribute('src')).toBe(`/art/locks/${type}/closed.webp`);
       closeUp(mount, { lockType: type, solved: true });
-      expect(mount.container.querySelector('img')?.getAttribute('src')).toBe(`/art/locks/${type}/open.webp`);
+      expect(mount.container.querySelector('img[src$="/open.webp"]')?.getAttribute('src')).toBe(`/art/locks/${type}/open.webp`);
       const log = vi.fn();
       closeUp(mount, { lockType: type, solved: false }, log);
       act(() => {
@@ -70,7 +78,7 @@ describe('LockCloseUp', () => {
     }
   });
 
-  it('logs one message and draws nothing when the art fails, and keeps the panel', () => {
+  it('logs one message and keeps the poster and panel when the art fails', () => {
     const log = vi.fn();
     closeUp(mount, {}, log);
     const img = mount.container.querySelector('img');
@@ -80,6 +88,7 @@ describe('LockCloseUp', () => {
     expect(log).toHaveBeenCalledTimes(1);
     expect(log).toHaveBeenCalledWith('/art/locks/rune-cipher/closed.webp', 'art-load-failed');
     expect(mount.container.querySelector('img')).toBeNull();
+    expect(mount.container.querySelector('.lock-closeup__poster')).not.toBeNull();
     expect(mount.container.querySelector('.question-panel')).not.toBeNull();
   });
 

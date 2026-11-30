@@ -157,7 +157,7 @@ describe('CryptFlow escape evidence', () => {
     expect(mount.container.querySelector('[data-testid="escape-view"]')).toBeNull();
     expect(document.activeElement).toBe(panel);
     // Only Continue is offered: no hint, skip, challenge or answer control.
-    const names = Array.from(mount.container.querySelectorAll('button')).map((b) => b.textContent);
+    const names = Array.from(panel?.querySelectorAll('button') ?? []).map((b) => b.textContent);
     expect(names).toEqual([ROOM_PLAY_LABELS.continue]);
     expect(mount.container.querySelector('input')).toBeNull();
     const escapedAnnouncement = region();

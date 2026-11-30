@@ -488,3 +488,7 @@ On the desk, The Human Heart is Short (2 rooms), HTTPS is Standard (3), and Prin
 ## 2026-11-30: R0 + F0 foundations
 
 Touch-only devices get a static notice before the playable app loads; narrow desktop windows scroll a 1024px stage. The desk and crypt use desktop art only, and the Pixel test project is retired. Cached art-set validation keeps the shipped front-view desk and other fallbacks in use. The optional Autopsy renderer saves before rolling up or replaying, while the existing Autopsy remains the default. One SoundProvider handles gesture unlock and the saved preference; missing cues are silent and gameplay cue wiring comes later.
+
+## R1: Crypt shell
+
+Rooms, the final door and escape share the full-width stage. The stone HUD shows room position, settled lock progress (including solved and challenged locks), returning concepts and hint candles. The Menu is reachable in rooms, close-ups, at the door, on escape and in the Autopsy; it reports save state and uses the existing sound preference. Returning flushes progress without leaving the saved run, while Autopsy replay preserves the escaped run and starts a fresh one. Close-ups display a drawn poster until closed art loads, then keep the closed art until solved art is ready.

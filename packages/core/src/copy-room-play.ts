@@ -118,7 +118,7 @@ export const ROOM_PLAY_LABELS = {
   /** Visible close control on an open lock (touch users have no Escape key). Closing keeps the draft. */
   closePanel: 'Close',
   backToRoom: '\u2190 Back to the room',
-  playAgain: 'Play again',
+  playAgain: 'Replay this crypt',
   submitAnswer: 'Submit answer',
   hint: 'Hint',
   skip: 'Skip',
@@ -270,3 +270,18 @@ export const REQUEST_LIMIT_COPY = {
     next: 'Please try again in a few minutes.',
   },
 } as const satisfies Readonly<Record<RequestLimitKind, ErrorCopy>>;
+export const ROOM_SHELL_COPY = {
+  menu: 'Menu',
+  returnToDesk: 'Return to desk',
+  sound: 'Sound',
+  on: 'On',
+  off: 'Off',
+  save: { pending: 'Saving progress', saved: 'Progress saved', failed: 'Progress not saved' },
+  finalDoor: 'Final door',
+  doorLocked: 'The final door is sealed.',
+  doorReady: 'The final door is ready.',
+  roomPosition: (position: number, total: number) => `Room ${position}/${total}`,
+  locks: (done: number, total: number) => `${done}/${total} locks`,
+  returning: (count: number) => `${count} ${count === 1 ? 'concept' : 'concepts'} returning`,
+  hints: (left: number, total: number) => `${left}/${total} hints`,
+} as const;

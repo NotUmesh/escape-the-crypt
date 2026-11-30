@@ -53,7 +53,7 @@ describe('RoomScreen in a crypt of several rooms', () => {
 
   it('shows the room count, and the next-room control only once the room is cleared', async () => {
     await setup(mount, twoRoomCrypt(runSettingsFor('short', 'apprentice')));
-    expect(mount.container.textContent).toContain(ROOM_PLAY_LABELS.roomOf(1, 2));
+    expect(mount.container.querySelector('.room-screen__position')?.textContent).toBe('Room 1/2');
     expect(buttons(mount.container)).not.toContain(ROOM_PLAY_LABELS.nextRoom);
     clearCurrentRoom();
     expect(binding.state?.rooms[0]?.cleared).toBe(true);
@@ -76,7 +76,7 @@ describe('RoomScreen in a crypt of several rooms', () => {
     const next = Array.from(mount.container.querySelectorAll('button')).find((b) => b.textContent === ROOM_PLAY_LABELS.nextRoom);
     act(() => next?.click());
     expect(binding.state?.currentRoomId).toBe('room-2');
-    expect(mount.container.textContent).toContain(ROOM_PLAY_LABELS.roomOf(2, 2));
+    expect(mount.container.querySelector('.room-screen__position')?.textContent).toBe('Room 2/2');
     expect(document.activeElement?.id).toBe('room-screen-title');
     clearCurrentRoom();
     expect(buttons(mount.container)).not.toContain(ROOM_PLAY_LABELS.nextRoom);
@@ -102,6 +102,7 @@ describe('RoomScreen in a crypt of several rooms', () => {
     await setup(mount, twoRoomCrypt(runSettingsFor('short', 'lich')));
     expect(mount.container.querySelector('.room-screen__hints')).toBeNull();
     await setup(mount, twoRoomCrypt(runSettingsFor('short', 'gravedigger')));
-    expect(mount.container.querySelector('.room-screen__hints')?.textContent).toBe(ROOM_PLAY_LABELS.hintsLeft(2));
+    expect(mount.container.querySelector('.room-screen__hints')?.textContent).toBe('2/2 hints');
+    expect(mount.container.querySelectorAll('.room-screen__hints [data-lit="true"]')).toHaveLength(2);
   });
 });

@@ -64,7 +64,11 @@ export function SoundProvider({ children, baseUrl }: { readonly children: ReactN
 }
 
 export function useSound(): SoundControls {
-  const sound = useContext(SoundContext);
+  const sound = useOptionalSound();
   if (sound === null) throw new Error('useSound requires SoundProvider');
   return sound;
+}
+
+export function useOptionalSound(): SoundControls | null {
+  return useContext(SoundContext);
 }

@@ -36,6 +36,7 @@ export function DoorStage({ art, state, notices, viewport, overlay }: DoorStageP
       }
       overlay={overlay}
       viewport={viewport}
+      fullBleed
     />
   );
 }

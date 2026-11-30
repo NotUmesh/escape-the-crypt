@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode, RefObject } from 'react';
 import {
   LOCK_OBJECT_NAMES,
   ROOM_PLAY_LABELS,
+  ROOM_SHELL_COPY,
   SAMPLE_CRYPT_LABEL,
   SLOT_STATUS_WORDS,
   cryptTargetFor,
@@ -11,7 +12,6 @@ import {
 } from '@escape-the-crypt/core';
 import type { LockSlotState, Outcome_Notice, ReturnSlotState, State } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
-import { CandleIcon } from '../costume/ornaments';
 import { doorButtonName, lockName, returnSlotName } from './accessible-names';
 import { ArtStage } from './art-stage';
 import type { Viewport } from './crop-mapping';
@@ -19,6 +19,7 @@ import type { Box } from './hotspot-geometry';
 import { drawnGhosts } from './drawn-ghosts';
 import { GhostList } from './ghost-list';
 import { LockOverlay } from './lock-overlay';
+import { PlayStage } from './play-stage';
 import { useRoomArt } from './use-room-art';
 import type { SceneLoader } from './use-scene';
 import './room-screen.css';
@@ -175,32 +176,28 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
   }
 
   return (
-    <section className="room-screen" aria-labelledby="room-screen-title">
+    <PlayStage className="room-screen" labelledBy="room-screen-title"
+      title={<h1 id="room-screen-title" className="room-screen__title" ref={titleRef} tabIndex={-1}>
+        {room === undefined ? '' : roomDisplayName(roomIndex)}
+      </h1>}
+      progress={roomIndex < 0 ? null : <>
+        <p className="room-screen__position">
+          {ROOM_SHELL_COPY.roomPosition(roomIndex + 1, rooms)}
+        </p>
+        <p>{ROOM_SHELL_COPY.locks(slots.filter((slot) => slot.status !== 'open').length, slots.length)}</p>
+        <p>{ROOM_SHELL_COPY.returning(new Set(ghosts.map((ghost) => ghost.conceptId)).size)}</p>
+      </>}
+      hints={{ total: state.settings.hintAllowance, remaining: state.remainingHints }}
+      notes={<>
+        {shortened && roomIndex === 0 ? <p className="room-screen__shortened" data-testid="crypt-shortened">
+          {ROOM_PLAY_LABELS.cryptShortened(rooms, requested)}
+        </p> : null}
+        {showSampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}
+        {showEntranceHint ? <p className="room-screen__entrance-hint">{ROOM_PLAY_LABELS.chooseLock}</p> : null}
+      </>}
+    >
       <div className={`room-screen__scene${hasStage ? ' room-screen__scene--full-bleed' : ''}`}
         data-room-entered={enteredRoomId !== null && enteredRoomId === state.currentRoomId ? 'true' : undefined}>
-        <header className="costume-stone room-screen__hud">
-          <h1 id="room-screen-title" className="room-screen__title" ref={titleRef} tabIndex={-1}>
-            {room === undefined ? '' : roomDisplayName(roomIndex)}
-          </h1>
-          <div className="room-screen__hud-progress">
-            {roomIndex >= 0 ? <p className="room-screen__position">{ROOM_PLAY_LABELS.roomOf(roomIndex + 1, rooms)}</p> : null}
-            {state.settings.hintAllowance > 0 ? (
-              <p className="room-screen__hints">
-                <CandleIcon lit={state.remainingHints > 0} />{ROOM_PLAY_LABELS.hintsLeft(state.remainingHints)}
-              </p>
-            ) : null}
-            <span className="room-screen__candles" aria-hidden="true">
-              {slots.map((slot) => <CandleIcon key={slot.slotId} lit={slot.candleLit} />)}
-            </span>
-          </div>
-          {shortened && roomIndex === 0 ? (
-            <p className="room-screen__shortened" data-testid="crypt-shortened">
-              {ROOM_PLAY_LABELS.cryptShortened(rooms, requested)}
-            </p>
-          ) : null}
-          {showSampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}
-          {showEntranceHint ? <p className="room-screen__entrance-hint">{ROOM_PLAY_LABELS.chooseLock}</p> : null}
-        </header>
         {hasStage ? (
           <ArtStage
             key={room?.roomId}
@@ -270,6 +267,6 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
       <div className="room-screen__panel-slot" data-testid="panel-slot">
         {panel}
       </div>
-    </section>
+    </PlayStage>
   );
 }

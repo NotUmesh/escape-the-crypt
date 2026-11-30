@@ -70,6 +70,8 @@ export interface RoomBinding extends RoomBindingState {
   readonly retrySave?: () => void;
   /** Commits the escaped run before a custom Autopsy can leave it. */
   readonly saveEscaped?: () => Promise<boolean>;
+  readonly saveProgress?: () => Promise<boolean>;
+  readonly saveStatus?: 'pending' | 'saved' | 'failed';
   /** Set by the persisted hook: id of the current run, once one has started. */
   readonly runId?: string;
   /** Set by the persisted hook: the run lock state (Req 9). cquiring until the first grant or refusal. */

@@ -1,9 +1,3 @@
-.screen:has(> .room-screen) {
-  max-width: none;
-  padding: 0;
-}
-
-.screen:has(> .room-screen) > :where(:not(.room-screen)),
 .room-screen__details,
 .room-screen__panel-slot {
   box-sizing: border-box;
@@ -20,29 +14,7 @@
 .room-screen__scene--full-bleed {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-}
-
-.room-screen__hud,
-.room-screen__hud-progress {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-}
-
-.room-screen__hud {
-  justify-content: space-between;
-  padding: 0.75rem clamp(1rem, 3vw, 2rem) 0.5rem;
-}
-
-.room-screen__hud > p,
-.room-screen__hud-progress > p {
-  margin: 0;
-}
-
-.room-screen__hud > p {
-  flex: 1 1 100%;
+  flex: 1;
 }
 
 .room-screen__title {

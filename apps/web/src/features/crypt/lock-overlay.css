@@ -42,10 +42,19 @@
   text-transform: uppercase;
 }
 
-.lock-overlay__hud p {
+.lock-overlay__hud > p {
   grid-column: 3;
   justify-self: end;
   margin: 0;
+}
+
+.lock-overlay__hud:has(> .play-menu) {
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr) auto;
+}
+
+.lock-overlay__hud > .play-menu {
+  grid-column: 4;
+  grid-row: 1;
 }
 
 .lock-overlay__back {
@@ -91,11 +100,14 @@
   user-select: none;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 400ms ease;
 }
 
 .lock-overlay__art[data-visible='true'] {
   opacity: 1;
+}
+
+.lock-overlay__art[data-visible='true'] + .lock-overlay__art {
+  transition: opacity 400ms ease;
 }
 
 .lock-overlay__ghost {
@@ -202,7 +214,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lock-overlay__art {
+  .lock-overlay__art[data-visible='true'] + .lock-overlay__art {
     transition: none;
   }
 }

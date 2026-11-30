@@ -17,6 +17,7 @@ export interface AutopsyViewProps {
   readonly state: State;
   readonly assets: RoomAssets | null;
   readonly dispatch: (action: RoomAction) => void;
+  readonly onReplay?: () => void;
   /** Sends the share result to the one live region on screen. */
   readonly announce?: (message: string) => void;
   /** The public title of the sample that was played. Used only when the crypt is a sample. */
@@ -183,7 +184,7 @@ function ConceptsSection({
 }
 
 /** The Autopsy: one entry per concept, the five outcome counts and a way to play again. The final door section follows the concepts. */
-export function AutopsyView({ state, assets, dispatch, announce, sampleTitle = SAMPLE_CRYPT_LABEL }: AutopsyViewProps): ReactNode {
+export function AutopsyView({ state, assets, dispatch, onReplay, announce, sampleTitle = SAMPLE_CRYPT_LABEL }: AutopsyViewProps): ReactNode {
   const view = selectAutopsy(state);
   if (!view.available || view.counts === null) return null;
   const entries = assets === null ? view.entries.map((e) => ({ ...e, title: e.conceptId })) : withConceptTitles(view.entries, assets.content);
@@ -200,7 +201,7 @@ export function AutopsyView({ state, assets, dispatch, announce, sampleTitle = S
       />
       <ConceptsSection entries={entries} assets={assets} />
       <FinalDoorSection state={state} content={assets === null ? null : assets.content} />
-      <button type="button" className="costume-seal" onClick={() => dispatch({ type: 'playAgain' })}>
+      <button type="button" className="costume-seal" onClick={onReplay ?? (() => dispatch({ type: 'playAgain' }))}>
         {ROOM_PLAY_LABELS.playAgain}
       </button>
     </section>

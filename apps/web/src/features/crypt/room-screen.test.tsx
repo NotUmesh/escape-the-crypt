@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildHumanHeartSampleCrypt,
   FINAL_DOOR_BUTTON_TEXT,
-  ROOM_PLAY_LABELS,
   SAMPLE_CRYPT_LABEL,
 } from '@escape-the-crypt/core';
 import type { HumanHeartQuestionsFile, SampleCryptResult } from '@escape-the-crypt/core';
@@ -129,7 +128,7 @@ describe('RoomScreen', () => {
   it('shows the hint count and the sample-crypt label', async () => {
     await setup(mount);
     const text = mount.container.textContent ?? '';
-    expect(text).toContain(ROOM_PLAY_LABELS.hintsLeft(binding.state?.remainingHints ?? -1));
+    expect(text).toContain(`${binding.state?.remainingHints}/${binding.state?.settings.hintAllowance} hints`);
     expect(text).toContain(SAMPLE_CRYPT_LABEL);
   });
 

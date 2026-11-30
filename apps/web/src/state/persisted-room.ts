@@ -11,7 +11,7 @@ import { restoreRun } from './storage/restore-run';
 import type { RestoredRun } from './storage/restore-run';
 import type { RunLockState } from './storage/run-lock';
 import { newSession } from './persisted-room-session';
-import { saveEscapedRun } from './save-escaped-run';
+import { saveRun } from './save-escaped-run';
 import { browserChannelFactory, browserFactory, browserLocks, canWrite } from './persisted-room-support';
 import type { PersistedRoomOptions, Session } from './persisted-room-support';
 import { createIdbStore } from '../features/ingest/notes-store-idb';
@@ -131,6 +131,7 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
 
   const settle = useCallback(
     (current: Session, length: number, outcome: WriteOutcome): void => {
+      if (session.current !== current) return;
       if (outcome.status === 'failed') setSaveFailed(true);
       else if (
         outcome.status === 'saved' &&
@@ -138,7 +139,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
         leftFailures.current.size === 0
       )
         setSaveFailed(false);
-      if (session.current !== current) return;
       setReleased((prev) =>
         prev.session === current.id && prev.length >= length ? prev : { session: current.id, length },
       );
@@ -160,7 +160,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     if (log.length === 0) return;
     if (pendingStart.current) {
       pendingStart.current = false;
-      // A new run gets its own lock; the old one is released.
       session.current?.unsubscribe();
       session.current?.lock.release();
       session.current = beginSession();
@@ -170,7 +169,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     if (current === null) return;
     // Nothing is written unless this tab owns the run. In-flight writes may finish (Req 9.4).
     if (restoring || !canWrite(current.lock.state)) return;
-    // React may batch several accepted events into one render: enqueue each new one, in order.
     for (let index = current.enqueued; index < log.length; index += 1) {
       const event = log[index];
       if (event !== undefined) enqueue(current, event, index + 1);
@@ -214,7 +212,7 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     void current.setup
       .then((ready) => (ready.ok ? setRunStatus(factory, current.runId, 'escaped') : ready))
       .then((result) => {
-        if (!result.ok) setSaveFailed(true);
+        if (!result.ok && session.current === current) setSaveFailed(true);
       });
   }, [status, factory]);
 
@@ -224,7 +222,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
       if (action.type === 'startRun' || action.type === 'playAgain') {
         const old = session.current;
         if (old !== null && !(action.type === 'playAgain' && action.keepEscaped)) {
-          // The previous run is left; its stored events stay as they are.
           // A failed write leaves it `active`, so it is a save failure: show the banner, never block.
           void old.setup
             .then((ready) => (ready.ok ? setRunStatus(factory, old.runId, 'left') : ready))
@@ -273,6 +270,13 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
 
   const current = session.current;
   const open = current === null || (released.session === current.id && released.length >= log.length);
+  const save = async (escaped: boolean): Promise<boolean> => {
+    if (current === null) return false;
+    const saved = await saveRun(current, log, factory, escaped, () => session.current === current,
+      () => runSetup(current.runId), (event) => enqueue(current, event, current.enqueued + 1));
+    if (session.current === current) setSaveFailed(!saved || leftFailures.current.size > 0);
+    return saved;
+  };
   return {
     ...binding,
     dispatch,
@@ -280,13 +284,9 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     notices: open ? binding.notices : [],
     saveFailed,
     retrySave,
-    saveEscaped: async () => {
-      if (status !== 'escaped' || current === null) return false;
-      const saved = await saveEscapedRun(current, log, factory, () => session.current === current,
-        () => runSetup(current.runId), (event) => enqueue(current, event, current.enqueued + 1));
-      if (session.current === current) setSaveFailed(!saved || leftFailures.current.size > 0);
-      return saved;
-    },
+    saveStatus: saveFailed ? 'failed' : current !== null && open ? 'saved' : 'pending',
+    saveProgress: () => save(status === 'escaped'),
+    saveEscaped: () => status === 'escaped' ? save(true) : Promise.resolve(false),
     ...(current === null ? {} : { runId: current.runId }),
     lockState,
     takeOver,

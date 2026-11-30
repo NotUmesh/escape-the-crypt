@@ -108,7 +108,7 @@ describe('FinalDoor with art', () => {
     const slots = binding.state?.finalDoor.slots ?? [];
     const room = binding.state?.rooms.find((r) => r.roomId === binding.state?.currentRoomId);
     const { drawn } = partitionDrawnSlots(SCENE, room?.lockSlots ?? []);
-    const polygon = layoutScene(SCENE, drawn, VIEWPORT).door.polygon;
+    const polygon = layoutScene(SCENE, drawn, VIEWPORT, true).door.polygon;
     const items = Array.from(mount.container.querySelectorAll<HTMLElement>('.final-door__seal'));
     expect(items).toHaveLength(slots.length);
     const xs = items.map((item) => parseFloat(item.style.left));

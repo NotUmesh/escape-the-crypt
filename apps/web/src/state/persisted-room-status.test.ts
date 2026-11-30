@@ -122,6 +122,24 @@ describe('usePersistedRoom run status', () => {
     vi.unstubAllGlobals();
   });
 
+  it('flushes in-flight progress before returning, without marking the run left', async () => {
+    const h = mountPersisted();
+    try {
+      h.send({ type: 'startRun' });
+      play(h, [false], 1);
+      const runId = h.runIds[0] ?? '';
+      const events = h.binding().eventLog;
+      await act(async () => expect(await h.binding().saveProgress?.()).toBe(true));
+      expect(h.binding().saveStatus).toBe('saved');
+      h.send({ type: 'returnToStart' });
+      expect(h.binding().phase).toBe('not-started');
+      expect(await storedStatus(h, runId)).toBe('active');
+      expect(await storedEvents(h, runId)).toEqual(events);
+    } finally {
+      h.unmount();
+    }
+  });
+
   it('flushes the escaping events before replay and retains the old escaped run', async () => {
     const h = mountPersisted();
     try {

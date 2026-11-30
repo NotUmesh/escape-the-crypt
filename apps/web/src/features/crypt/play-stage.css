@@ -1,0 +1,47 @@
+.screen:has(> .play-stage) {
+  max-width: none;
+  padding: 0;
+}
+
+.play-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.play-stage__hud,
+.play-stage__progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.play-stage__hud {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  justify-content: space-between;
+  padding: 0.75rem clamp(1rem, 3vw, 2rem) 0.5rem;
+}
+
+.play-stage__notes {
+  flex: 1 1 100%;
+}
+
+.play-stage__notes:empty {
+  display: none;
+}
+
+.play-stage__hud :is(p, h1) {
+  margin: 0;
+}
+
+.play-stage__progress {
+  font-size: 1.125rem;
+}
+
+.play-stage__progress p + p::before {
+  content: '\00b7';
+  padding-inline-end: 0.75rem;
+}

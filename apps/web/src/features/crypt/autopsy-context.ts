@@ -16,18 +16,18 @@ export interface AutopsyContext {
 
 export type RenderAutopsy = (context: AutopsyContext) => ReactNode;
 
-export function useAfterAutopsySave(binding: RoomBinding): (action: () => void) => void {
+export function useAfterRunSave(binding: RoomBinding): (save: (() => Promise<boolean>) | undefined, action: () => void) => void {
   const pending = useRef<object | null>(null);
   useEffect(() => () => { pending.current = null; }, [binding.runId, binding.state]);
-  return (action) => {
+  return (save, action) => {
     if (pending.current !== null) return;
-    if (binding.saveEscaped === undefined) {
+    if (save === undefined) {
       action();
       return;
     }
     const request = {};
     pending.current = request;
-    void binding.saveEscaped().then((saved) => {
+    void save().then((saved) => {
       if (pending.current !== request) return;
       pending.current = null;
       if (saved) action();

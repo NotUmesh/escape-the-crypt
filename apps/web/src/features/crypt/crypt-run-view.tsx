@@ -1,9 +1,11 @@
+import { useContext } from 'react';
 import type { ReactNode } from 'react';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomBinding } from '../../state/room-binding';
 import { AutopsyView } from './autopsy-view';
 import { StartFailed } from './crypt-start-failed';
 import { FinalDoor } from './final-door';
+import { PlayMenuSlot } from './play-stage';
 import { RoomPanel } from './room-panel';
 import { RoomScreen } from './room-screen';
 import type { SceneLoader } from './use-scene';
@@ -44,6 +46,7 @@ export function CryptRunView({
   onReplay,
 }: CryptRunViewProps): ReactNode {
   const { state, notices, phase, startError } = binding;
+  const menu = useContext(PlayMenuSlot);
   let view: ReactNode;
   if (phase === 'start-failed') {
     view = <StartFailed error={startError} dispatch={dispatch} />;
@@ -57,15 +60,17 @@ export function CryptRunView({
       binding.assets !== null &&
       state.finalDoor.slots.some((s) => s.evidencePanelOpen);
     if (autopsyRequested) {
-      view = renderAutopsy === undefined ? (
+      const autopsy = renderAutopsy === undefined ? (
         <AutopsyView
           state={state}
           assets={binding.assets}
           dispatch={dispatch}
           announce={announce}
           sampleTitle={sampleTitle}
+          onReplay={onReplay}
         />
       ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay });
+      view = <>{menu ? <div className="crypt-autopsy-menu">{menu}</div> : null}{autopsy}</>;
     } else if (evidenceStillOpen) {
       view = (
         <FinalDoor

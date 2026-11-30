@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ROOM_PLAY_LABELS, SAMPLE_IDS } from '@escape-the-crypt/core';
+import { ROOM_PLAY_LABELS, ROOM_SHELL_COPY, SAMPLE_IDS } from '@escape-the-crypt/core';
 import { openLockName, skipEndgameClip } from './crypt-helpers';
 import { answerByKeyboard, tabTo } from './keyboard-answers';
 import { button, buildSample, enterDoor, skipLock, startSample } from './sample-nav';
@@ -20,13 +20,14 @@ for (const id of SAMPLE_IDS) {
     test.setTimeout(300_000);
     const crypt = buildSample(id);
     const roomCount = { 'human-heart': 2, https: 3, 'printing-press': 4 }[id];
+    if (id === 'human-heart') await page.setViewportSize({ width: 1024, height: 640 });
 
     await startSample(page, id, 'keyboard');
     await expect(page.locator('.room-screen__entrance-hint')).toHaveText(ROOM_PLAY_LABELS.chooseLock);
 
     // The rooms, in order. After the last, the final door.
     for (const [index, room] of crypt.manifest.rooms.entries()) {
-      await expect(page.locator('.room-screen__position')).toHaveText(`Room ${index + 1} of ${roomCount}`);
+      await expect(page.locator('.room-screen__position')).toHaveText(`Room ${index + 1}/${roomCount}`);
       await expect(page.getByTestId('art-stage').locator('.room-screen__lock-button')).toHaveCount(2);
       if (index === 3) {
         await expect(page.locator('#room-screen-title')).toHaveText('Burial chamber');
@@ -58,6 +59,10 @@ for (const id of SAMPLE_IDS) {
     await enterDoor(page, 'keyboard');
     const door = crypt.manifest.finalDoor.slots;
     await expect(page.locator('.final-door__seal')).toHaveCount(door.length);
+    if (id === 'human-heart') {
+      expect((await page.getByTestId('final-door').boundingBox())?.width).toBeGreaterThanOrEqual(1024);
+      await expect(page.getByTestId('final-door').getByText(ROOM_SHELL_COPY.doorLocked)).toBeVisible();
+    }
     for (const [index, slot] of door.entries()) {
       await tabTo(page, page.locator('.final-door__seal-button').first());
       await page.keyboard.press('Enter');
@@ -70,10 +75,22 @@ for (const id of SAMPLE_IDS) {
     // The escape view, then the Autopsy.
     await expect(page.getByTestId('escape-view')).toBeVisible();
     await skipEndgameClip(page);
+    if (id === 'human-heart') {
+      expect((await page.getByTestId('escape-view').boundingBox())?.width).toBeGreaterThanOrEqual(1024);
+      await expect(page.getByTestId('escape-view').getByRole('button', { name: ROOM_SHELL_COPY.menu })).toBeVisible();
+    }
     await tabTo(page, button(page, ROOM_PLAY_LABELS.openAutopsy));
     await page.keyboard.press('Enter');
     await page.getByTestId('autopsy-view').waitFor();
     await expect(page.locator('.autopsy-entry').first()).toBeVisible();
+    if (id === 'human-heart') {
+      await tabTo(page, button(page, ROOM_PLAY_LABELS.playAgain));
+      await page.keyboard.press('Enter');
+      await expect(page.locator('.room-screen__position')).toHaveText('Room 1/2');
+      await button(page, ROOM_SHELL_COPY.menu).click();
+      await expect(page.getByText(ROOM_SHELL_COPY.save.saved, { exact: true })).toBeVisible();
+      await expect(page.getByTestId('save-banner')).toBeEmpty();
+    }
   });
 }
 

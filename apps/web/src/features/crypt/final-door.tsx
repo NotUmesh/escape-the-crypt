@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ESCAPE_COPY, ROOM_PLAY_LABELS, selectFinalDoor } from '@escape-the-crypt/core';
+import { ESCAPE_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, selectFinalDoor } from '@escape-the-crypt/core';
 import type { Event, Outcome_Notice, State, Typed_Rejection } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomAssets } from '../../state/room-assets';
@@ -8,6 +8,8 @@ import { doorButtonName, sealName } from './accessible-names';
 import type { Viewport } from './crop-mapping';
 import { DoorStage } from './door-stage';
 import { LockCloseUp } from './lock-closeup';
+import { PlayStage } from './play-stage';
+import { drawnGhosts } from './drawn-ghosts';
 import { SealList } from './final-door-seals';
 import { placeSeals } from './seal-layout';
 import { LOCK_PANELS } from './lock-panel-registry';
@@ -49,8 +51,8 @@ export interface PlayingFinalDoorProps extends FinalDoorArtProps {
 
 export type FinalDoorProps = EscapedFinalDoorProps | PlayingFinalDoorProps;
 
-const CLOSED_TEXT = 'The final door is closed.';
-const OPEN_TEXT = 'The final door is open.';
+const copy = ROOM_SHELL_COPY;
+const doorTitle = <h1 id="final-door-title" className="room-screen__title">{copy.finalDoor}</h1>;
 
 /** The final door: closed until available, then one seal per slot. Adds no game rule. */
 export function FinalDoor(props: FinalDoorProps): ReactNode {
@@ -66,13 +68,13 @@ function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport }: EscapedF
     buttonRef.current?.focus();
   }, []);
   return (
-    <section className="final-door final-door--escaped" data-testid="escape-view">
+    <PlayStage className="final-door final-door--escaped" testId="escape-view"
+      title={<h1 id="escape-title" className="room-screen__title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title">
       {state === undefined ? null : <EscapeArt state={state} loadSceneImpl={loadSceneImpl} viewport={viewport} />}
-      <p>{ESCAPE_COPY.message}</p>
       <button ref={buttonRef} type="button" className="final-door__button costume-seal" onClick={onOpenAutopsy}>
         {ROOM_PLAY_LABELS.openAutopsy}
       </button>
-    </section>
+    </PlayStage>
   );
 }
 
@@ -120,16 +122,16 @@ function PlayingDoor({
   }
   if (!door.available) {
     return (
-      <section className="final-door" data-testid="final-door">
-        <p>{CLOSED_TEXT}</p>
-      </section>
+      <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title">
+        <p>{copy.doorLocked}</p>
+      </PlayStage>
     );
   }
 
   if (!state.atFinalDoor) {
     return (
-      <section className="final-door" data-testid="final-door">
-        <p>{OPEN_TEXT}</p>
+      <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title">
+        <p>{copy.doorReady}</p>
         {playing ? (
           <button
             type="button"
@@ -140,7 +142,7 @@ function PlayingDoor({
             {doorButtonName()}
           </button>
         ) : null}
-      </section>
+      </PlayStage>
     );
   }
 
@@ -150,8 +152,14 @@ function PlayingDoor({
     : state.finalDoor.slots.find((s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen));
 
   return (
-    <section className="final-door" data-testid="final-door">
-      <p>{OPEN_TEXT}</p>
+    <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title"
+      progress={<>
+        <p>{copy.locks(door.slots.filter((slot) => slot.status !== 'open').length, door.slots.length)}</p>
+        <p>{copy.returning(new Set(drawnGhosts(state).map((ghost) => ghost.conceptId)).size)}</p>
+      </>}
+      hints={{ total: state.settings.hintAllowance, remaining: state.remainingHints }}
+      notes={escaped ? undefined : <p>{copy.doorLocked}</p>}
+    >
       {/* While the scene loads no seal is drawn, so a click cannot land on a seal that is about to move. */}
       {art.sceneState.status === 'loading' ? null : art.sceneState.status === 'ready' && art.artRoom !== null ? (
         <DoorStage
@@ -199,6 +207,6 @@ function PlayingDoor({
           </LockCloseUp>
         )}
       </div>
-    </section>
+    </PlayStage>
   );
 }

@@ -6,7 +6,8 @@ import { CandleIcon } from '../costume/ornaments';
 import type { ArtFailureLog } from './art-failure-log';
 import { GhostFigure } from './ghost-layer';
 import { LockActionHost, OverlayStatusHost } from './lock-overlay-context';
-import { lockCloseUpPath } from './lock-closeup';
+import { CloseUpArt } from './lock-closeup';
+import { PlayMenuSlot } from './play-stage';
 import './lock-overlay.css';
 
 interface Props {
@@ -26,8 +27,7 @@ export function LockOverlay({ heading, lockType, solved, evidence, ghostRises, h
   const titleId = useId();
   const statusHost = useContext(OverlayStatusHost);
   const [actionHost, setActionHost] = useState<HTMLElement | null>(null);
-  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
-  const [loadedOpen, setLoadedOpen] = useState<string | null>(null);
+  const menu = useContext(PlayMenuSlot);
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (dialog === null) return;
@@ -38,29 +38,6 @@ export function LockOverlay({ heading, lockType, solved, evidence, ghostRises, h
   function close(): void {
     dialogRef.current?.close();
     onClose();
-  }
-
-  const closedPath = lockCloseUpPath(lockType, false);
-  const openPath = lockCloseUpPath(lockType, true);
-  const showOpen = solved && loadedOpen === openPath && !failed.has(openPath);
-
-  function art(path: string, open: boolean): ReactNode {
-    if (failed.has(path)) return null;
-    return (
-      <img
-        key={path}
-        alt=""
-        draggable={false}
-        className="lock-overlay__art"
-        data-visible={open ? showOpen : !showOpen}
-        src={path}
-        onLoad={open ? () => setLoadedOpen(path) : undefined}
-        onError={() => {
-          log(path, 'art-load-failed');
-          setFailed((prev) => new Set(prev).add(path));
-        }}
-      />
-    );
   }
 
   return (
@@ -84,13 +61,13 @@ export function LockOverlay({ heading, lockType, solved, evidence, ghostRises, h
         {hints === null ? null : <p>
           <CandleIcon lit={hints > 0} />{hints > 0 ? ROOM_PLAY_LABELS.hintsLeft(hints) : ROOM_PLAY_LABELS.noHintsLeft}
         </p>}
+        {menu}
       </header>
       <div className="lock-overlay__status" ref={statusHost} />
       <div className="lock-overlay__body" data-testid="lock-closeup" data-side="right" data-lock={lockType} data-state={solved ? 'open' : 'closed'}>
         <div className="lock-overlay__object" aria-hidden="true">
           <div className="lock-overlay__frame">
-            {art(closedPath, false)}
-            {solved ? art(openPath, true) : null}
+            <CloseUpArt key={lockType} lockType={lockType} solved={solved} log={log} className="lock-overlay__art" />
             {ghostRises ? <span className="lock-overlay__ghost ghost-art ghost-art--rise"><GhostFigure /></span> : null}
           </div>
         </div>

@@ -7,6 +7,13 @@
   background: var(--stone-950);
 }
 
+.lock-closeup__object {
+  position: relative;
+  flex: 1;
+  min-width: 16rem;
+  background: radial-gradient(ellipse at center, var(--stone-800), var(--stone-950));
+}
+
 .lock-closeup__art {
   position: absolute;
   inset: 0;
@@ -15,6 +22,20 @@
   object-fit: cover;
   pointer-events: none;
   user-select: none;
+  visibility: hidden;
+}
+
+.lock-closeup__art[data-visible='true'] {
+  visibility: visible;
+}
+
+.lock-closeup__poster {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(60%, 16rem);
+  height: 80%;
+  color: var(--stone-300);
 }
 
 /* The panel sits above the art on its own opaque surface, so it stays fully lit and readable. */

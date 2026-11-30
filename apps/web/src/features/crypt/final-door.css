@@ -3,6 +3,15 @@
   font-family: var(--font-body);
 }
 
+.final-door--escaped > .final-door__button {
+  align-self: center;
+  margin: 0.75rem 1rem;
+}
+
+.final-door__panel-slot:empty {
+  display: none;
+}
+
 .final-door__seals {
   display: flex;
   flex-wrap: wrap;

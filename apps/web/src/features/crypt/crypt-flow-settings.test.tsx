@@ -97,7 +97,7 @@ describe('the length and difficulty choice on the start view', () => {
     mount.render(flow(fakeWorker([{ kind: 'running' }])));
     choose(mount.container, 'Gravedigger');
     await clickButton(mount.container, ENTER_CRYPT_LABEL);
-    expect(mount.container.querySelector('.room-screen__hints')?.textContent).toBe(ROOM_PLAY_LABELS.hintsLeft(2));
+    expect(mount.container.querySelector('.room-screen__hints')?.textContent).toBe('2/2 hints');
     expect(mount.container.querySelector('[data-testid="crypt-shortened"]')).toBeNull();
   });
 
