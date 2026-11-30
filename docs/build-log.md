@@ -498,3 +498,5 @@ R1 CI correction: the exact-copy regression test now expects the documented "Rep
 ## R2: Question panel
 
 The close-up and scrolling parchment use equal-width desktop columns. Answers have full-row targets with compact radio indicators; Submit, Hint, Skip, Challenge and one Close follow the answers. Evidence replaces the question in the same parchment. A skipped lock shows a broken seal without gaining a candle or light pass, and a challenge labels the replacement "Question withdrawn".
+
+Keyboard-ingest CI correction: the E2E test waits for the Back to the desk link before pressing Tab because navigation can finish before the app renders. The test still checks the real keyboard order and focus.

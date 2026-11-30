@@ -66,9 +66,12 @@ test('paste flow: confirm is explained while empty, text stays plain, only parag
 
 test('paste flow with the keyboard only', async ({ page }) => {
   await page.goto('/ingest');
+  const back = page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.bring.back });
+  // The app loads asynchronously; navigation alone does not mean the route is rendered.
+  await expect(back).toBeVisible();
   // The way back to the desk comes first, then the paste box.
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.bring.back })).toBeFocused();
+  await expect(back).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('.ingest-paste textarea')).toBeFocused();
   await page.keyboard.type(`${P1}\n\n${P2}\n\n${P3}`);
