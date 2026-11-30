@@ -6,13 +6,8 @@
   background-color: var(--stone-950);
   color: var(--bone-50);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
-}
-@media (min-width: 40rem) {
-  .desk-scene {
-    font-size: 18px;
-  }
 }
 .desk-scene__stage {
   position: absolute;
@@ -28,9 +23,6 @@
   object-fit: cover;
   object-position: center;
   user-select: none;
-}
-.desk-scene[data-set='mobile'] .desk-scene__layer {
-  object-position: top;
 }
 .desk-scene__prop {
   opacity: 0;

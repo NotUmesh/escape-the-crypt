@@ -6,11 +6,6 @@
   background: var(--stone-900);
 }
 
-/* Phone_Viewport: the art is cropped to fill the screen. */
-.art-stage--phone {
-  height: 100svh;
-}
-
 .art-stage.art-stage--full-bleed {
   flex: 1;
   height: auto;

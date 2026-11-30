@@ -5,16 +5,14 @@ import { act, createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { LockType } from '@escape-the-crypt/core';
 import { useMount } from '../../test-support/flow-dom';
-import { realScene } from '../../test-support/scene-fixtures';
 import { LockCloseUp, lockCloseUpPath } from './lock-closeup';
-import { panelSideFor } from './panel-side';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
 
 function closeUp(
   mount: ReturnType<typeof useMount>,
-  over: Partial<{ solved: boolean; side: 'left' | 'right'; phone: boolean; lockType: LockType }> = {},
+  over: Partial<{ solved: boolean; lockType: LockType }> = {},
   log = vi.fn(),
 ): void {
   mount.render(
@@ -23,8 +21,6 @@ function closeUp(
       {
         lockType: 'rune-cipher',
         solved: false,
-        side: 'right',
-        phone: false,
         log,
         ...over,
         children: createElement('section', { className: 'question-panel' }, 'panel'),
@@ -33,25 +29,11 @@ function closeUp(
   );
 }
 
-describe('panelSideFor', () => {
-  it('reads the panelSide of the lock entry in the scene', () => {
-    const scene = realScene();
-    for (const [type, entry] of Object.entries(scene.desktop.locks)) {
-      expect(panelSideFor(scene, type as LockType, false)).toBe(entry.panelSide);
-    }
-  });
-  it('gives right without a scene or an entry', () => {
-    expect(panelSideFor(null, 'rune-cipher', false)).toBe('right');
-  });
-});
-
 describe('LockCloseUp', () => {
   const mount = useMount();
 
-  it('opens on the side it is given', () => {
-    closeUp(mount, { side: 'left' });
-    expect(mount.container.querySelector('[data-testid="lock-closeup"]')?.getAttribute('data-side')).toBe('left');
-    closeUp(mount, { side: 'right' });
+  it('keeps the parchment on the right', () => {
+    closeUp(mount);
     expect(mount.container.querySelector('[data-testid="lock-closeup"]')?.getAttribute('data-side')).toBe('right');
   });
 
@@ -101,16 +83,6 @@ describe('LockCloseUp', () => {
     expect(mount.container.querySelector('.question-panel')).not.toBeNull();
   });
 
-  it('marks a Phone_Viewport and the CSS gives the panel the full width there', () => {
-    closeUp(mount, { phone: true });
-    const root = mount.container.querySelector('[data-testid="lock-closeup"]');
-    expect(root?.getAttribute('data-phone')).toBe('true');
-    expect(root?.classList.contains('lock-closeup--phone')).toBe(true);
-    closeUp(mount, { phone: false });
-    expect(mount.container.querySelector('[data-testid="lock-closeup"]')?.getAttribute('data-phone')).toBe('false');
-    const css = readFileSync(join(HERE, 'lock-closeup.css'), 'utf8');
-    expect(css).toMatch(/\.lock-closeup--phone \.lock-closeup__panel\s*\{\s*width:\s*100%/);
-  });
 });
 
 function luminance(hex: string): number {

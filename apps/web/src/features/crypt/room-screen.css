@@ -61,7 +61,7 @@
 .room-screen__challenged {
   font-family: var(--font-body);
   color: var(--stone-300);
-  /* design-system.md: body text at least 18px on desktop, 16px on phones. */
+  /* design-system.md: body text at least 18px. */
   font-size: 1.125rem;
   line-height: 1.5;
 }
@@ -175,27 +175,6 @@
 
 .room-screen__panel-slot :where(h1, h2, h3, h4) {
   font-family: var(--font-title);
-}
-
-/* Phone_Viewport: width divided by height below 0.75. */
-@media (max-aspect-ratio: 749/1000) {
-  .room-screen__shortened,
-  .room-screen__entrance-hint,
-  .room-screen__position,
-  .room-screen__sample-label,
-  .room-screen__hints,
-  .room-screen__status,
-  .room-screen__challenged,
-  .room-screen__lock-button,
-  .room-screen__return-button,
-  .room-screen__panel-slot,
-  .room-screen__panel-slot :where(p, label, li, blockquote, span) {
-    font-size: 1rem;
-  }
-
-  .room-screen__panel-slot {
-    width: 100%;
-  }
 }
 
 /* Only the scenery fades; the HUD, focus outlines and hotspots stay interactive. */

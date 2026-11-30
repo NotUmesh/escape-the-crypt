@@ -39,7 +39,7 @@ export interface RoomScreenProps {
   readonly notices?: readonly Outcome_Notice[];
   /** Loads the Scene_File. Tests inject one; the default fetches /art/rooms/<art-room>/scene.json. */
   readonly loadSceneImpl?: SceneLoader;
-  /** Window size for phone framing. The real window when omitted. */
+  /** Test viewport; the real stage is measured in the browser. */
   readonly viewport?: Viewport;
   /** False for a generated crypt, which is not the sample. Defaults to true. */
   readonly showSampleLabel?: boolean;

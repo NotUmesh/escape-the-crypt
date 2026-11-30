@@ -205,5 +205,31 @@ describe('CryptFlow escape evidence', () => {
     await clickButton(mount.container, ROOM_PLAY_LABELS.continue);
     expect(video()).toBeNull();
     expect(inert()).toBe(false);
+
+    let finishSave: (saved: boolean) => void = () => { throw new Error('Save not started'); };
+    const saveEscaped = vi.fn(() => new Promise<boolean>((resolve) => { finishSave = resolve; }));
+    const dispatch = vi.fn();
+    const renderAutopsy = vi.fn<NonNullable<Parameters<typeof CryptFlow>[0]['renderAutopsy']>>((ctx) =>
+      createElement('button', { onClick: ctx.onRollUp }, 'Roll up test scroll'));
+    mount.render(createElement('div'));
+    mount.render(createElement(CryptFlow, {
+      useBinding: () => ({ ...restored, saveEscaped, dispatch }),
+      loadSceneImpl: failedSceneLoader,
+      renderStart: () => null,
+      renderAutopsy,
+    }));
+    expect(renderAutopsy).not.toHaveBeenCalled();
+    await clickButton(mount.container, ROOM_PLAY_LABELS.continue);
+    await clickButton(mount.container, ROOM_PLAY_LABELS.openAutopsy);
+    expect(renderAutopsy).toHaveBeenCalledWith(expect.objectContaining({ state: restored.state, assets: restored.assets }));
+    await clickButton(mount.container, 'Roll up test scroll');
+    await clickButton(mount.container, 'Roll up test scroll');
+    expect(saveEscaped).toHaveBeenCalledTimes(1);
+    expect(dispatch).not.toHaveBeenCalled();
+    await act(async () => finishSave(false));
+    expect(dispatch).not.toHaveBeenCalled();
+    await clickButton(mount.container, 'Roll up test scroll');
+    await act(async () => finishSave(true));
+    expect(dispatch).toHaveBeenCalledWith({ type: 'returnToStart' });
   });
 });

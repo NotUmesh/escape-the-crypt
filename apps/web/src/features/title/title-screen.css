@@ -78,10 +78,6 @@
   99.5% { opacity: 0.1; }
 }
 
-@media (max-width: 40rem) {
-  .title-screen__cards { grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .title-screen__lightning { display: none; }
 }

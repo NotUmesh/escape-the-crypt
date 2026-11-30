@@ -122,6 +122,27 @@ describe('usePersistedRoom run status', () => {
     vi.unstubAllGlobals();
   });
 
+  it('flushes the escaping events before replay and retains the old escaped run', async () => {
+    const h = mountPersisted();
+    try {
+      h.send({ type: 'startRun' });
+      const oldId = h.runIds[0] ?? '';
+      play(h, [false], 500);
+      expect(h.binding().state?.status).toBe('escaped');
+      const events = h.binding().eventLog;
+      await act(async () => expect(await h.binding().saveEscaped?.()).toBe(true));
+      expect(await storedEvents(h, oldId)).toEqual(events);
+      h.send({ type: 'playAgain', keepEscaped: true });
+      const newId = h.runIds[1] ?? '';
+      expect(newId).not.toBe('');
+      await waitSaved(h, newId);
+      expect(await storedStatus(h, oldId)).toBe('escaped');
+      expect(await storedEvents(h, oldId)).toEqual(events);
+    } finally {
+      h.unmount();
+    }
+  });
+
   // Feature: persistence, Property 8: Reaching escaped or starting again sets status without losing events
   it('sets the run to escaped once the reducer reaches the escape', async () => {
     // **Validates: Requirements 3.3, 3.4**

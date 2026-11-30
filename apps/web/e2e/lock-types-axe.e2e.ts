@@ -7,7 +7,7 @@ import { buildSample, findTarget, panelButton, panelSlot, press, questionOf, rou
 
 // Accessibility evidence: axe on each newer Lock_Panel while it is open. Each type is scanned fresh,
 // with a hint applied (where the type has one), and part way through an answer, so the selected,
-// tied, fixed and typed states are scanned too. Phone and desktop layouts both run.
+// tied, fixed and typed states are scanned too.
 const SAMPLE = 'https';
 const crypt = buildSample(SAMPLE);
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -62,7 +62,7 @@ test.describe('axe with each newer lock panel open', () => {
 
   // Playwright's Firefox build crashes the page when a text input and axe are used on the same page, in
   // either order (the existing rune cipher input does too; Playwright runs a fallback build on this OS).
-  // So the typed-entry state is its own test, skipped on Firefox only, and scanned on chromium and pixel.
+  // So the typed-entry state is its own test, scanned on Chromium.
   test('combination dial', async ({ page }) => {
     await open(page, 'combination-dial');
     await scan(page, 'combination dial, fresh');
@@ -71,7 +71,7 @@ test.describe('axe with each newer lock panel open', () => {
   });
 
   test('combination dial, a number typed', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'firefox', 'Firefox crashes when axe and a text input share a page; scanned on chromium and pixel');
+    test.skip(testInfo.project.name === 'firefox', 'Firefox crashes when axe and a text input share a page; scanned on Chromium');
     const question = await open(page, 'combination-dial');
     await typeNumber(page, Number(payloadOf(question)['exactValue']), 'click');
     await scan(page, 'combination dial, a number typed');

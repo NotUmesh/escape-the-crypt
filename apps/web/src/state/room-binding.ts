@@ -68,6 +68,8 @@ export interface RoomBinding extends RoomBindingState {
   readonly saveFailed?: boolean;
   /** Set by the persisted hook: re-attempts the oldest unsaved Event. */
   readonly retrySave?: () => void;
+  /** Commits the escaped run before a custom Autopsy can leave it. */
+  readonly saveEscaped?: () => Promise<boolean>;
   /** Set by the persisted hook: id of the current run, once one has started. */
   readonly runId?: string;
   /** Set by the persisted hook: the run lock state (Req 9). cquiring until the first grant or refusal. */
@@ -90,7 +92,7 @@ interface Store {
 type StoreAction =
   | EventRoomAction
   | { readonly type: 'startRun'; readonly built: Result<BuiltCrypt, SampleCryptError> }
-  | { readonly type: 'playAgain' }
+  | Extract<RoomAction, { readonly type: 'playAgain' | 'returnToStart' }>
   | { readonly type: 'restore'; readonly restored: RestoredRun };
 
 const INITIAL_STORE: Store = { phase: 'not-started', model: null, crypt: null, assets: null, startError: null };
@@ -155,6 +157,8 @@ export function bindingReducer(store: Store, action: StoreAction): Store {
       return action.built.ok ? startFrom(action.built.value, null) : failed(action.built.error);
     case 'playAgain':
       return store.crypt === null ? store : startFrom(store.crypt, store.assets);
+    case 'returnToStart':
+      return INITIAL_STORE;
     case 'restore': {
       const { model, assets, crypt } = action.restored;
       const built: BuiltCrypt = {

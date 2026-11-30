@@ -190,11 +190,8 @@ describe('room-screen.css', () => {
     for (const f of families) expect(['var(--font-body)', 'var(--font-title)']).toContain(f);
   });
 
-  it('sizes body text 1.125rem by default and 1rem in the phone media query', () => {
-    const [base, phone] = css.split('@media');
-    expect(base).toMatch(/\.room-screen__panel-slot[\s\S]*?font-size:\s*1\.125rem/);
-    expect(phone).toMatch(/max-aspect-ratio/);
-    expect(phone).toMatch(/font-size:\s*1rem/);
+  it('keeps body text at 1.125rem', () => {
+    expect(css).toMatch(/\.room-screen__panel-slot[\s\S]*?font-size:\s*1\.125rem/);
   });
 
   it('sets a 44px minimum size and the spectre focus ring from tokens', () => {

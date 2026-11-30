@@ -27,7 +27,7 @@ export async function submit(page: Page, mode: InputMode): Promise<void> {
   await press(page, panelButton(page, ROOM_PLAY_LABELS.submitAnswer), mode);
 }
 
-/** Moves each bone up to its place: Alt+Arrow on the keyboard, the Move up button by tap or click. */
+/** Moves each bone up to its place: Alt+Arrow on the keyboard or the Move up button. */
 export async function orderBones(page: Page, keyOrder: readonly string[], text: (id: string) => string, mode: InputMode): Promise<void> {
   const panel = panelSlot(page);
   for (const [target, id] of keyOrder.entries()) {
@@ -38,7 +38,6 @@ export async function orderBones(page: Page, keyOrder: readonly string[], text: 
       const position = Number(/position (\d+) of/.exec(label)?.[1] ?? target + 1);
       if (position - 1 <= target) break;
       if (mode === 'keyboard') await page.keyboard.press('Alt+ArrowUp');
-      else if (mode === 'tap') await up.tap();
       else await up.click();
       await expect(up).not.toHaveAttribute('aria-label', label);
     }
@@ -73,7 +72,7 @@ export async function tieThreads(
   }
 }
 
-/** Chooses a radio: arrow keys on the keyboard, a tap or click otherwise. Used by the cursed object. */
+/** Chooses a radio with arrow keys or a click. Used by the cursed object. */
 export async function chooseOption(page: Page, optionId: string, mode: InputMode): Promise<void> {
   const panel = panelSlot(page);
   const target = panel.locator(`input[type="radio"][value="${optionId}"]`);
@@ -82,8 +81,7 @@ export async function chooseOption(page: Page, optionId: string, mode: InputMode
     await tabTo(page, radios);
     const count = await radios.count();
     for (let i = 0; i <= count && !(await target.isChecked()); i += 1) await page.keyboard.press('ArrowDown');
-  } else if (mode === 'tap') await target.tap();
-  else await target.click();
+  } else await target.click();
   await expect(target).toBeChecked();
 }
 
@@ -103,17 +101,14 @@ export async function setWheels(page: Page, value: number, mode: InputMode): Pro
       for (let i = 0; i < digit; i += 1) await page.keyboard.press('ArrowUp');
     } else {
       const increase = panel.getByRole('button', { name: new RegExp(`^Increase ${place} wheel`) });
-      for (let i = 0; i < digit; i += 1) {
-        if (mode === 'tap') await increase.tap();
-        else await increase.click();
-      }
+      for (let i = 0; i < digit; i += 1) await increase.click();
     }
   }
 }
 export function typedEntry(page: Page) {
   return panelSlot(page).getByLabel(LOCK_PANEL_LABELS.typedEntryLabel);
 }
-/** Types a number in the typed entry. Typing is typing on a phone too, so the field is filled. */
+/** Types a number in the typed entry. */
 export async function typeNumber(page: Page, value: number, mode: InputMode): Promise<void> {
   const entry = typedEntry(page);
   if (mode === 'keyboard') {
@@ -132,7 +127,7 @@ export async function expectWheelsRead(page: Page, value: number): Promise<void>
 }
 
 /** Every control in the open panel is at least 44 by 44 CSS pixels. `atLeast` guards against a scan that finds nothing. */
-export async function expectTouchTargets(page: Page, atLeast = 1): Promise<void> {
+export async function expectControlTargets(page: Page, atLeast = 1): Promise<void> {
   const controls = panelSlot(page).locator('button:visible, input:visible, [role="spinbutton"]:visible');
   const count = await controls.count();
   expect(count).toBeGreaterThanOrEqual(atLeast);
@@ -141,8 +136,9 @@ export async function expectTouchTargets(page: Page, atLeast = 1): Promise<void>
     const box = await control.boundingBox();
     const name = (await control.getAttribute('aria-label')) ?? (await control.innerText().catch(() => '')) ?? '';
     expect(box, `control ${i} ${name}`).not.toBeNull();
-    expect(box?.width ?? 0, `width of ${name}`).toBeGreaterThanOrEqual(44);
-    expect(box?.height ?? 0, `height of ${name}`).toBeGreaterThanOrEqual(44);
+    // Firefox reports some 44px boxes a few floating-point units below 44.
+    expect(Number((box?.width ?? 0).toFixed(3)), `width of ${name}`).toBeGreaterThanOrEqual(44);
+    expect(Number((box?.height ?? 0).toFixed(3)), `height of ${name}`).toBeGreaterThanOrEqual(44);
   }
 }
 

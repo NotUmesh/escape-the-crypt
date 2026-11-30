@@ -2,16 +2,12 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { LockType } from '@escape-the-crypt/core';
 import type { ArtFailureLog } from './art-failure-log';
-import type { PanelSide } from './panel-side';
 import './lock-closeup.css';
 
 export interface LockCloseUpProps {
   readonly lockType: LockType;
   /** True for a solved slot: the open art. Open, settled and challenged slots show the closed art. */
   readonly solved: boolean;
-  readonly side: PanelSide;
-  /** A Phone_Viewport: the panel takes the full width (Requirement 13.4). */
-  readonly phone: boolean;
   readonly log: ArtFailureLog;
   readonly children: ReactNode;
 }
@@ -25,15 +21,14 @@ export function lockCloseUpPath(lockType: LockType, solved: boolean): string {
  * alt text. If it fails to load it is logged once and dropped; the panel stays as it was.
  * The panel keeps its own opaque surface, so its text contrast does not depend on the art.
  */
-export function LockCloseUp({ lockType, solved, side, phone, log, children }: LockCloseUpProps): ReactNode {
+export function LockCloseUp({ lockType, solved, log, children }: LockCloseUpProps): ReactNode {
   const path = lockCloseUpPath(lockType, solved);
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   return (
     <div
-      className={`lock-closeup${phone ? ' lock-closeup--phone' : ''}`}
+      className="lock-closeup"
       data-testid="lock-closeup"
-      data-side={side}
-      data-phone={phone ? 'true' : 'false'}
+      data-side="right"
       data-lock={lockType}
       data-state={solved ? 'open' : 'closed'}
     >

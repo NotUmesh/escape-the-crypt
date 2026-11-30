@@ -16,6 +16,8 @@ import type { AnnounceTracker } from './announce-step';
 import { CryptErrorBoundary } from './crypt-error-boundary';
 import { DescentLayer, useDescent } from './crypt-descent';
 import { CryptRunView } from './crypt-run-view';
+import { useAfterAutopsySave } from './autopsy-context';
+import type { RenderAutopsy } from './autopsy-context';
 import { buildCryptForSample, sampleLengthFor } from './sample-sources';
 import type { RenderStart } from './crypt-start-context';
 import { RunConflictNotice } from './conflict-notice';
@@ -51,19 +53,17 @@ export interface CryptFlowProps {
   readonly onAnnounce?: (message: string) => void;
   /** What the read-only screen restores from. Defaults to the browser's IndexedDB. */
   readonly restoreDeps?: RestoreDeps;
-  /**
-   * Builds the screens before the crypt (desk, notes book, dig) in place of the built-in start
-   * view. When set, a newly started run also plays the descent, and the room's live region
-   * exists only while a run is playing, because the host's announcer covers the screens before it.
-   */
+  /** Replaces the built-in start view and enables the hosted descent and announcer. */
   readonly renderStart?: RenderStart;
+  readonly renderAutopsy?: RenderAutopsy;
+  readonly onReturnToDesk?: () => void;
   /** Reads the judge access code the host holds in memory. Used only when a job starts. */
   readonly judgeCode?: () => string;
 }
 
 const NO_MESSAGES: readonly string[] = [];
 
-function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, notesText, notesDigest, generate, onAnnounce, restoreDeps, renderStart, judgeCode }: CryptFlowProps): ReactNode {
+function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, notesText, notesDigest, generate, onAnnounce, restoreDeps, renderStart, renderAutopsy, onReturnToDesk, judgeCode }: CryptFlowProps): ReactNode {
   // Which crypt startRun builds: the generated one once it is ready, else the sample.
   const playRef = useRef<BuiltCrypt | null>(null);
   // The sample the learner chose on the shelf; the default when none was chosen.
@@ -76,6 +76,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     return sample.ok ? { ok: true, value: { ...sample.value, settings: sampleSettings.current() } } : sample;
   }, []);
   const binding = useBinding(buildCrypt);
+  const afterAutopsySave = useAfterAutopsySave(binding);
   const origin = resolveOrigin(generate);
   const client = useMemo(() => resolveClient(generate, origin, judgeCode), [generate, origin, judgeCode]);
   const generation = useGeneration({
@@ -107,7 +108,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const bindingDispatch = binding.dispatch;
   const dispatch = useCallback(
     (action: RoomAction): void => {
-      if (action.type === 'playAgain') {
+      if (action.type === 'playAgain' || action.type === 'returnToStart') {
         setAutopsyRequested(false);
         setEscapeEvidenceDismissed(false);
         // A new run is not a step from the old State, so nothing is announced for it.
@@ -131,9 +132,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     return { factory, notesStore: createIdbStore(factory) };
   }, [restoreDeps]);
   const takeOver = binding.takeOver;
-  const onTakeOver = useCallback((): void => {
-    void takeOver?.();
-  }, [takeOver]);
+  const onTakeOver = useCallback((): void => { void takeOver?.(); }, [takeOver]);
 
   const startSample = useCallback(
     (sampleId?: string): void => {
@@ -227,12 +226,12 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
       autopsyRequested={autopsyRequested}
       onOpenAutopsy={() => setAutopsyRequested(true)}
       escapeEvidenceDismissed={escapeEvidenceDismissed}
-      onEscapeEvidenceDismissed={() => {
-        completeEscape();
-        setEscapeEvidenceDismissed(true);
-      }}
+      onEscapeEvidenceDismissed={() => { completeEscape(); setEscapeEvidenceDismissed(true); }}
       announce={announceFromPanel}
       sampleTitle={sampleTitleFor(playedSample.current)}
+      renderAutopsy={renderAutopsy}
+      onRollUp={() => afterAutopsySave(onReturnToDesk ?? (() => dispatch({ type: 'returnToStart' })))}
+      onReplay={() => afterAutopsySave(() => dispatch({ type: 'playAgain', keepEscaped: true }))}
     />
   );
 
@@ -292,9 +291,6 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
 
 /** Owns the room binding and routes between the start view, the room, the final door, the escape view and the Autopsy. */
 export function CryptFlow(props: CryptFlowProps): ReactNode {
-  return (
-    <CryptErrorBoundary>
-      <CryptFlowInner {...props} />
-    </CryptErrorBoundary>
-  );
+  return <CryptErrorBoundary><CryptFlowInner {...props} /></CryptErrorBoundary>;
 }
+export type { AutopsyContext } from './autopsy-context';

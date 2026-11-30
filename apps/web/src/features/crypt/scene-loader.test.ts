@@ -24,13 +24,12 @@ describe('SceneFile schema', () => {
     if (result.success) {
       expect(result.data.room).toBe(room);
       expect(Object.keys(result.data.desktop.locks)).toHaveLength(6);
-      expect(result.data.mobile).toBeUndefined();
     }
   });
 
-  it('accepts an optional mobile block of the same shape', () => {
+  it('ignores legacy mobile metadata without affecting desktop art', () => {
     const file = readScene('burial-chamber') as { desktop: unknown };
-    expect(SceneFileSchema.safeParse({ ...file, mobile: file.desktop }).success).toBe(true);
+    expect(SceneFileSchema.parse({ ...file, mobile: { invalid: true } })).toEqual(SceneFileSchema.parse(file));
   });
 
   it('rejects an unknown lock type, a bad panelSide and out-of-range positions', () => {

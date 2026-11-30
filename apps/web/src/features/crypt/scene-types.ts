@@ -27,7 +27,7 @@ export const LockSceneEntrySchema = z.object({
   depth: z.number().nonnegative(),
   hotspot: polygonSchema,
   candle: candleSchema,
-  panelSide: z.enum(['left', 'right']),
+  panelSide: z.enum(['left', 'right']).optional(),
 });
 
 const SceneBlockSchema = z.object({
@@ -51,7 +51,6 @@ export const SceneFileSchema = z.object({
   room: z.string().min(1),
   version: z.number().int(),
   desktop: SceneBlockSchema,
-  mobile: SceneBlockSchema.optional(),
 });
 
 export type LockSceneEntry = z.infer<typeof LockSceneEntrySchema>;

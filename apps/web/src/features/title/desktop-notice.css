@@ -1,0 +1,46 @@
+body:has(.desktop-notice) {
+  margin: 0;
+  background: var(--stone-950);
+}
+
+.desktop-notice {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--stone-950) url('/art/motion/title-poster.webp') center / cover no-repeat;
+  font: 1.125rem / 1.5 var(--font-body);
+}
+
+.desktop-notice__paper {
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: clamp(1rem, 5vw, 2rem);
+  border: 1px solid var(--paper-edge);
+  overflow-wrap: anywhere;
+}
+
+.desktop-notice__paper h1 {
+  font-family: var(--font-title);
+  line-height: 1.2;
+}
+
+.desktop-notice__paper :is(h1, p) {
+  margin: 0;
+}
+
+.desktop-notice__paper a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+.desktop-notice__paper :focus-visible {
+  outline: var(--focus-ring-on-light);
+  outline-offset: var(--focus-offset);
+}

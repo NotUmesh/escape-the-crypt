@@ -14,7 +14,7 @@ import { HotspotButton } from './hotspot-button';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
 import { LockLayer, lightImageFile, shouldDrawFlame } from './lock-layer';
 import { momentsForStage } from './motion-moments';
-import { chooseBlock, isPhoneViewport, layoutScene } from './scene-layout';
+import { layoutScene } from './scene-layout';
 import type { SceneLayout } from './scene-layout';
 import type { SceneFile } from './scene-types';
 import { useParallax } from './use-parallax';
@@ -77,18 +77,17 @@ export function ArtStage({
   viewport,
 }: ArtStageProps): ReactNode {
   const windowSize = useWindowViewport(viewport);
-  const phone = isPhoneViewport(windowSize);
-  const { block } = chooseBlock(scene, phone);
+  const block = scene.desktop;
   const stageRef = useRef<HTMLDivElement | null>(null);
   const fallback = useMemo<Viewport>(
     () =>
-      phone || fullBleed ? windowSize : { width: windowSize.width, height: (windowSize.width * block.size[1]) / block.size[0] },
-    [phone, fullBleed, windowSize, block.size],
+      fullBleed ? windowSize : { width: windowSize.width, height: (windowSize.width * block.size[1]) / block.size[0] },
+    [fullBleed, windowSize, block.size],
   );
   const stage = useElementSize(stageRef, fallback);
   const reducedMotion = usePrefersReducedMotion();
   useParallax(stageRef, !reducedMotion);
-  const layout = useMemo(() => layoutScene(scene, slots, stage, phone, fullBleed), [scene, slots, stage, phone, fullBleed]);
+  const layout = useMemo(() => layoutScene(scene, slots, stage, fullBleed), [scene, slots, stage, fullBleed]);
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const [hovering, setHovering] = useState<ReadonlySet<LockType>>(new Set());
   const [focused, setFocused] = useState<ReadonlySet<LockType>>(new Set());
@@ -108,7 +107,7 @@ export function ArtStage({
   });
   const doorAnimates = cleared && roomId !== undefined && effects.clearedRooms.has(roomId);
   const stageStyle = {
-    ...(phone || fullBleed ? {} : { aspectRatio: `${block.size[0]} / ${block.size[1]}` }),
+    ...(fullBleed ? {} : { aspectRatio: `${block.size[0]} / ${block.size[1]}` }),
     '--parallax-background': String(block.parallax.background),
     '--parallax-locks': String(block.parallax.locks),
     '--parallax-door': String(block.parallax.door ?? block.parallax.locks),
@@ -116,11 +115,11 @@ export function ArtStage({
   } as CSSProperties;
   const base = `/art/rooms/${artRoom}/desktop/background`;
   // Only the desktop set has an @2x background.
-  const backgroundSrcSet = layout.directory === 'desktop' ? `${base}.webp 1x, ${base}@2x.webp 2x` : undefined;
+  const backgroundSrcSet = `${base}.webp 1x, ${base}@2x.webp 2x`;
   return (
     <div
       ref={stageRef}
-      className={`art-stage${phone ? ' art-stage--phone' : ''}${fullBleed ? ' art-stage--full-bleed' : ''}`}
+      className={`art-stage${fullBleed ? ' art-stage--full-bleed' : ''}`}
       data-testid="art-stage"
       data-cropped={layout.cropped ? 'true' : 'false'}
       data-directory={layout.directory}

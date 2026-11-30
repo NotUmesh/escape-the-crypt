@@ -37,9 +37,3 @@
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
-@media (max-aspect-ratio: 749/1000) {
-  .crypt-generation,
-  .crypt-generation button {
-    font-size: 1rem;
-  }
-}

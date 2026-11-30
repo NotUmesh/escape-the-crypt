@@ -27,14 +27,13 @@ function lockTypesOf(block: SceneBlock): LockType[] {
 }
 
 /** Every file a block needs, relative to the Art_Room folder. */
-function filesNeeded(directory: 'desktop' | 'mobile', block: SceneBlock): string[] {
-  const names = ['background.webp', 'foreground.webp', 'door-closed.webp', 'door-open.webp', 'light-door.webp'];
-  if (directory === 'desktop') names.push('background@2x.webp');
+function filesNeeded(block: SceneBlock): string[] {
+  const names = ['background.webp', 'background@2x.webp', 'foreground.webp', 'door-closed.webp', 'door-open.webp', 'light-door.webp'];
   for (const lock of lockTypesOf(block)) {
     for (const [status, hovered] of LOCK_STATES) names.push(lockImageFile(lock, status, hovered));
     names.push(lightImageFile(lock));
   }
-  return names.map((name) => `${directory}/${name}`);
+  return names.map((name) => `desktop/${name}`);
 }
 
 describe.each(ART_ROOMS)('Art_Room %s', (artRoom) => {
@@ -45,7 +44,7 @@ describe.each(ART_ROOMS)('Art_Room %s', (artRoom) => {
   });
 
   it('has every desktop file the scene needs', () => {
-    const missing = filesNeeded('desktop', scene.desktop).filter((file) => !existsSync(join(ROOMS_DIR, artRoom, file)));
+    const missing = filesNeeded(scene.desktop).filter((file) => !existsSync(join(ROOMS_DIR, artRoom, file)));
     expect(missing).toEqual([]);
   });
 
@@ -66,10 +65,5 @@ describe.each(ART_ROOMS)('Art_Room %s', (artRoom) => {
     for (const type of ['bone-ordering', 'bound-threads', 'combination-dial', 'cursed-object'] as const) {
       expect(listed, `${artRoom} lists ${type}`).toContain(type);
     }
-  });
-  it('has the mobile files too when the scene has a mobile block', () => {
-    if (scene.mobile === undefined) return;
-    const missing = filesNeeded('mobile', scene.mobile).filter((file) => !existsSync(join(ROOMS_DIR, artRoom, file)));
-    expect(missing).toEqual([]);
   });
 });

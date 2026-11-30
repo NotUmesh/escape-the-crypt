@@ -4,13 +4,11 @@ import { Flame } from '../crypt/flame';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
 import { useElementSize, useWindowViewport } from '../crypt/use-stage-size';
 import {
-  DESK_ANCHOR_Y,
   DESK_ART_SIZE,
   DESK_BOOK_POINT,
   DESK_CANDLE_POINT,
   coverPoint,
   coverScale,
-  deskSetFor,
 } from './desk-scene-layout';
 import type { Size } from './desk-scene-layout';
 import { DESK_ART, DESK_PROPS, deskPropFile, useDeskPlacement } from './desk-props';
@@ -35,11 +33,10 @@ const ART = DESK_ART;
  */
 export function DeskScene({ variant, children, viewport, litProps }: DeskSceneProps): ReactNode {
   const window = useWindowViewport(viewport);
-  const set = deskSetFor(window);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stage = useElementSize(stageRef, window);
   const reducedMotion = usePrefersReducedMotion();
-  const placement = useDeskPlacement(variant === 'hub' && set === 'desktop');
+  const placement = useDeskPlacement(variant === 'hub');
   const [log] = useState(createArtFailureLog);
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
@@ -48,13 +45,12 @@ export function DeskScene({ variant, children, viewport, litProps }: DeskScenePr
     setFailed((prev) => new Set(prev).add(file));
   }, [log]);
 
-  const source = placement?.size ?? DESK_ART_SIZE[set];
-  const anchorY = DESK_ANCHOR_Y[set];
+  const source = placement?.size ?? DESK_ART_SIZE;
   const scale = coverScale(source, stage);
-  const candle = useMemo(() => coverPoint(placement === null ? DESK_CANDLE_POINT[set] : {
+  const candle = useMemo(() => coverPoint(placement === null ? DESK_CANDLE_POINT : {
     x: placement.candle.x * source.width, y: placement.candle.y * source.height,
-  }, source, stage, anchorY), [set, placement, source, stage, anchorY]);
-  const book = useMemo(() => coverPoint(DESK_BOOK_POINT[set], source, stage, anchorY), [set, source, stage, anchorY]);
+  }, source, stage), [placement, source, stage]);
+  const book = useMemo(() => coverPoint(DESK_BOOK_POINT, source, stage), [source, stage]);
   const pushes = variant === 'book' && !reducedMotion;
   const stageStyle = { '--push-origin': `${Math.round(book.x)}px ${Math.round(book.y)}px` } as CSSProperties;
   const img = (file: string, className: string, srcSet?: string, visible?: boolean): ReactNode =>
@@ -76,17 +72,16 @@ export function DeskScene({ variant, children, viewport, litProps }: DeskScenePr
     <div
       className="desk-scene"
       data-testid="desk-scene"
-      data-set={set}
       data-variant={variant}
       data-push={pushes ? 'true' : 'false'}
     >
       <div className="desk-scene__stage" ref={stageRef} style={stageStyle} aria-hidden="true">
         {img(
-          `${set}/background.webp`,
+          'desktop/background.webp',
           'desk-scene__background',
-          set === 'desktop' ? `${ART}/desktop/background.webp 1x, ${ART}/desktop/background@2x.webp 2x` : undefined,
+          `${ART}/desktop/background.webp 1x, ${ART}/desktop/background@2x.webp 2x`,
         )}
-        {set === 'desktop' ? DESK_PROPS.map((prop) => {
+        {DESK_PROPS.map((prop) => {
           const baseFile = deskPropFile(prop);
           const hoverFile = deskPropFile(prop, true);
           const lit = (litProps?.includes(prop) === true || failed.has(baseFile)) && loaded.has(hoverFile) && !failed.has(hoverFile);
@@ -94,12 +89,12 @@ export function DeskScene({ variant, children, viewport, litProps }: DeskScenePr
             img(baseFile, 'desk-scene__prop', undefined, !lit),
             variant === 'book' ? null : img(hoverFile, 'desk-scene__prop', undefined, lit),
           ];
-        }) : null}
-        {img(`${set}/candle.webp`, 'desk-scene__candle')}
+        })}
+        {img('desktop/candle.webp', 'desk-scene__candle')}
         {scale > 0 ? (
           <Flame kind="ambient" x={candle.x} y={candle.y} scale={placement?.candle.scale ?? 1.4} frameWidth={source.width * scale} ignite={false} />
         ) : null}
-        {set === 'desktop' ? img('desktop/foreground.webp', 'desk-scene__foreground') : null}
+        {img('desktop/foreground.webp', 'desk-scene__foreground')}
       </div>
       <div className="desk-scene__content">
         {typeof children === 'function' ? children(failed.has('desktop/background.webp') ? null : placement, stage) : children}

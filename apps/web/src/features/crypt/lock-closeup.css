@@ -7,10 +7,6 @@
   background: var(--stone-950);
 }
 
-.lock-closeup[data-side='left'] {
-  justify-content: flex-start;
-}
-
 .lock-closeup__art {
   position: absolute;
   inset: 0;
@@ -28,15 +24,4 @@
   box-sizing: border-box;
   width: min(100%, 36rem);
   padding: 1rem;
-}
-
-/* Phone_Viewport: the panel takes the full width. */
-.lock-closeup--phone .lock-closeup__panel {
-  width: 100%;
-}
-
-@media (max-aspect-ratio: 749/1000) {
-  .lock-closeup__panel {
-    width: 100%;
-  }
 }

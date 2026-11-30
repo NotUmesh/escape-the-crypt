@@ -7,6 +7,7 @@ import { FinalDoor } from './final-door';
 import { RoomPanel } from './room-panel';
 import { RoomScreen } from './room-screen';
 import type { SceneLoader } from './use-scene';
+import type { RenderAutopsy } from './autopsy-context';
 
 export interface CryptRunViewProps {
   readonly binding: RoomBinding;
@@ -21,6 +22,9 @@ export interface CryptRunViewProps {
   readonly onEscapeEvidenceDismissed: () => void;
   readonly announce: (message: string) => void;
   readonly sampleTitle: string;
+  readonly renderAutopsy?: RenderAutopsy;
+  readonly onRollUp: () => void;
+  readonly onReplay: () => void;
 }
 
 /** Chooses the screen for the run: the start view, the room, the final door, the escape view or the Autopsy. */
@@ -35,6 +39,9 @@ export function CryptRunView({
   onEscapeEvidenceDismissed,
   announce,
   sampleTitle,
+  renderAutopsy,
+  onRollUp,
+  onReplay,
 }: CryptRunViewProps): ReactNode {
   const { state, notices, phase, startError } = binding;
   let view: ReactNode;
@@ -50,7 +57,7 @@ export function CryptRunView({
       binding.assets !== null &&
       state.finalDoor.slots.some((s) => s.evidencePanelOpen);
     if (autopsyRequested) {
-      view = (
+      view = renderAutopsy === undefined ? (
         <AutopsyView
           state={state}
           assets={binding.assets}
@@ -58,7 +65,7 @@ export function CryptRunView({
           announce={announce}
           sampleTitle={sampleTitle}
         />
-      );
+      ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay });
     } else if (evidenceStillOpen) {
       view = (
         <FinalDoor

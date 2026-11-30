@@ -23,6 +23,7 @@ export interface FrontOfHouseProps {
   readonly createClient?: IngestFlowProps['createClient'];
   readonly useBinding?: CryptFlowProps['useBinding'];
   readonly generate?: GenerateSeams;
+  readonly renderAutopsy?: CryptFlowProps['renderAutopsy'];
 }
 
 interface Notes {
@@ -36,7 +37,7 @@ interface Notes {
  * button sends, to the worker) and the one announcer for the screens before the crypt. `CryptFlow`
  * owns the run; this hands it the start screens to draw while no run is playing.
  */
-export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, createClient, useBinding, generate }: FrontOfHouseProps): ReactNode {
+export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, createClient, useBinding, generate, renderAutopsy }: FrontOfHouseProps): ReactNode {
   const [notes, setNotes] = useState<Notes | null>(null);
   const { message, announce } = useShellAnnouncer();
   // The judge access code lives here and nowhere else: not in storage, not in a URL, not in a log.
@@ -77,6 +78,8 @@ export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, crea
       onAnnounce={announce}
       judgeCode={readJudgeCode}
       renderStart={renderStart}
+      renderAutopsy={renderAutopsy}
+      onReturnToDesk={route === 'ingest' ? () => globalThis.location.assign(base) : undefined}
     />
   );
 }

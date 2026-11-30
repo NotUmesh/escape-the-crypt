@@ -16,8 +16,8 @@
 
 .lock-overlay[open] {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  overflow: hidden;
+  grid-template-rows: auto auto minmax(8rem, 1fr) auto;
+  overflow: auto;
 }
 
 .lock-overlay::backdrop {
@@ -58,7 +58,7 @@
 
 .lock-overlay__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(42%, 32.5rem);
+  grid-template-columns: minmax(0, 1fr) min(32.5rem, max(42%, min(22rem, 65%)));
   gap: clamp(0.5rem, 2vw, 1.5rem);
   align-items: center;
   padding: clamp(0.75rem, 2vw, 1.5rem);
@@ -199,45 +199,6 @@
   clip-path: inset(50%);
   overflow: hidden;
   white-space: nowrap;
-}
-
-@media (max-aspect-ratio: 749/1000), (max-width: 44rem) {
-  .lock-overlay {
-    width: 100%;
-    height: 100dvh;
-    font-size: 1rem;
-  }
-
-  .lock-overlay__hud {
-    grid-template-columns: auto 1fr;
-  }
-
-  .lock-overlay__hud h2 {
-    text-align: end;
-  }
-
-  .lock-overlay__hud p {
-    grid-column: 1 / -1;
-  }
-
-  .lock-overlay__body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: min(40dvh, 55%) auto;
-    align-items: start;
-    overflow: auto;
-  }
-
-  .lock-overlay__paper {
-    max-height: none;
-  }
-
-  .lock-overlay__ledge .lock-submit {
-    width: 100%;
-  }
-
-  .lock-overlay__ledge .question-panel__actions {
-    order: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

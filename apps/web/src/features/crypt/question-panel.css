@@ -35,7 +35,6 @@
   font-family: var(--font-body);
   font-size: 1.125rem;
 }
-
 /* Every button in a lock panel shares the design-system button treatment (the design-critic
    review found Move up/down, Submit, Hint, Skip and Challenge rendering as browser-default grey).
    :where() keeps specificity at zero, so panel-specific rules still win. */
@@ -132,14 +131,4 @@
   min-height: 44px;
   font-family: var(--font-body);
   font-size: 1.125rem;
-}
-
-/* Phone_Viewport: width divided by height below 0.75. */
-@media (max-aspect-ratio: 749/1000) {
-  .question-panel,
-  .evidence-panel,
-  .evidence-panel button,
-  .question-panel :where(p, label, li, span, button, input) {
-    font-size: 1rem;
-  }
 }

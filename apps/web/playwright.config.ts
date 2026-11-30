@@ -24,7 +24,6 @@ export default defineConfig({
       // canned-pages scan of the same screen runs there instead (e2e/ingest.e2e.ts).
       grepInvert: /@real-pdf-axe/,
     },
-    { name: "pixel", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
     command: `pnpm build --mode e2e && pnpm preview --mode e2e --port ${PORT} --strictPort`,

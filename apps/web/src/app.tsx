@@ -7,6 +7,7 @@ import { createSessionStore } from './features/ingest/notes-store';
 import type { NotesStore } from './features/ingest/notes-store';
 import { hasSeenIntro, rememberIntro } from './features/title/intro-seen';
 import { TitleScreen } from './features/title/title-screen';
+import { SoundProvider } from './features/sound';
 import { routeFor } from './routes';
 import './styles/app.css';
 
@@ -50,7 +51,11 @@ export function App(): React.JSX.Element {
     // A deep link takes visitors past the intro, including when they go back to the desk.
     if (route === 'ingest') rememberIntro();
   }, [route]);
-  return intro
-    ? <TitleScreen baseUrl={baseUrl} onDone={finishIntro} />
-    : <FrontOfHouse route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />;
+  return (
+    <SoundProvider baseUrl={baseUrl}>
+      {intro
+        ? <TitleScreen baseUrl={baseUrl} onDone={finishIntro} />
+        : <FrontOfHouse route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />}
+    </SoundProvider>
+  );
 }

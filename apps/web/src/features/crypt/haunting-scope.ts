@@ -21,7 +21,6 @@ export const HAUNTING_NEW_FILES: readonly string[] = [
   'quill-mark.tsx',
   'quill-mark.css',
   'quill-mark.test.tsx',
-  'lantern-screens.test.tsx',
   'outside-crypt-motion-audit.test.ts',
   'haunting-copy.test.ts',
 ].map((name) => `${CRYPT}/${name}`);
@@ -56,8 +55,8 @@ const ALLOWED_PATTERNS: readonly RegExp[] = [
   /^apps\/web\/e2e\/haunting-[\w-]+\.(e2e\.)?ts$/,
   /^docs\/screenshots\/haunting\/[\w-]+\.jpg$/,
   // Edits the user approved, one by one. Each landed in a commit named "Haunting polish (decision ...)".
-  /^apps\/web\/src\/features\/crypt\/autopsy-view\.tsx$/, // decision 2: the quill and the Lantern toggle
-  /^apps\/web\/src\/features\/crypt\/final-door\.tsx$/, // decision 2: the Lantern toggle in the escape view
+  /^apps\/web\/src\/features\/crypt\/autopsy-view\.tsx$/, // decision 2: the quill
+  /^apps\/web\/src\/features\/crypt\/final-door\.tsx$/,
   /^apps\/web\/src\/features\/crypt\/art-stage\.tsx$/, // decision 3: data-moment on the stage
   /^apps\/web\/src\/features\/crypt\/crypt-flow\.tsx$/, // announcements: notices released a render late
   /^apps\/web\/src\/features\/crypt\/room-screen\.tsx$/, // due ghost: drawn until laid to rest

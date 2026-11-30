@@ -33,7 +33,7 @@ export function DeskMenu({ placement, stage, bringHref, busy, onActivate, onHove
     const prop = placement.props.get(id);
     if (prop === undefined) return undefined;
     const project = ({ x, y }: Point): Point =>
-      coverPoint({ x: x * placement.size.width, y: y * placement.size.height }, placement.size, stage, 0.5);
+      coverPoint({ x: x * placement.size.width, y: y * placement.size.height }, placement.size, stage);
     const label = project(prop.label);
     // Keep the entire tag on-frame even if the cover crop trims the art.
     const x = Math.max(108, Math.min(stage.width - 108, label.x));

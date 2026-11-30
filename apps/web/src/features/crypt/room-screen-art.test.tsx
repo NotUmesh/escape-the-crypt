@@ -22,7 +22,7 @@ if (!built.ok) throw new Error('sample crypt failed');
 const CRYPT = built.value;
 
 const DESKTOP = { width: 1280, height: 720 };
-const PHONE = { width: 390, height: 844 };
+const NARROW = { width: 1024, height: 844 };
 
 let binding: RoomBinding;
 let scene: SceneFile;
@@ -144,25 +144,16 @@ describe('RoomScreen with art', () => {
     expect(hover()).toBe('false');
   });
 
-  it('crops the desktop art on a phone and keeps the buttons usable', async () => {
-    viewport = PHONE;
+  it('crops desktop art in a tall desktop window and keeps the buttons usable', async () => {
+    viewport = NARROW;
     await setup(mount);
     const stage = mount.container.querySelector('[data-testid="art-stage"]');
     expect(stage?.getAttribute('data-cropped')).toBe('true');
     expect(stage?.getAttribute('data-directory')).toBe('desktop');
     for (const b of Array.from(mount.container.querySelectorAll<HTMLButtonElement>('.room-hotspot'))) {
       expect(parseFloat(b.style.width)).toBeGreaterThanOrEqual(44);
-      expect(parseFloat(b.style.left) + parseFloat(b.style.width)).toBeLessThanOrEqual(PHONE.width + 0.01);
+      expect(parseFloat(b.style.left) + parseFloat(b.style.width)).toBeLessThanOrEqual(NARROW.width + 0.01);
     }
-  });
-
-  it('uses the mobile set when the scene has a mobile block', async () => {
-    const base = realScene();
-    scene = { ...base, mobile: { ...base.desktop, size: [1080, 1920] } };
-    viewport = PHONE;
-    await setup(mount);
-    expect(mount.container.querySelector('[data-testid="art-stage"]')?.getAttribute('data-directory')).toBe('mobile');
-    expect(mount.container.querySelector('img[data-layer="background"]')?.getAttribute('src')).toContain('/mobile/');
   });
 
   it('draws the light pass of a solved lock and none for a settled one', async () => {

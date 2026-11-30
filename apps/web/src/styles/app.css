@@ -6,6 +6,10 @@ body {
   font-family: var(--font-body);
 }
 
+.desktop-stage {
+  min-width: 1024px;
+}
+
 .screen {
   display: block;
   max-width: 48rem;

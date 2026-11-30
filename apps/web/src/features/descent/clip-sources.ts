@@ -6,7 +6,7 @@ export interface DescentClip {
 
 /**
  * The descent in two clips: the desk candle snuffed, then down into the first room. Both are the
- * desktop 1920x1080 clips; phones show them centre-cropped (`object-fit: cover`). WebM first, MP4
+ * desktop 1920x1080 clips. WebM first, MP4
  * as the fallback. No clip has an audio track.
  */
 export const DESCENT_CLIPS: readonly DescentClip[] = [

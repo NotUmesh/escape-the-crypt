@@ -81,8 +81,8 @@ test('without reduced motion the same checks see motion, so the test above can f
   expect(styles.crossfades.some((value) => value !== '0s')).toBe(true);
 });
 
-test.describe('phone viewport (Requirements 25.13, 11.6, 12.9)', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+test.describe('narrow desktop at the CSS viewport of 200% zoom', () => {
+  test.use({ viewport: { width: 640, height: 360 } });
 
   test('every drawn Hotspot_Button is at least 44 by 44 and a lock can be opened and answered', async ({ page }) => {
     const crypt = buildSampleCrypt();
@@ -91,6 +91,7 @@ test.describe('phone viewport (Requirements 25.13, 11.6, 12.9)', () => {
     await enterCrypt(page);
     await waitForArtStage(page);
     await expect(stage(page)).toHaveAttribute('data-cropped', 'true');
+    await expect(stage(page)).toHaveAttribute('data-directory', 'desktop');
 
     const buttons = page.locator('.room-hotspot');
     const count = await buttons.count();

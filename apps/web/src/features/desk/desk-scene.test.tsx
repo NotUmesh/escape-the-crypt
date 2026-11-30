@@ -25,11 +25,10 @@ describe('DeskScene', () => {
     vi.unstubAllGlobals();
   });
 
-  it('uses the desktop set with a 2x background and the foreground in a landscape window', () => {
+  it.each([{ width: 1280, height: 720 }, { width: 800, height: 1200 }])('uses desktop art at $width x $height', (viewport) => {
     stubMatchMedia(false);
-    mount.render(scene('hub'));
+    mount.render(scene('hub', viewport));
     const root = mount.container.querySelector('[data-testid="desk-scene"]');
-    expect(root?.getAttribute('data-set')).toBe('desktop');
     const sources = Array.from(root?.querySelectorAll('img') ?? []).map((i) => i.getAttribute('src'));
     expect(sources).toEqual([
       '/art/desk/desktop/background.webp',
@@ -38,15 +37,6 @@ describe('DeskScene', () => {
       '/art/desk/desktop/foreground.webp',
     ]);
     expect(root?.querySelector('.desk-scene__background')?.getAttribute('srcset')).toContain('background@2x.webp 2x');
-  });
-
-  it('uses the mobile art on a phone-shaped window', () => {
-    stubMatchMedia(false);
-    mount.render(scene('hub', { width: 390, height: 844 }));
-    const root = mount.container.querySelector('[data-testid="desk-scene"]');
-    expect(root?.getAttribute('data-set')).toBe('mobile');
-    const sources = Array.from(root?.querySelectorAll('img') ?? []).map((i) => i.getAttribute('src'));
-    expect(sources).toEqual(['/art/desk/mobile/background.webp', '/art/desk/mobile/candle.webp']);
   });
 
   it('draws the candle flame in code', () => {

@@ -11,6 +11,7 @@ import { restoreRun } from './storage/restore-run';
 import type { RestoredRun } from './storage/restore-run';
 import type { RunLockState } from './storage/run-lock';
 import { newSession } from './persisted-room-session';
+import { saveEscapedRun } from './save-escaped-run';
 import { browserChannelFactory, browserFactory, browserLocks, canWrite } from './persisted-room-support';
 import type { PersistedRoomOptions, Session } from './persisted-room-support';
 import { createIdbStore } from '../features/ingest/notes-store-idb';
@@ -40,7 +41,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     return result;
   }, [buildCrypt]);
   const binding = useRoomBinding(capturing);
-
   const session = useRef<Session | null>(null);
   const sessionCount = useRef(0);
   const pendingStart = useRef(false);
@@ -53,7 +53,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
   const [lockState, setLockState] = useState<RunLockState>('single-tab');
   /** True from a takeover until its restore has finished, so stale events are not written. */
   const [restoring, setRestoring] = useState(false);
-
   const runSetup = useCallback(
     async (runId: string): Promise<StorageResult<true>> => {
       const crypt = built.current;
@@ -113,7 +112,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     const runId = newRunId();
     return makeSession(runId, runSetup(runId), 0);
   }, [newRunId, runSetup, makeSession]);
-
   const bindingRestoreAction = binding.restore;
   /** Continues a stored run: it gets a lock and a writer, and its stored events are not written again. */
   const adoptRestored = useCallback(
@@ -179,14 +177,10 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     }
   }, [log, beginSession, enqueue, lockState, restoring]);
 
-  // Release the lock when the screen goes away.
-  useEffect(
-    () => () => {
-      session.current?.unsubscribe();
-      session.current?.lock.release();
-    },
-    [],
-  );
+  useEffect(() => () => {
+    session.current?.unsubscribe();
+    session.current?.lock.release();
+  }, []);
 
   const bindingRestore = binding.restore;
   const takeOver = useCallback(async (): Promise<void> => {
@@ -229,7 +223,7 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     (action: RoomAction): void => {
       if (action.type === 'startRun' || action.type === 'playAgain') {
         const old = session.current;
-        if (old !== null) {
+        if (old !== null && !(action.type === 'playAgain' && action.keepEscaped)) {
           // The previous run is left; its stored events stay as they are.
           // A failed write leaves it `active`, so it is a save failure: show the banner, never block.
           void old.setup
@@ -241,6 +235,11 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
             });
         }
         pendingStart.current = true;
+      } else if (action.type === 'returnToStart') {
+        session.current?.unsubscribe();
+        session.current?.lock.release();
+        session.current = null;
+        pendingStart.current = false;
       }
       bindingDispatch(action);
     },
@@ -281,6 +280,13 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     notices: open ? binding.notices : [],
     saveFailed,
     retrySave,
+    saveEscaped: async () => {
+      if (status !== 'escaped' || current === null) return false;
+      const saved = await saveEscapedRun(current, log, factory, () => session.current === current,
+        () => runSetup(current.runId), (event) => enqueue(current, event, current.enqueued + 1));
+      if (session.current === current) setSaveFailed(!saved || leftFailures.current.size > 0);
+      return saved;
+    },
     ...(current === null ? {} : { runId: current.runId }),
     lockState,
     takeOver,

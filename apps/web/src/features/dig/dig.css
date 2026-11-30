@@ -6,13 +6,8 @@
   background-color: var(--stone-950);
   color: var(--bone-50);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
-}
-@media (min-width: 40rem) {
-  .dig {
-    font-size: 18px;
-  }
 }
 .dig :focus-visible {
   outline: var(--focus-ring);
@@ -52,11 +47,9 @@
 .dig__stage-video[data-playing='false'] {
   opacity: 0;
 }
-@media (min-width: 64rem) {
-  .dig--stairs .dig__content {
-    justify-items: end;
-    padding-inline: clamp(1rem, 3vw, 3rem);
-  }
+.dig--stairs .dig__content {
+  justify-items: end;
+  padding-inline: clamp(1rem, 3vw, 3rem);
 }
 @media (prefers-reduced-motion: reduce) {
   .dig__stage-video {

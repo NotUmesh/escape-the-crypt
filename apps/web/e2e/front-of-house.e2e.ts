@@ -17,7 +17,7 @@ import { gotoDesk } from './desk-nav';
 import { tabTo } from './keyboard-answers';
 
 // The screens before the crypt: the desk, the open book, the dig and the descent. Each is scanned
-// with axe on desktop and on a phone (the Pixel 7 project). In
+// with axe on desktop. In
 // Playwright's Firefox, polling with expect(...).toBeVisible() around an axe scan can crash the
 // page, so the waits around a scan use locator.waitFor() and one-shot reads.
 
@@ -111,7 +111,7 @@ test.describe('the desk', () => {
     expect(new URL(page.url()).pathname).toBe('/ingest');
   });
 
-  test('the stairs open sample scrolls when nothing can be resumed, and Escape restores focus', async ({ page, isMobile }) => {
+  test('the stairs open sample scrolls when nothing can be resumed, and Escape restores focus', async ({ page }) => {
     await gotoDesk(page);
     const stairs = page.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true });
     await tabTo(page, stairs);
@@ -122,7 +122,6 @@ test.describe('the desk', () => {
     await page.keyboard.press('Escape');
     await expect(samples).toHaveCount(0);
     await expect(stairs).toBeFocused();
-    if (isMobile) return;
     await expect(page.locator('.desk-menu')).toHaveAttribute('data-mapped', 'true');
     const hoverArt = page.locator('img[src$="prop-crypt-stairs-hover.webp"]');
     await expect(hoverArt).toHaveAttribute('data-visible', 'true');

@@ -95,7 +95,7 @@ let setModel: (next: BindingModel) => void = () => undefined;
 let dispatched: RoomAction[] = [];
 
 function dispatchAction(action: RoomAction): void {
-  if (action.type === 'startRun' || action.type === 'playAgain') return;
+  if (action.type === 'startRun' || action.type === 'playAgain' || action.type === 'returnToStart') return;
   dispatched.push(action);
   act(() => setModel(stepBinding(model, action)));
 }

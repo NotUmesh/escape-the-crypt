@@ -18,7 +18,7 @@ function inside(polygon: readonly ViewportPoint[], p: ViewportPoint): boolean {
 
 const SCENE = realScene();
 const realDoor = (width: number): readonly ViewportPoint[] =>
-  layoutScene(SCENE, [], { width, height: (width * 1080) / 1920 }, false).door.polygon;
+  layoutScene(SCENE, [], { width, height: (width * 1080) / 1920 }).door.polygon;
 const NARROW: readonly ViewportPoint[] = [
   { x: 100, y: 0 },
   { x: 160, y: 0 },

@@ -14,7 +14,8 @@ export type RoomAction =
   | { readonly type: 'challenge'; readonly slotId: string }
   | { readonly type: 'continueEvidence'; readonly slotId: string }
   | { readonly type: 'enterFinalDoor' }
-  | { readonly type: 'playAgain' };
+  | { readonly type: 'playAgain'; readonly keepEscaped?: true }
+  | { readonly type: 'returnToStart' };
 
 /** Actions that map to a single runtime Event. */
-export type EventRoomAction = Exclude<RoomAction, { readonly type: 'startRun' | 'playAgain' }>;
+export type EventRoomAction = Exclude<RoomAction, { readonly type: 'startRun' | 'playAgain' | 'returnToStart' }>;

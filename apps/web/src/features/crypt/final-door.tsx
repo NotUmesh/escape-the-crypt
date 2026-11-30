@@ -8,7 +8,6 @@ import { doorButtonName, sealName } from './accessible-names';
 import type { Viewport } from './crop-mapping';
 import { DoorStage } from './door-stage';
 import { LockCloseUp } from './lock-closeup';
-import { isPhoneViewport } from './scene-layout';
 import { SealList } from './final-door-seals';
 import { placeSeals } from './seal-layout';
 import { LOCK_PANELS } from './lock-panel-registry';
@@ -22,7 +21,7 @@ import './final-door.css';
 export interface FinalDoorArtProps {
   /** Loads the Scene_File. Tests inject one. */
   readonly loadSceneImpl?: SceneLoader;
-  /** Window size for phone framing. The real window when omitted. */
+  /** Test viewport; the real stage is measured in the browser. */
   readonly viewport?: Viewport;
 }
 export interface EscapedFinalDoorProps extends FinalDoorArtProps {
@@ -182,8 +181,6 @@ function PlayingDoor({
           <LockCloseUp
             lockType={openSlot.currentQuestionType}
             solved={openSlot.status === 'solved'}
-            side="right"
-            phone={isPhoneViewport(viewport ?? { width: window.innerWidth, height: window.innerHeight })}
             log={art.log}
           >
             <RoomPanel
