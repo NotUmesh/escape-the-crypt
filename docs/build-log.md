@@ -500,3 +500,7 @@ R1 CI correction: the exact-copy regression test now expects the documented "Rep
 The close-up and scrolling parchment use equal-width desktop columns. Answers have full-row targets with compact radio indicators; Submit, Hint, Skip, Challenge and one Close follow the answers. Evidence replaces the question in the same parchment. A skipped lock shows a broken seal without gaining a candle or light pass, and a challenge labels the replacement "Question withdrawn".
 
 Keyboard-ingest CI correction: the E2E test waits for the Back to the desk link before pressing Tab because navigation can finish before the app renders. The test still checks the real keyboard order and focus.
+
+## F1: Landing
+
+The title reveals three stained-parchment lore lines over the existing video or poster. A localized storm uses title window decals first, then aligned desk decals or drawn effects. It rolls a figure on roughly one in three strikes; reduced motion uses a slow glow and figure fade instead of flashes or candle shudder. The title sets its own ambience and timed storm cues through the persisted Sound control. Returning visitors and direct ingest still bypass the intro; the desk-top transition stays with F2.

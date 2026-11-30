@@ -1,4 +1,9 @@
 export const LANDING_COPY = {
+  lore: [
+    'The crypt keeps everything scholars forget.',
+    'Others came before you. They stopped remembering, and never found their way out.',
+    'Their notes are still on the desk.',
+  ],
   desktopNotice: {
     heading: 'The crypt needs a bigger desk',
     detail: 'Escape the Crypt is made for a desktop or laptop with a mouse or trackpad and a keyboard.',

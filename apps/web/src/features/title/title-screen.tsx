@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
+import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, LANDING_COPY, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
 import { motionSources } from '../motion-art';
+import { useSound } from '../sound';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
+import { TitleWeather } from './title-weather';
 import './title-screen.css';
 
 const loopSources = motionSources('title');
@@ -13,6 +15,7 @@ export function TitleScreen({ baseUrl, onDone }: {
   readonly onDone: () => void;
 }): ReactNode {
   const reduced = usePrefersReducedMotion();
+  const { enabled, setEnabled, play, setAmbience } = useSound();
   const [leaving, setLeaving] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [loopFailed, setLoopFailed] = useState(false);
@@ -22,6 +25,12 @@ export function TitleScreen({ baseUrl, onDone }: {
   const canTransition = !reduced && transitionSources.length > 0;
   const videoSources = leaving && canTransition ? transitionSources : canLoop && !stopped ? loopSources : [];
   const poster = `${motion}${leaving && canTransition ? 'to-desk' : 'title'}-poster.webp`;
+
+  useEffect(() => {
+    if (leaving) return;
+    setAmbience('amb-title');
+    return () => setAmbience(null);
+  }, [leaving, setAmbience]);
 
   useEffect(() => {
     if (!leaving) return;
@@ -48,31 +57,38 @@ export function TitleScreen({ baseUrl, onDone }: {
 
   return (
     <main className="title-screen">
-      {videoSources.length === 0 ? <img className="title-screen__art" src={poster} alt="" /> : (
-        <video key={poster} className="title-screen__art" autoPlay loop={!leaving} muted playsInline
-          poster={poster} aria-hidden="true" tabIndex={-1}
-          onError={onMediaError} onEnded={leaving ? onDone : undefined}>
-          {videoSources.map((file, index) => (
-            <source key={file} src={`${motion}${file}`} type={file.endsWith('.webm') ? 'video/webm' : 'video/mp4'}
-              onError={index === videoSources.length - 1 ? onMediaError : undefined} />
-          ))}
-        </video>
-      )}
-      {!leaving && canLoop && !stopped ? <div className="title-screen__lightning" aria-hidden="true" /> : null}
+      <div className="title-screen__scene" aria-hidden="true">
+        {videoSources.length === 0 ? <img className="title-screen__art" src={poster} alt="" /> : (
+          <video key={poster} className="title-screen__art" autoPlay loop={!leaving} muted playsInline
+            poster={poster} tabIndex={-1} onError={onMediaError} onEnded={leaving ? onDone : undefined}>
+            {videoSources.map((file, index) => (
+              <source key={file} src={`${motion}${file}`} type={file.endsWith('.webm') ? 'video/webm' : 'video/mp4'}
+                onError={index === videoSources.length - 1 ? onMediaError : undefined} />
+            ))}
+          </video>
+        )}
+        {!leaving && !stopped && <TitleWeather key={String(reduced)} baseUrl={baseUrl} reduced={reduced} />}
+      </div>
       <div className="title-screen__content">
         <h1 className="title-screen__heading costume-stone">{FRONT_OF_HOUSE_COPY.hub.title}</h1>
         <ol className="title-screen__cards" role="list">
-          {[FRONT_OF_HOUSE_COPY.hub.bringNotes, copy.question, copy.escape].map((step) => (
-            <li className="costume-paper" key={step}>{step}</li>
+          {LANDING_COPY.lore.map((line, index) => (
+            <li className="costume-paper" key={line} style={{
+              backgroundImage: `url("${baseUrl}art/parchment/stain-${index + 1}.webp"), var(--lore-stain)`,
+            }}>{line}</li>
           ))}
         </ol>
         <div className="title-screen__actions">
           <button type="button" className="fh-button costume-seal" onClick={() => {
+            play('seal-press');
             if (canTransition && !stopped && !leaving) setLeaving(true);
             else onDone();
           }}>{ENTER_CRYPT_LABEL}</button>
           <button type="button" className="fh-button" onClick={onDone}>{copy.skip}</button>
-          {canLoop && !leaving ? (
+          <button type="button" className="fh-button" aria-pressed={enabled} onClick={() => setEnabled(!enabled)}>
+            {ROOM_SHELL_COPY.sound}<span aria-hidden="true">: {enabled ? ROOM_SHELL_COPY.on : ROOM_SHELL_COPY.off}</span>
+          </button>
+          {!reduced && !leaving ? (
             <button type="button" className="fh-button" onClick={() => setStopped((value) => !value)}>
               {stopped ? FRONT_OF_HOUSE_COPY.motion.play : FRONT_OF_HOUSE_COPY.motion.stop}
             </button>

@@ -11,10 +11,18 @@
   line-height: 1.5;
 }
 
+.title-screen__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .title-screen__art {
   position: absolute;
   inset: 0;
-  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -47,10 +55,21 @@
 }
 
 .title-screen__cards li {
+  --lore-stain: radial-gradient(ellipse at 85% 85%, color-mix(in srgb, var(--ink-900) 14%, transparent), transparent 58%);
   display: grid;
   place-items: center;
   padding: 0.875rem 1rem;
   border: 1px solid var(--paper-edge);
+  background-size: cover;
+  animation: title-lore-in 0.45s ease-out both;
+}
+
+.title-screen__cards li:nth-child(2) { animation-delay: 0.5s; }
+.title-screen__cards li:nth-child(3) { animation-delay: 1s; }
+
+@keyframes title-lore-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .title-screen__actions {
@@ -61,28 +80,12 @@
   gap: 0.75rem;
 }
 
-/* A dim, localized sky glow: one 120 ms pulse per 12 s, never over the UI. */
-.title-screen__lightning {
-  position: absolute;
-  z-index: -1;
-  inset: 2% auto auto 41%;
-  width: 18%;
-  height: 24%;
-  background: radial-gradient(ellipse, var(--spectre-300), transparent 70%);
-  pointer-events: none;
-  animation: title-lightning 12s linear infinite;
-}
-
-@keyframes title-lightning {
-  0%, 99%, 100% { opacity: 0; }
-  99.5% { opacity: 0.1; }
-}
-
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .title-screen__lightning { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .title-screen__cards li { animation: none; }
 }
 
 @media (forced-colors: active) {
-  .title-screen__art { display: none; }
+  .title-screen__scene { display: none; }
+  .title-screen__cards li { animation: none; }
   .title-screen__heading { text-shadow: none; }
 }
