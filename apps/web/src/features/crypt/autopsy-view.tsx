@@ -16,7 +16,7 @@ import type { ResolvedExcerpt } from './evidence-text';
 export interface AutopsyViewProps {
   readonly state: State;
   readonly assets: RoomAssets | null;
-  readonly dispatch: (action: RoomAction) => void;
+  readonly dispatch?: (action: RoomAction) => void;
   readonly onReplay?: () => void;
   /** Sends the share result to the one live region on screen. */
   readonly announce?: (message: string) => void;
@@ -201,9 +201,11 @@ export function AutopsyView({ state, assets, dispatch, onReplay, announce, sampl
       />
       <ConceptsSection entries={entries} assets={assets} />
       <FinalDoorSection state={state} content={assets === null ? null : assets.content} />
-      <button type="button" className="costume-seal" onClick={onReplay ?? (() => dispatch({ type: 'playAgain' }))}>
-        {ROOM_PLAY_LABELS.playAgain}
-      </button>
+      {onReplay || dispatch ? (
+        <button type="button" className="costume-seal" onClick={onReplay ?? (() => dispatch?.({ type: 'playAgain' }))}>
+          {ROOM_PLAY_LABELS.playAgain}
+        </button>
+      ) : null}
     </section>
   );
 }

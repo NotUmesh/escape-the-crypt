@@ -71,7 +71,7 @@ describe('art set loading', () => {
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
       '/art/desk-top/scene.json',
       ...['background.webp', 'background@2x.webp', ...DESK_TOP_PROPS.flatMap((id) => [`prop-${id}.webp`, `prop-${id}-shadow.webp`]),
-        'book-open.webp', 'chest-open.webp', 'scroll-sample.webp', 'letter-open.webp'].map((file) => `/art/desk-top/desktop/${file}`),
+        'book-open.webp', 'letter-open.webp', 'chest-open.webp', 'scroll-sample.webp'].map((file) => `/art/desk-top/desktop/${file}`),
     ]);
   });
 
@@ -86,14 +86,16 @@ describe('art set loading', () => {
     expect(await loadArtSet('desk-top')).toEqual(raw);
   });
 
-  it('keeps the fallback when a declared open state returns HTML with status 200', async () => {
+  it('keeps the desk but omits an open state that returns HTML with status 200', async () => {
     const fetch = vi.fn((url: string) => Promise.resolve(url.endsWith('/scene.json')
       ? Response.json(desk)
       : url.endsWith('/desktop/book-open.webp') ? html() : media()));
     vi.stubGlobal('fetch', fetch);
     const { loadArtSet } = await import('./load-art-set');
-    expect(await loadArtSet('desk-top')).toBeNull();
-    expect(await loadArtSet('desk-top')).toBeNull();
+    const scene = await loadArtSet('desk-top');
+    expect(scene?.desktop.bookPages).toBeUndefined();
+    expect(scene?.desktop.letterPage).toEqual(desk.desktop.letterPage);
+    expect(await loadArtSet('desk-top')).toBe(scene);
     expect(fetch.mock.calls.filter(([url]) => url.endsWith('/desktop/book-open.webp'))).toHaveLength(1);
   });
 
@@ -124,8 +126,8 @@ describe('art set loading', () => {
     expect(await assetExists(chains)).toBe(false);
     expect(await assetExists(chains)).toBe(false);
     expect(fetch.mock.calls).toEqual([
-      ['/art/rooms/burial-chamber/desktop/lock-rune-cipher-sealed.webp', expect.objectContaining({ method: 'HEAD' })],
-      ['/art/rooms/burial-chamber/desktop/door-chains.webp', expect.objectContaining({ method: 'HEAD' })],
+      ['/art/rooms/burial-chamber/desktop/lock-rune-cipher-sealed.webp', expect.objectContaining({ mode: 'same-origin' })],
+      ['/art/rooms/burial-chamber/desktop/door-chains.webp', expect.objectContaining({ mode: 'same-origin' })],
     ]);
   });
 

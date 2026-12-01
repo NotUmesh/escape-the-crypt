@@ -1,12 +1,16 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type { MouseEvent, ReactNode, Ref } from 'react';
-import { FRONT_OF_HOUSE_COPY, IMPORT_COPY } from '@escape-the-crypt/core';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
+import { FRONT_OF_HOUSE_COPY, IMPORT_COPY, LANDING_COPY } from '@escape-the-crypt/core';
+import { useArtSet } from '../art-sets';
+import { getLoadedDesk } from '../art-sets/load-art-set';
+import { useOptionalSound } from '../sound';
 import { BookStack } from './book-stack';
 import { StatusIcon } from './book-spine';
 import { DeskMenu } from './desk-menu';
 import type { DeskPanel } from './desk-menu';
 import type { DeskProp } from './desk-props';
 import { DeskScene } from './desk-scene';
+import { DESK_TOP_ART, DeskTopMenu, deskArea } from './desk-top';
 import type { Size } from './desk-scene-layout';
 import { SampleShelf } from './sample-shelf';
 import { bookLabel, shelfKey } from './shelf-entry';
@@ -20,7 +24,7 @@ export interface DeskHubProps {
   readonly bringHref: string;
   readonly onPlaySample: (id: string) => void;
   /** Null means the saved run was handed to the game. */
-  readonly onEnter?: () => Promise<{ readonly panel: 'shelf' | 'samples'; readonly notice?: string } | null>;
+  readonly onEnter?: (fromTop: boolean) => Promise<{ readonly panel: 'shelf' | 'samples'; readonly notice?: string } | null>;
   readonly renderBookActions?: (entry: ShelfEntry) => ReactNode;
   readonly importSlot?: ReactNode;
   /** Select the book just imported when the player opens the shelf. */
@@ -32,6 +36,14 @@ export interface DeskHubProps {
 
 export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, renderBookActions, importSlot, selectKey, announcer, viewport, headingRef }: DeskHubProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY.hub;
+  const top = useArtSet('desk-top') ?? getLoadedDesk();
+  const sound = useOptionalSound();
+  const ambience = sound?.setAmbience;
+  useEffect(() => {
+    ambience?.('amb-desk');
+    return () => ambience?.(null);
+  }, [ambience]);
+  const lastHover = useRef(-Infinity);
   const [pick, setPick] = useState<{ key: string; importKey: string | undefined } | null>(null);
   const picked = pick?.importKey === selectKey ? pick?.key ?? selectKey : selectKey;
   const [panel, setPanel] = useState<DeskPanel | null>(null);
@@ -46,6 +58,12 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
   const selected = shelf.find((entry) => shelfKey(entry) === picked) ?? shelf[0];
   const label = selected === undefined ? null : bookLabel(selected);
   const panelTitle = panel === 'shelf' ? copy.shelfTitle : panel === 'samples' ? copy.samplesTitle : IMPORT_COPY.button;
+  const legacyInUse = focused !== null || ((panel !== null || busy) && opener.current?.matches('.desk-menu__prop'));
+  const desktop = !legacyInUse
+    ? top?.desktop : undefined;
+  const letter = panel === 'import' ? desktop?.letterPage : undefined;
+  const scrolls = panel === 'samples' && samples.length === 3 ? desktop?.sampleScrolls : undefined;
+  const panelArt = letter ? 'letter-open' : scrolls ? 'chest-open' : null;
 
   useLayoutEffect(() => {
     if (panel === null) return;
@@ -63,17 +81,25 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
     if (busy) return;
     opener.current = event.currentTarget;
     setEntryNotice(undefined);
+    if (prop === 'notes-book') {
+      sound?.play('book-open');
+      globalThis.location.assign(bringHref);
+      return;
+    }
     if (prop !== 'crypt-stairs') {
+      sound?.play(prop === 'sample-chest' ? 'chest-open' : prop === 'import-letter' ? 'letter-open' : 'book-open');
       setPanel(prop === 'crypt-stack' ? 'shelf' : prop === 'sample-chest' ? 'samples' : 'import');
       return;
     }
     if (onEnter === undefined) {
+      sound?.play('chest-open');
       setPanel('samples');
       return;
     }
     setBusy(true);
-    void onEnter().then((result) => {
+    void onEnter(desktop !== undefined).then((result) => {
       if (result !== null) {
+        if (result.panel === 'samples') sound?.play('chest-open');
         setEntryNotice(result.notice);
         setPanel(result.panel);
       }
@@ -85,15 +111,22 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
 
   return (
     <DeskScene variant="hub" viewport={viewport} litProps={panel === null ? [hovered, focused] : undefined}>
-      {(placement, stage) => <main className="desk-hub">
+      {(placement, stage) => <main className={`desk-hub${desktop ? ' desk-hub--top' : ''}`}>
         <header className="fh-panel desk-hub__intro">
           <h1 className="fh-title" ref={headingRef} tabIndex={-1}>{copy.title}</h1>
           <p>{copy.lede}</p>
         </header>
-        <DeskMenu placement={placement} stage={stage} bringHref={bringHref} busy={busy}
-          onActivate={activate} onHover={setHovered} onFocus={setFocused} />
+        {desktop ? <DeskTopMenu desktop={desktop} busy={busy} onActivate={activate} onHover={() => {
+          const now = performance.now();
+          if (now - lastHover.current < 250) return;
+          lastHover.current = now;
+          sound?.play('ui-hover');
+        }} /> : <DeskMenu placement={placement} stage={stage} bringHref={bringHref} busy={busy}
+          onActivate={activate} onHover={setHovered} onFocus={setFocused} />}
         {panel === null ? announcer : (
-          <dialog ref={dialog} className="desk-hub__dialog fh-panel fh-panel--paper" aria-labelledby={titleId}
+          <dialog ref={dialog} className={`desk-hub__dialog fh-panel fh-panel--paper${panelArt ? ' desk-hub__dialog--illustrated' : ''}`}
+            style={panelArt ? { '--desk-open-art': `url("${DESK_TOP_ART}/${panelArt}.webp")` } as CSSProperties : undefined}
+            aria-labelledby={titleId}
             aria-describedby={entryNotice === undefined ? undefined : `${titleId}-notice`}
             onCancel={(event) => { event.preventDefault(); close(); }}>
             <header className="desk-hub__dialog-header">
@@ -102,8 +135,12 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
             </header>
             {announcer}
             {entryNotice === undefined ? null : <p id={`${titleId}-notice`}>{entryNotice}</p>}
-            {panel === 'samples' ? <SampleShelf samples={samples} onPlay={onPlaySample} /> : null}
-            {panel === 'import' ? <div className="desk-hub__panel">
+            {panel === 'samples' ? <>
+              {desktop && <p className="desk-hub__sample-caption costume-tag">{LANDING_COPY.sampleChest}</p>}
+              <SampleShelf samples={samples} onPlay={onPlaySample} scrolls={scrolls} />
+            </> : null}
+            {panel === 'import' ? <div className={`desk-hub__panel${letter ? ' desk-hub__letter-page' : ''}`}
+              style={letter ? deskArea(letter) : undefined}>
               {importSlot}
               {selectKey === undefined ? null : (
                 <button type="button" className="fh-button" onClick={() => setPanel('shelf')}>{copy.shelfTitle}</button>

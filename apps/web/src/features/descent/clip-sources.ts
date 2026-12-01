@@ -24,9 +24,15 @@ export const DESCENT_CLIPS: readonly DescentClip[] = [
 
 export type EndgameClip = 'final-door' | 'escape';
 
-export function endgameClips(clip: EndgameClip): readonly DescentClip[] {
+function motionClip(clip: string): DescentClip {
   const path = `/art/motion/${clip}`;
-  return [{ webm: `${path}.webm`, mp4: `${path}.mp4`, poster: `${path}-poster.webp` }];
+  return { webm: `${path}.webm`, mp4: `${path}.mp4`, poster: `${path}-poster.webp` };
+}
+
+export const DESK_TOP_DESCENT = [motionClip('desk-top-tilt'), motionClip('descent-desk')];
+
+export function endgameClips(clip: EndgameClip): readonly DescentClip[] {
+  return [motionClip(clip)];
 }
 
 /** How long a clip may take to become playable before the descent gives up on it (ms). */

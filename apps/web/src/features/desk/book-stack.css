@@ -43,6 +43,11 @@
   height: auto;
   aspect-ratio: 868 / 146;
 }
+.book-spine__art--scroll { aspect-ratio: 3; object-fit: contain; }
+.desk-hub--top .book-stack__list > li:nth-child(even) .book-spine {
+  width: calc(100% - 0.75rem);
+  margin-inline-start: 0.75rem;
+}
 .book-spine__text {
   display: grid;
   gap: 0.125rem;

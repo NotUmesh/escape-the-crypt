@@ -7,6 +7,7 @@ import { DigScreen } from '../dig/dig-screen';
 import { digStagesFromGeneration } from '../dig/job-stages';
 import type { NotesStats } from '../dig/notes-stats';
 import { IngestFlow } from '../ingest/ingest-flow';
+import { useOptionalSound } from '../sound';
 import type { IngestFlowProps } from '../ingest/ingest-flow';
 import type { NotesStore } from '../ingest/notes-store';
 import { ResumeEntry, restoreFailureText } from '../start/resume-entry';
@@ -15,6 +16,7 @@ import { JudgeAccess } from './judge-access';
 import { BringNotesScreen } from './bring-notes-screen';
 import { DeskHub } from './desk-hub';
 import { playableSamples } from './sample-list';
+import { SavedAutopsy } from './saved-autopsy';
 import { screenFor } from './screen-flow';
 import type { FrontOfHouseRoute } from './screen-flow';
 import { SettingsSlot } from './settings-slot';
@@ -78,6 +80,12 @@ export function FrontOfHouseStart({
   onJudgeCode,
 }: FrontOfHouseStartProps): ReactNode {
   const screen = screenFor({ route, generation: context.generation.status, phase: 'not-started', descending: false });
+  const setAmbience = useOptionalSound()?.setAmbience;
+  useEffect(() => {
+    if (screen === 'hub') return;
+    setAmbience?.(screen === 'dig' ? 'amb-stairs' : 'amb-desk');
+    return () => setAmbience?.(null);
+  }, [screen, setAmbience]);
   // The shelf reloads when `shelfVersion` changes: after an import, the new book is read from storage.
   const [shelfVersion, setShelfVersion] = useState(0);
   const [importedKey, setImportedKey] = useState<string | undefined>(undefined);
@@ -107,26 +115,29 @@ export function FrontOfHouseStart({
 
   const { deps, onContinue, onStartAgain } = context;
   const announcer = <ShellAnnouncer message={message} />;
-  const onEnter: NonNullable<React.ComponentProps<typeof DeskHub>['onEnter']> = async () => {
+  const onEnter: NonNullable<React.ComponentProps<typeof DeskHub>['onEnter']> = async (fromTop) => {
     const found = await findResumable(factory);
     if (!found.ok) return { panel: 'samples', notice: FRONT_OF_HOUSE_COPY.hub.resumeLookupFailed };
     if (found.value === null) return { panel: 'samples' };
     const restored = await restoreRun(deps, found.value.runId);
     if (!restored.ok) return { panel: 'shelf', notice: restoreFailureText(restored.error.kind) };
-    onContinue(restored.value);
+    if (fromTop) onContinue(restored.value, 'desk-top');
+    else onContinue(restored.value);
     return null;
   };
   const renderBookActions = (entry: ShelfEntry): ReactNode =>
     entry.runId === null ? null : (
       <>
-        <ResumeEntry
+        {entry.status === 'escaped' ? (
+          <SavedAutopsy key={entry.runId} runId={entry.runId} deps={deps} announce={announce} />
+        ) : <ResumeEntry
           key={entry.runId}
           runId={entry.runId}
           deps={deps}
           onContinue={onContinue}
           onStartAgain={onStartAgain}
           announce={announce}
-        />
+        />}
         <BookExport runId={entry.runId} deps={deps} onStatus={announce} />
       </>
     );
@@ -152,7 +163,8 @@ export function FrontOfHouseStart({
           hidden={screen !== 'bring'}
           backHref={homeHref}
           confirmed={notes !== null}
-          ingest={<IngestFlow store={store} createClient={createClient} onConfirmed={onConfirmed} onAnnouncement={announce} />}
+          ingest={(renderPages) => <IngestFlow store={store} createClient={createClient} onConfirmed={onConfirmed}
+            onAnnouncement={announce} renderPages={renderPages} />}
           settingsSlot={
             <SettingsSlot
               value={context.choice.value}

@@ -19,8 +19,8 @@ export interface CryptStartContext {
   /** Starts the bundled sample crypt. The id names which sample the learner picked. */
   readonly playSample: (sampleId?: string) => void;
   readonly deps: RestoreDeps;
-  /** "Continue your crypt": the restored run replaces the screen (a short fade, no clips). */
-  readonly onContinue: (restored: RestoredRun) => void;
+  /** Shelf continuation is a short fade; the top-down desk arrow can use its camera move. */
+  readonly onContinue: (restored: RestoredRun, entrance?: 'desk-top') => void;
   readonly onStartAgain: (crypt: BuiltCrypt | null, settings?: RunSettings) => void;
 }
 

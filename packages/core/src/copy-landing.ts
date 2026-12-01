@@ -1,4 +1,6 @@
 export const LANDING_COPY = {
+  sampleChest: 'Notes left behind',
+  notesBecomeLocks: 'Your notes become the locks',
   lore: [
     'The crypt keeps everything scholars forget.',
     'Others came before you. They stopped remembering, and never found their way out.',

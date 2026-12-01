@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ENTER_CRYPT_LABEL, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
-import { buildSampleCrypt, correctAnswerFor, enterCrypt, openLockName, roomOneSlots, submitAnswer } from './crypt-helpers';
+import { buildSampleCrypt, correctAnswerFor, enterCrypt, openLockName, roomOneSlots, skipDescent, submitAnswer } from './crypt-helpers';
 
 interface ScreenSnapshot {
   readonly lockNames: readonly string[];
@@ -60,9 +60,10 @@ test('reload mid-run, then Enter the crypt: the same screen comes back', async (
 
   // Let the autosave settle, then reload.
   await page.waitForTimeout(500);
-  // The desk stairs continue the active crypt (a short fade, no clips).
+  // The desk arrow continues the active crypt after its entrance.
   await page.goto('/');
   await page.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true }).click();
+  await skipDescent(page);
   await page.locator('.room-screen__lock-button').first().waitFor();
 
   // The run state is restored: same locks, same solved/open statuses, same candle and ghost lines.

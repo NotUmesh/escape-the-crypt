@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { DescentGate } from '../descent/descent-gate';
 import type { EndgameClip } from '../descent/clip-sources';
 
-export type DescentVariant = 'clips' | 'fade' | EndgameClip;
+export type DescentVariant = 'clips' | 'desk-top' | 'fade' | EndgameClip;
 
 const ROOM_TARGETS = '.room-hotspot, .room-screen__lock-button';
 const MAX_FRAMES = 30;

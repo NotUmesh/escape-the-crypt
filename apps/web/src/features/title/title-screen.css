@@ -83,6 +83,20 @@
 @media (prefers-reduced-motion: reduce) {
   .title-screen__cards li { animation: none; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .desk-arrival { position: relative; }
+  .desk-arrival::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+    z-index: 3;
+    background: var(--stone-950) url('/art/motion/title-poster.webp') center / cover no-repeat;
+    pointer-events: none;
+    animation: desk-arrive 240ms ease-out both;
+  }
+}
+@keyframes desk-arrive { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 
 @media (forced-colors: active) {
   .title-screen__scene { display: none; }

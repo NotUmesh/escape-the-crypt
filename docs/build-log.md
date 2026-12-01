@@ -506,3 +506,7 @@ Keyboard-ingest CI correction: the E2E test waits for the Back to the desk link 
 The title reveals three stained-parchment lore lines over the existing video or poster. A localized storm uses title window decals first, then aligned desk decals or drawn effects. It rolls a figure on roughly one in three strikes; reduced motion uses a slow glow and figure fade instead of flashes or candle shudder. The title sets its own ambience and timed storm cues through the persisted Sound control. Returning visitors and direct ingest still bypass the intro; the desk-top transition stays with F2.
 
 F1 CI correction: title decals load with image GET requests instead of HEAD probes, preserving the sample journey's same-origin, GET-only guarantee. Missing or undecodable decals still fall back to desk art and then drawn effects.
+
+## F2: Top-down desk
+
+The title plays the top-down desk clip, with a crossfade when motion media is unavailable. The desk uses the four layered props, normalized tags and a separate Enter arrow. The book, chest and letter use the shipped open-state frames and their scene placements; missing open art leaves parchment controls, and an incomplete base set leaves the legacy desk. The arrow shows the sample chest when there is no resumable run; otherwise it resumes through the tilt and desk descent. Saved spines keep their actions, and finished runs can reopen the existing Autopsy without starting a run. Art validation stays same-origin and GET-only.

@@ -3,7 +3,7 @@ const probes = new Map<string, Promise<boolean>>();
 async function probe(url: string): Promise<boolean> {
   let response: Response;
   try {
-    response = await fetch(url, { method: 'HEAD', mode: 'same-origin', redirect: 'error' });
+    response = await fetch(url, { mode: 'same-origin', redirect: 'error' });
   } catch {
     return false;
   }

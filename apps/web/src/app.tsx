@@ -36,10 +36,12 @@ export function App(): React.JSX.Element {
   const baseUrl = import.meta.env.BASE_URL;
   const route = routeFor(globalThis.location.pathname, baseUrl);
   const [intro, setIntro] = useState(() => route === 'home' && !hasSeenIntro());
+  const [arriving, setArriving] = useState(false);
   const focusDesk = useRef(false);
-  const finishIntro = useCallback(() => {
+  const finishIntro = useCallback((fade = false) => {
     rememberIntro();
     focusDesk.current = true;
+    setArriving(fade);
     setIntro(false);
   }, []);
   const deskHeadingRef = useCallback((heading: HTMLHeadingElement | null) => {
@@ -55,7 +57,9 @@ export function App(): React.JSX.Element {
     <SoundProvider baseUrl={baseUrl}>
       {intro
         ? <TitleScreen baseUrl={baseUrl} onDone={finishIntro} />
-        : <FrontOfHouse route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />}
+        : <div className={arriving ? 'desk-arrival' : undefined}>
+            <FrontOfHouse route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />
+          </div>}
     </SoundProvider>
   );
 }

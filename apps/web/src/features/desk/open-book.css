@@ -42,6 +42,45 @@
 .book-settings-slot:empty {
   display: none;
 }
+.book-page {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 0.75rem;
+}
+.bring--top {
+  position: relative;
+  box-sizing: border-box;
+  min-height: max(34rem, 100svh);
+  max-width: none;
+  padding: 1rem;
+  grid-template-columns: auto 1fr;
+}
+.desk-scene__content:has(.bring--top) {
+  padding: 0;
+}
+.bring--top .bring__tools,
+.bring--top .bring__title {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  align-self: start;
+  grid-row: 1;
+}
+.bring--top .book-pages {
+  background: none;
+  border: 0;
+  container-type: normal;
+  grid-column: 1 / -1;
+}
+.bring--top .book-page {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
 .start-actions {
   display: grid;
   gap: 0.75rem;

@@ -43,6 +43,24 @@ test('Skip intro opens the desk without waiting for media and stays skipped on r
   await expect(page.getByRole('button', { name: copy.intro.skip })).toHaveCount(0);
 });
 
+test('Enter plays the top-down desk clip before revealing the desk', async ({ page }) => {
+  await page.goto('/');
+  const enter = page.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true });
+  await enter.click();
+  const clip = page.locator('.title-screen video');
+  await expect(clip.locator('source').first()).toHaveAttribute('src', /to-desk-top\.webm$/);
+  await expect(page.getByTestId('desk-top')).toHaveCount(0);
+  await clip.dispatchEvent('ended');
+  await expect(page.getByTestId('desk-top')).toBeVisible();
+});
+
+test('an unavailable top-down desk clip falls back to the desk crossfade', async ({ page }) => {
+  await page.route(/\/art\/motion\/to-desk-top\.(webm|mp4)$/, (route) => route.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true }).click();
+  await expect(page.locator('.desk-arrival').getByTestId('desk-top')).toBeVisible();
+});
+
 test('a fresh direct ingest link bypasses the title and Back opens the desk', async ({ page }) => {
   await page.goto('/ingest');
   await expect(page.getByRole('heading', { name: copy.bring.title, level: 1 })).toBeVisible();

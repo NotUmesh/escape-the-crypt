@@ -55,7 +55,7 @@ test('a narrow desktop window scrolls the 1024px stage and keeps the desk keyboa
     window.scrollTo(200, 0);
     return window.scrollX;
   })).toBe(200);
-  const bring = page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.hub.bringNotes });
+  const bring = page.getByTestId('desk-top').getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.bringNotes });
   await tabTo(page, bring);
   await page.keyboard.press('Enter');
   await expect(page.locator('.ingest-paste textarea')).toBeVisible();

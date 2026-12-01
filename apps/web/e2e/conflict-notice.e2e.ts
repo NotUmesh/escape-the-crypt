@@ -100,6 +100,7 @@ test.describe('the conflict notice', () => {
     await expect(notice(page)).toBeVisible();
     await page.goto('/');
     await page.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true }).click();
+    await skipDescent(page);
     await page.locator('.room-screen__lock-button').first().waitFor();
     await expect(notice(page)).toHaveCount(0);
   });

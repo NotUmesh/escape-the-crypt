@@ -1,15 +1,12 @@
 import type { LockType } from '@escape-the-crypt/core';
 import { DESK_TOP_PROPS } from './scene-parsers';
-import type { DeskTopScene, RoomArtScene } from './scene-parsers';
+import type { RoomArtScene } from './scene-parsers';
 
 const desktopFiles = (names: readonly string[]): string[] =>
   ['background.webp', 'background@2x.webp', ...names].map((name) => `desktop/${name}`);
 
-export const deskTopFiles = ({ desktop }: DeskTopScene): string[] => desktopFiles([
+export const deskTopFiles = (): string[] => desktopFiles([
   ...DESK_TOP_PROPS.flatMap((id) => [`prop-${id}.webp`, `prop-${id}-shadow.webp`]),
-  ...(desktop.bookPages === undefined ? [] : ['book-open.webp']),
-  ...(desktop.sampleScrolls === undefined ? [] : ['chest-open.webp', 'scroll-sample.webp']),
-  ...(desktop.letterPage === undefined ? [] : ['letter-open.webp']),
 ]);
 
 export const finalDoorFiles = (): string[] => desktopFiles([

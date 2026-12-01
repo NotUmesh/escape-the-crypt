@@ -168,9 +168,8 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   }, [generationStatus, onAnnounce, hosted]);
   const restoreBinding = binding.restore;
   const onResume = useCallback(
-    (restored: RestoredRun): void => {
-      // Continuing goes straight in: a short fade, not the clips.
-      beginDescent('fade');
+    (restored: RestoredRun, entrance?: 'desk-top'): void => {
+      beginDescent(entrance ?? 'fade');
       restoreBinding?.(restored);
     },
     [restoreBinding, beginDescent],

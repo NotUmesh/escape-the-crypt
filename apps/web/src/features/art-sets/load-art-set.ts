@@ -51,8 +51,33 @@ function roomLoader(name: RoomArtSetName): () => Promise<RoomArtScene | null> {
   }, roomFiles);
 }
 
+const loadDesk = cachedLoader('desk-top', parseDeskTopScene, deskTopFiles);
+let deskWithOpenStates: Promise<DeskTopScene | null> | undefined;
+let loadedDesk: DeskTopScene | null = null;
+export const getLoadedDesk = (): DeskTopScene | null => loadedDesk;
+
+async function loadDeskOpenStates(): Promise<DeskTopScene | null> {
+  const scene = await loadDesk();
+  if (scene === null) return null;
+  const { bookPages, letterPage, sampleScrolls, ...desktop } = scene.desktop;
+  const exists = (name: string): Promise<boolean> => assetExists(`/art/desk-top/desktop/${name}.webp`);
+  const [book, letter, chest, scroll] = await Promise.all([
+    bookPages !== undefined && exists('book-open'),
+    letterPage !== undefined && exists('letter-open'),
+    sampleScrolls !== undefined && exists('chest-open'),
+    sampleScrolls !== undefined && exists('scroll-sample'),
+  ]);
+  loadedDesk = { ...scene, desktop: {
+    ...desktop,
+    ...(book ? { bookPages } : {}),
+    ...(letter ? { letterPage } : {}),
+    ...(chest && scroll ? { sampleScrolls } : {}),
+  } };
+  return loadedDesk;
+}
+
 const loaders: { [Name in ArtSetName]: () => Promise<ArtSetScene<Name> | null> } = {
-  'desk-top': cachedLoader('desk-top', parseDeskTopScene, deskTopFiles),
+  'desk-top': () => (deskWithOpenStates ??= loadDeskOpenStates()),
   'final-door': cachedLoader('final-door', parseFinalDoorScene, finalDoorFiles),
   'rooms/burial-chamber': roomLoader('rooms/burial-chamber'),
   'rooms/library-of-bones': roomLoader('rooms/library-of-bones'),

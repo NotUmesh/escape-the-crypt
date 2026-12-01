@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ENTER_CRYPT_LABEL, GENERATION_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
+import { ENTER_CRYPT_LABEL, GENERATION_COPY, LANDING_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
+import { useOptionalSound } from '../sound';
 import { GenerationNotice } from '../generate/generation-notice';
 import { isGenerating } from '../generate/generation-flow';
 import type { StartViewGeneration } from '../crypt/start-view';
@@ -17,18 +18,23 @@ export interface StartActionsProps {
  * `GenerationNotice` (stopped and failed messages, focus on arrival) as `StartView`.
  */
 export function StartActions({ onEnter, generation }: StartActionsProps): ReactNode {
+  const sound = useOptionalSound();
   const state = generation?.state;
   if (state !== undefined && isGenerating(state)) return null;
   const failed = state?.status === 'failed';
   return (
     <div className="start-actions" data-testid="start-actions">
       <p className="start-actions__line">{SAMPLE_CRYPT_LINE}</p>
+      {generation !== undefined && <p className="start-actions__line costume-paper">{LANDING_COPY.notesBecomeLocks}</p>}
       {generation !== undefined && state !== undefined ? (
         <GenerationNotice state={state} onCancel={generation.onCancel} />
       ) : null}
       <div className="start-actions__buttons">
         {generation !== undefined ? (
-          <button type="button" className="fh-button fh-button--primary" onClick={generation.onGenerate}>
+          <button type="button" className="fh-button costume-seal" onClick={() => {
+            sound?.play('seal-press');
+            generation.onGenerate();
+          }}>
             {GENERATION_COPY.generateButton}
           </button>
         ) : null}

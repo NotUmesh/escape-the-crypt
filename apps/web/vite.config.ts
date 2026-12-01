@@ -35,7 +35,8 @@ function workerOriginHeaders(rawOrigin: string | undefined, outDir: string): Plu
 }
 export default defineConfig(({ mode }) => {
   const workerUrl = loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "VITE_").VITE_WORKER_URL;
-  const motionFiles = ["title.webm", "title.mp4", "to-desk.webm", "to-desk.mp4",
+  const motionFiles = ["title.webm", "title.mp4", "to-desk-top.webm", "to-desk-top.mp4",
+    "desk-top-tilt.webm", "desk-top-tilt.mp4", "descent-desk.webm", "descent-desk.mp4",
     "stairs-loop.webm", "stairs-loop.mp4", "stairs-loop-poster.webp"]
     .filter((file) => existsSync(new URL(`./public/art/motion/${file}`, import.meta.url)));
   return {

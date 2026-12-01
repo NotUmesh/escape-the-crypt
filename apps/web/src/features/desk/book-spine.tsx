@@ -36,7 +36,8 @@ export function BookSpine({ entry, index, selected, onSelect }: BookSpineProps):
   const picture = (index % 4) + 1;
   return (
     <button type="button" className="book-spine" aria-pressed={selected} onClick={onSelect}>
-      <img className="book-spine__art" src={`/art/desk/books/book-${picture}.webp`} alt="" draggable={false} />
+      <img className={`book-spine__art${entry.status === 'escaped' ? ' book-spine__art--scroll' : ''}`} src={entry.status === 'escaped'
+        ? '/art/parchment/scroll-rolled.webp' : `/art/desk/books/book-${picture}.webp`} alt="" draggable={false} />
       <span className="book-spine__text">
         <ParchmentTag className="book-spine__title">{label.title}</ParchmentTag>
         <span className="book-spine__meta">{label.meta}</span>

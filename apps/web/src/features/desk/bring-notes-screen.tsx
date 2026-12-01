@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { useArtSet } from '../art-sets';
 import { DeskScene } from './desk-scene';
+import { DESK_TOP_ART, deskArea } from './desk-top';
 import type { Size } from './desk-scene-layout';
 import { FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
 import { SettingsSlot } from './settings-slot';
@@ -7,7 +9,7 @@ import './open-book.css';
 
 export interface BringNotesScreenProps {
   /** The ingest flow, as the host builds it. It is placed on the open book unchanged. */
-  readonly ingest: ReactNode;
+  readonly ingest: ReactNode | ((renderPages: (left: ReactNode, right: ReactNode) => ReactNode) => ReactNode);
   /** True once the notes are confirmed: the settings slot and the actions appear. */
   readonly confirmed: boolean;
   /** `StartActions` or equivalent. Shown after the notes are confirmed. */
@@ -38,10 +40,16 @@ export function BringNotesScreen({
   viewport,
 }: BringNotesScreenProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY;
+  const pages = useArtSet(typeof ingest === 'function' ? 'desk-top' : null)?.desktop.bookPages;
+  const end = confirmed && <>
+    <div className="book-settings-slot" data-testid="settings-slot">{settingsSlot}</div>
+    <div className="bring__actions fh-panel" data-testid="bring-actions">{actions}{judgeAccess}</div>
+  </>;
   return (
     <div hidden={hidden} data-testid="bring-notes-screen">
       <DeskScene variant="book" viewport={viewport}>
-        <main className="bring">
+        <main className={`bring${pages ? ' bring--top' : ''}`}>
+          {pages && <img className="desk-top__layer" src={`${DESK_TOP_ART}/book-open.webp`} alt="" />}
           <div className="bring__tools">
             <a className="fh-button" href={backHref}>
               {copy.bring.back}
@@ -49,19 +57,14 @@ export function BringNotesScreen({
           </div>
           <h1 className="fh-title bring__title">{copy.bring.title}</h1>
           <div className="book-pages" data-testid="book-pages">
-            {ingest}
+            {typeof ingest === 'function' ? ingest((left, right) => (
+              <>
+                <div className="book-page" tabIndex={-1} style={pages && deskArea(pages.left)}>{left}</div>
+                <div className="book-page" tabIndex={-1} style={pages && deskArea(pages.right)}>{right}{end}</div>
+              </>
+            )) : ingest}
           </div>
-          {confirmed ? (
-            <>
-              <div className="book-settings-slot" data-testid="settings-slot">
-                {settingsSlot}
-              </div>
-              <div className="bring__actions fh-panel" data-testid="bring-actions">
-                {actions}
-                {judgeAccess}
-              </div>
-            </>
-          ) : null}
+          {typeof ingest !== 'function' && end}
         </main>
       </DeskScene>
     </div>

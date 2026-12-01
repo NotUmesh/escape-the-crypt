@@ -35,6 +35,7 @@ export interface IngestFlowProps {
    * one announcer instead. `announcement` is then not used.
    */
   readonly onAnnouncement?: (message: string) => void;
+  readonly renderPages?: (left: React.ReactNode, right: React.ReactNode) => React.ReactNode;
 }
 
 type Source = 'paste' | 'pdf' | 'preview';
@@ -44,7 +45,7 @@ type Source = 'paste' | 'pdf' | 'preview';
  * the notes store. It sets no layout and imports no router, so a host screen can
  * place it anywhere.
  */
-export function IngestFlow({ store, onConfirmed, createClient, announcement = '', onAnnouncement }: IngestFlowProps): React.JSX.Element {
+export function IngestFlow({ store, onConfirmed, createClient, announcement = '', onAnnouncement, renderPages }: IngestFlowProps): React.JSX.Element {
   const { state, send, getState } = useIngestMachine();
   const [pasteText, setPasteText] = useState('');
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
@@ -168,56 +169,59 @@ export function IngestFlow({ store, onConfirmed, createClient, announcement = ''
   const problem = state.error === null ? '' : errorMessage(state.error);
   const confirmed = state.status === 'confirmed';
 
+  const left = (
+    <>
+      <PrivacyNotice />
+      {!confirmed && <>
+        <PasteInput value={pasteText} onChange={onPasteChanged} errorMessage={source === 'paste' ? problem : ''} />
+        <PdfPicker
+          status={state.status}
+          pageCount={state.pageCount}
+          pageLabels={state.pageLabels}
+          selectedPages={selectedPages}
+          progress={{ done: state.units.length, total: state.expectedPages }}
+          errorMessage={source === 'pdf' ? problem : ''}
+          onFileSelected={onFileSelected}
+          onSelectedPagesChange={setSelectedPages}
+          onReadPages={onReadPages}
+          onStop={onStop}
+        />
+      </>}
+    </>
+  );
+  const right = confirmed ? (
+    <section className={`ingest-block ingest-panel ingest-confirmed${state.saveStatus === 'failed' ? '' : ' is-lit'}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+      <div>
+        <h2 className="ingest-title">{INGEST_UI_COPY.confirmedTitle}</h2>
+        <p className="ingest-text">{INGEST_UI_COPY.chunkCount(state.chunks.length)}</p>
+        <p className="ingest-hint">
+          {state.saveStatus === 'failed'
+            ? errorMessage({ kind: 'storage-unavailable' })
+            : state.saveStatus === 'saved'
+              ? ANNOUNCEMENT_COPY.saved
+              : ANNOUNCEMENT_COPY.confirmed}
+        </p>
+      </div>
+    </section>
+  ) : (
+    <>
+      <PageList units={state.units} onRemove={(unitId) => send({ type: 'PAGE_REMOVED', unitId })} />
+      {state.status === 'preview' ? (
+        <PreviewEditor
+          units={state.units}
+          canConfirm={canConfirm(state)}
+          onTextEdited={(unitId, text) => send({ type: 'TEXT_EDITED', unitId, text })}
+          onConfirm={onConfirm}
+        />
+      ) : null}
+    </>
+  );
   return (
     <div className="ingest-root ingest-flow">
-      <PrivacyNotice />
-      {confirmed ? (
-        <section className={`ingest-block ingest-panel ingest-confirmed${state.saveStatus === 'failed' ? '' : ' is-lit'}`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-          <div>
-            <h2 className="ingest-title">{INGEST_UI_COPY.confirmedTitle}</h2>
-            <p className="ingest-text">{INGEST_UI_COPY.chunkCount(state.chunks.length)}</p>
-            <p className="ingest-hint">
-              {state.saveStatus === 'failed'
-                ? errorMessage({ kind: 'storage-unavailable' })
-                : state.saveStatus === 'saved'
-                  ? ANNOUNCEMENT_COPY.saved
-                  : ANNOUNCEMENT_COPY.confirmed}
-            </p>
-          </div>
-        </section>
-      ) : (
-        <>
-          <PasteInput
-            value={pasteText}
-            onChange={onPasteChanged}
-            errorMessage={source === 'paste' ? problem : ''}
-          />
-          <PdfPicker
-            status={state.status}
-            pageCount={state.pageCount}
-            pageLabels={state.pageLabels}
-            selectedPages={selectedPages}
-            progress={{ done: state.units.length, total: state.expectedPages }}
-            errorMessage={source === 'pdf' ? problem : ''}
-            onFileSelected={onFileSelected}
-            onSelectedPagesChange={setSelectedPages}
-            onReadPages={onReadPages}
-            onStop={onStop}
-          />
-          <PageList units={state.units} onRemove={(unitId) => send({ type: 'PAGE_REMOVED', unitId })} />
-          {state.status === 'preview' ? (
-            <PreviewEditor
-              units={state.units}
-              canConfirm={canConfirm(state)}
-              onTextEdited={(unitId, text) => send({ type: 'TEXT_EDITED', unitId, text })}
-              onConfirm={onConfirm}
-            />
-          ) : null}
-        </>
-      )}
+      {renderPages === undefined ? <>{left}{right}</> : renderPages(left, right)}
       {onAnnouncement === undefined ? (
         <LiveAnnouncer message={announcement === '' ? state.announcement : announcement} />
       ) : null}
