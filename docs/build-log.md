@@ -510,3 +510,5 @@ F1 CI correction: title decals load with image GET requests instead of HEAD prob
 ## F2: Top-down desk
 
 The title plays the top-down desk clip, with a crossfade when motion media is unavailable. The desk uses the four layered props, normalized tags and a separate Enter arrow. The book, chest and letter use the shipped open-state frames and their scene placements; missing open art leaves parchment controls, and an incomplete base set leaves the legacy desk. The arrow shows the sample chest when there is no resumable run; otherwise it resumes through the tilt and desk descent. Saved spines keep their actions, and finished runs can reopen the existing Autopsy without starting a run. Art validation stays same-origin and GET-only.
+
+F2 CI correction: measure the run-settings rows with the DOM rectangle. Firefox reported a slightly smaller Playwright bounding box for a 44 px row; the test still requires at least 44 px without rounding.

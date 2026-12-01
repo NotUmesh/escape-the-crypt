@@ -29,9 +29,9 @@ test('run settings: axe clean, 44 px rows, keyboard only, and the choice reaches
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 
   for (const row of await settings.locator('label.run-settings__option').all()) {
-    const box = await row.boundingBox();
-    if (box === null) throw new Error('an option row has no layout box');
-    expect(box.height).toBeGreaterThanOrEqual(44);
+    // Measure the row itself; Firefox's Playwright bounding box can round below 44 px.
+    const height = await row.evaluate((el) => el.getBoundingClientRect().height);
+    expect(height).toBeGreaterThanOrEqual(44);
   }
   expect(await checkedLabel(page, RUN_SETUP_COPY.lengthLegend)).toBe('Short');
   expect(await checkedLabel(page, RUN_SETUP_COPY.difficultyLegend)).toBe('Apprentice');
