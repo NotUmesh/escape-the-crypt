@@ -504,3 +504,5 @@ Keyboard-ingest CI correction: the E2E test waits for the Back to the desk link 
 ## F1: Landing
 
 The title reveals three stained-parchment lore lines over the existing video or poster. A localized storm uses title window decals first, then aligned desk decals or drawn effects. It rolls a figure on roughly one in three strikes; reduced motion uses a slow glow and figure fade instead of flashes or candle shudder. The title sets its own ambience and timed storm cues through the persisted Sound control. Returning visitors and direct ingest still bypass the intro; the desk-top transition stays with F2.
+
+F1 CI correction: title decals load with image GET requests instead of HEAD probes, preserving the sample journey's same-origin, GET-only guarantee. Missing or undecodable decals still fall back to desk art and then drawn effects.

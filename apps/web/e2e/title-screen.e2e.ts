@@ -75,7 +75,12 @@ test('Sound is visible and remembers the preference across visits to the title',
 test('the storm uses desk decals, bounded soft pulses, and stops on a motion preference change', async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => { Math.random = () => 0; });
-  await page.route(/\/art\/title\/desktop\/window-/, (route) => route.fulfill({ contentType: 'text/html', body: '<html></html>' }));
+  const titleRequests = new Set<string>();
+  await page.route(/\/art\/title\/desktop\/window-/, (route) => {
+    const request = route.request();
+    titleRequests.add(`${request.method()} ${new URL(request.url()).pathname}`);
+    return route.fulfill({ contentType: 'text/html', body: '<html></html>' });
+  });
   await page.goto('/');
   const weather = page.locator('.title-weather');
   const light = weather.locator('.title-weather__light');
@@ -85,6 +90,10 @@ test('the storm uses desk decals, bounded soft pulses, and stops on a motion pre
   await page.clock.runFor(10_000);
   await expect(light).toHaveCSS('background-image', /\/art\/desk\/desktop\/window-lightning\.webp/);
   await expect(figure.locator('img')).toHaveAttribute('src', /\/art\/desk\/desktop\/window-ghost\.webp/);
+  expect(titleRequests).toEqual(new Set([
+    'GET /art/title/desktop/window-lightning.webp',
+    'GET /art/title/desktop/window-ghost.webp',
+  ]));
   await expect(weather.locator('.title-weather__flame--shudder')).toHaveCount(1);
   const pulse = await light.evaluate((node) => {
     const effect = node.getAnimations()[0]?.effect;

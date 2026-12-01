@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { assetExists } from '../art-sets';
 import { useSound } from '../sound';
 import { startTitleStorm } from './title-storm';
 import type { TitleStormEvent } from './title-storm';
@@ -9,10 +8,10 @@ import './title-weather.css';
 async function loadDecal(baseUrl: string, name: 'window-lightning' | 'window-ghost'): Promise<string | null> {
   for (const scene of ['title', 'desk']) {
     const url = `${baseUrl}art/${scene}/desktop/${name}.webp`;
-    if (!(await assetExists(url))) continue;
     const image = new Image();
     image.src = url;
     try {
+      // Decode the GET response so a static-host HTML fallback cannot count as artwork.
       await image.decode();
       return url;
     } catch {
