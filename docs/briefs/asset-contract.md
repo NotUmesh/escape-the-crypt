@@ -1,4 +1,6 @@
-# Art asset contract (v2.2, Nov 30)
+# Art asset contract (v2.3, Nov 30)
+
+**v2.3 (Nov 30):** title-specific window layers in `art/title/desktop/`: `window-lightning.webp` (additive, plus-lighter) and `window-ghost.webp` (alpha, drawn on top of the lightning), 1920×1080, measured from the first frame of `motion/title` (the frame `to-desk-top` starts from). The title loop drifts a few pixels, so the layers fit exactly at that frame and within a few pixels elsewhere. **Fallback:** the `art/desk/desktop/` window layers.
 
 **v2.2 (Nov 30): desktop only (plan decision D10).** No mobile art is made from now on. Ignore every mention of `mobile/`, `-mobile` clips and `"mobile"` blocks below: the code stops reading them (F0, R0), and then the existing mobile files and blocks are deleted (W6). New sets (`desk-top/`, `final-door/`) have a `desktop` block only.
 
