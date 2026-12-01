@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "desktop": {
+    "size": [
+      1920,
+      1080
+    ],
+    "seals": [
+      {
+        "x": 0.44,
+        "y": 0.33,
+        "scale": 0.42
+      },
+      {
+        "x": 0.56,
+        "y": 0.33,
+        "scale": 0.42
+      },
+      {
+        "x": 0.44,
+        "y": 0.46,
+        "scale": 0.42
+      },
+      {
+        "x": 0.56,
+        "y": 0.46,
+        "scale": 0.42
+      },
+      {
+        "x": 0.44,
+        "y": 0.59,
+        "scale": 0.42
+      },
+      {
+        "x": 0.56,
+        "y": 0.59,
+        "scale": 0.42
+      },
+      {
+        "x": 0.44,
+        "y": 0.72,
+        "scale": 0.42
+      },
+      {
+        "x": 0.56,
+        "y": 0.72,
+        "scale": 0.42
+      }
+    ],
+    "hauntLane": [
+      [
+        0.03,
+        0.03
+      ],
+      [
+        0.97,
+        0.03
+      ],
+      [
+        0.97,
+        0.13
+      ],
+      [
+        0.3,
+        0.13
+      ],
+      [
+        0.3,
+        0.62
+      ],
+      [
+        0.03,
+        0.62
+      ]
+    ],
+    "notes": "Seals in reading order (left to right, top to bottom); scale 1.0 = the 320px sprite at 1920 wide. The tally scratches either side of the door are decoration; code shows that line as text too."
+  }
+}

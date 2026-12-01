@@ -11,3 +11,6 @@ Person A's log (see `docs/briefs/plan-nov29.md`). Person B logs crypt code and s
 - **W3** `desk-top/desktop/background-dawn`, `book-open`, `chest-open` (empty, velvet bed), `letter-open`, `scroll-sample`; `desk-top/scene.json` gains `bookPages`, `letterPage`, `sampleScrolls`. `motion/to-desk-top` (+ poster): 2 s tip-over from the title's first frame to the desk-top frame. `motion/title` re-rendered so its props match the top-down layout (the arched window was rebuilt in the `.blend` first). Desktop only (D10).
 - Title window layers: `art/title/desktop/window-lightning` and `window-ghost`, matching `motion/title` frame 1 (contract v2.3).
 - **W4** All three rooms, desktop: `lock-<lock>-sealed` ×6 (chain bands + padlock, darkened), `door-chains` + chainless `door-closed`, `door-open` showing the next chamber (a lit passage built behind the door), `hauntLane` in each `scene.json` (top strip + upper-left block, clear of every hotspot and of the panel area). Web unit tests pass with the new scene files.
+
+## 2026-12-01
+- **W5** Final-door stage, desktop: `art/final-door/desktop/background` (+ @2x), `seal-intact`, `seal-broken`, and `final-door/scene.json` (8 seals in reading order on the door, scale 0.42, `hauntLane`). Built as its own `FinalDoor` scene in the `.blend`. Web unit tests pass with the set in place.
