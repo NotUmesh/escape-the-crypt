@@ -17,3 +17,4 @@ Person A's log (see `docs/briefs/plan-nov29.md`). Person B logs crypt code and s
 
 ## 2026-12-02
 - Sealed lock layers (all 18, three rooms): the Blender renders had see-through bodies (up to 70% of the object). Fixed by placing a darkened, desaturated copy of each normal lock layer under its sealed render (script, outside Blender). Bodies are now solid; chains unchanged.
+- **Dressing (v2.4 §15, item 1):** `rooms/<room>/desktop/dressing-back.webp` (+ @2x) for all three rooms. Two seated skeletons per room, bone piles, notes, plus tallies / cobwebs / handprints. Rendered at 2560×1440 with and without the dressing under the room's own lights and camera; the layer is the difference, solid alpha (no partial see-through), contact shadows included, zeroed inside every lock and door hotspot. Checked over pure black and pure white. No `dressing-front` needed. Script: `design-refs/3d/w7_dress_post.py`.
