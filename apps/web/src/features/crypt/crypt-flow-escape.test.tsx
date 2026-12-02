@@ -63,7 +63,7 @@ describe('CryptFlow escape evidence', () => {
   beforeEach(() => {
     calls.mockClear();
   });
-  it('plays each clip after its live transition, keeps escape evidence accessible, and does not replay a restored clip', async () => {
+  it('keeps the door sealed until escape, plays the clip after evidence, and does not replay it on restore', async () => {
     const dispatched: RoomAction[] = [];
     mount.render(
       flow(() => {
@@ -100,8 +100,9 @@ describe('CryptFlow escape evidence', () => {
       }
       const door = binding.state;
       if (door === null || !door.atFinalDoor) throw new Error('not at the final door');
-      expect(video()?.getAttribute('poster')).toBe('/art/motion/final-door-poster.webp');
-      expect(inert()).toBe(true);
+      expect(video()).toBeNull();
+      expect(inert()).toBe(false);
+      expect(document.activeElement?.id).toBe('final-door-title');
       const open = openSlotIds(door);
       for (const slotId of open.slice(0, -1)) send({ type: 'skip', slotId });
       expect(binding.state?.status).toBe('in progress');
@@ -110,12 +111,10 @@ describe('CryptFlow escape evidence', () => {
       const slot = binding.state?.finalDoor.slots.find((s) => s.status === 'open');
       if (slot === undefined) throw new Error('no open door slot');
       await flushScene();
-      act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
       const seal = mount.container.querySelector<HTMLButtonElement>('.final-door__seal-button');
       if (seal === null) throw new Error('no seal button');
       expect(video()).toBeNull();
       expect(inert()).toBe(false);
-      expect(document.activeElement).toBe(seal);
       await act(async () => seal.click());
       // The last seal can be a returning question, so look through every question in the manifest.
       const questions = [

@@ -41,6 +41,7 @@ oomCleared notices. */
   /** Notices from the latest accepted dispatch. Only these start animations. */
   readonly notices?: readonly Outcome_Notice[];
   readonly ghosts?: readonly GhostItem[];
+  readonly ghostPlacement?: (layout: SceneLayout) => Pick<Parameters<typeof GhostLayer>[0], 'anchors' | 'anchorFor'>;
   readonly haunt?: RoomHaunt;
   readonly spiritCandleCount?: number;
   readonly fullBleed?: boolean;
@@ -77,6 +78,7 @@ export function ArtStage({
   onActivate,
   notices = NO_NOTICES,
   ghosts = NO_GHOSTS,
+  ghostPlacement,
   haunt,
   spiritCandleCount = 0,
   fullBleed = false,
@@ -202,6 +204,7 @@ export function ArtStage({
         anchors={layout.ghostAnchors}
         frameWidth={layout.frame.width}
         ghosts={ghosts}
+        {...ghostPlacement?.(layout)}
         spiritCandleCount={spiritCandleCount}
         effects={effects}
       />}

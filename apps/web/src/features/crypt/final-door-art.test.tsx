@@ -122,7 +122,7 @@ describe('FinalDoor with art', () => {
     const doorFiles = Array.from(mount.container.querySelectorAll('img[data-layer="door"]')).map((i) =>
       i.getAttribute('data-file'),
     );
-    expect(doorFiles).toEqual(['door-open.webp', 'light-door.webp']);
+    expect(doorFiles).toEqual(['door-closed.webp']);
   });
 
   it('keeps a plain seal list when the scene fails', async () => {

@@ -17,6 +17,10 @@
   font-weight: 700;
 }
 
+.chapter-card .chapter-card__scratches {
+  font: 1.125rem / 1.5 var(--font-body);
+}
+
 .chapter-card button {
   min-inline-size: 44px;
   min-block-size: 44px;

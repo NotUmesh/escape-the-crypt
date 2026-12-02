@@ -4,6 +4,7 @@ import type { ViewportPoint } from './hotspot-geometry';
 /** A seal's point, and which side of it the label goes so labels stay clear of other seals. */
 export interface PlacedSeal extends ViewportPoint {
   readonly labelAbove: boolean;
+  readonly size?: number;
 }
 
 /**

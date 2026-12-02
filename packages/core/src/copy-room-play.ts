@@ -4,7 +4,6 @@ import type { ErrorCopy } from './copy';
 import { JUDGE_ACCESS_DENIED_COPY } from './copy-judge';
 
 /** Strings for playing a crypt. Re-exported from `copy.ts`. Every string here is covered by the banned-words test. */
-
 /** Requirement 1.3: shown beside "Enter the crypt". */
 export const SAMPLE_CRYPT_LINE =
   'Want to try one first? A ready-made sample crypt needs no notes.';
@@ -13,13 +12,13 @@ export const SAMPLE_CRYPT_LINE =
 export const SAMPLE_CRYPT_LABEL = 'Sample crypt';
 
 export const ENTER_CRYPT_LABEL = 'Enter the crypt';
-
 export const ROOM_CHAPTER_COPY = {
   sample: 'A sample crypt. No notes needed.',
   room: (index: number): string =>
     `CHAPTER ${['I', 'II', 'III', 'IV', 'V'][index] ?? index + 1} \u00b7 THE ${roomDisplayName(index).toUpperCase()}`,
   wrong: 'SOMETHING FOLLOWED YOU',
   final: 'THE FINAL RECALL',
+  scratches: 'Tally marks are scratched into the stone on either side of the door.',
   escaped: 'YOU ESCAPED. WHAT STAYED WITH YOU?',
   dismiss: 'Dismiss chapter card',
   sealed: (count: number): string =>
@@ -291,6 +290,7 @@ export const ROOM_SHELL_COPY = {
   off: 'Off',
   save: { pending: 'Saving progress', saved: 'Progress saved', failed: 'Progress not saved' },
   finalDoor: 'Final door',
+  seals: (count: number): string => count === 1 ? '1 seal remains' : `${count} seals remain`,
   doorLocked: 'The final door is sealed.',
   doorReady: 'The final door is ready.',
   roomPosition: (position: number, total: number) => `Room ${position}/${total}`,

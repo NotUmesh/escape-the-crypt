@@ -10,8 +10,7 @@ import { DoorStage } from './door-stage';
 import { LockCloseUp } from './lock-closeup';
 import { PlayStage } from './play-stage';
 import { drawnGhosts } from './drawn-ghosts';
-import { SealList } from './final-door-seals';
-import { placeSeals } from './seal-layout';
+import { FinalDoorStage } from './final-door-stage';
 import { LOCK_PANELS } from './lock-panel-registry';
 import { RoomPanel } from './room-panel';
 import { UnplayablePanel } from './unplayable-panel';
@@ -52,7 +51,7 @@ export interface PlayingFinalDoorProps extends FinalDoorArtProps {
 export type FinalDoorProps = EscapedFinalDoorProps | PlayingFinalDoorProps;
 
 const copy = ROOM_SHELL_COPY;
-const doorTitle = <h1 id="final-door-title" className="room-screen__title">{copy.finalDoor}</h1>;
+const doorTitle = <h1 id="final-door-title" className="room-screen__title" tabIndex={-1}>{copy.finalDoor}</h1>;
 
 /** The final door: closed until available, then one seal per slot. Adds no game rule. */
 export function FinalDoor(props: FinalDoorProps): ReactNode {
@@ -99,6 +98,7 @@ function PlayingDoor({
   const [openSlotId, setOpenSlotId] = useState<string | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const door = selectFinalDoor(state);
+  const remaining = door.slots.filter((slot) => slot.status === 'open').length;
   const playing = state.status === 'in progress';
   const escaped = state.status === 'escaped';
   // The answer that completed the run keeps its evidence until Continue.
@@ -106,6 +106,12 @@ function PlayingDoor({
     ? state.finalDoor.slots.find((s) => s.evidencePanelOpen)
     : state.finalDoor.slots.find((s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen));
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (state.atFinalDoor && !escaped && document.activeElement === document.body) {
+      panelRef.current?.parentElement?.querySelector<HTMLElement>('#final-door-title')?.focus();
+    }
+  }, [escaped, state.atFinalDoor]);
 
   useLayoutEffect(() => {
     if (openSlot !== undefined || openerRef.current === null || escaped) return;
@@ -158,29 +164,14 @@ function PlayingDoor({
   return (
     <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title"
       progress={<>
-        <p>{copy.locks(door.slots.filter((slot) => slot.status !== 'open').length, door.slots.length)}</p>
+        <p>{copy.seals(remaining)}</p>
         <p>{copy.returning(new Set(drawnGhosts(state).map((ghost) => ghost.conceptId)).size)}</p>
       </>}
       hints={{ total: state.settings.hintAllowance, remaining: state.remainingHints }}
       notes={escaped ? undefined : <p>{copy.doorLocked}</p>}
     >
-      {/* While the scene loads no seal is drawn, so a click cannot land on a seal that is about to move. */}
-      {art.sceneState.status === 'loading' ? null : art.sceneState.status === 'ready' && art.artRoom !== null ? (
-        <DoorStage
-          art={art}
-          state={state}
-          notices={notices}
-          viewport={viewport}
-          overlay={(layout) => {
-            const points = placeSeals(layout.door.polygon, door.slots.length);
-            const list = <SealList slots={door.slots} playing={playing} points={points} onOpen={openSeal} />;
-            // A door too small for every control keeps the plain list, laid over the foot of the stage.
-            return points === null ? <div className="final-door__seals-fallback">{list}</div> : list;
-          }}
-        />
-      ) : (
-        <SealList slots={door.slots} playing={playing} points={null} onOpen={openSeal} />
-      )}
+      <FinalDoorStage art={art} state={state} notices={notices} viewport={viewport}
+        slots={door.slots} playing={playing} onOpen={openSeal} />
       <div className="final-door__panel-slot" data-testid="panel-slot" ref={panelRef}>
         {openSlot === undefined || assets === null ? null : LOCK_PANELS[openSlot.currentQuestionType] === undefined ? (
           <UnplayablePanel

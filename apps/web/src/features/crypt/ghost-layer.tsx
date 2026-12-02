@@ -15,6 +15,7 @@ export interface GhostLayerProps {
   /** Lit Spirit_Candles for the current room or the final door. */
   readonly spiritCandleCount: number;
   readonly effects: ArtEffects;
+  readonly anchorFor?: (id: string, number: number) => number;
 }
 
 export function GhostFigure(): ReactNode {
@@ -34,9 +35,10 @@ export function GhostFigure(): ReactNode {
  * Ghosts and Spirit_Candle flames at the Ghost_Anchors. Drawn for sight only: the text list carries the
  * names, nothing here takes pointer events, and the layer sits under the controls (Requirement 18.10).
  */
-export function GhostLayer({ anchors, frameWidth, ghosts, spiritCandleCount, effects }: GhostLayerProps): ReactNode {
-  const placed = usePlacedGhosts(ghosts, anchors.length, effects.laidToRestConcepts);
-  const ghostWidth = Math.max(frameWidth * 0.04, 28);
+export function GhostLayer({ anchors, frameWidth, ghosts, spiritCandleCount, effects, anchorFor }: GhostLayerProps): ReactNode {
+  const all = usePlacedGhosts(ghosts, anchors.length, effects.laidToRestConcepts, anchorFor);
+  const placed = anchorFor === undefined ? all : [...all.filter((ghost) => ghost.leaving), ...all.filter((ghost) => !ghost.leaving)].slice(0, 5);
+  const ghostWidth = anchorFor === undefined ? Math.max(frameWidth * 0.04, 28) : 32;
   return (
     <div className="ghost-layer" data-testid="ghost-layer" aria-hidden="true">
       {placed.map(({ ghost, anchorIndex, leaving }) => {

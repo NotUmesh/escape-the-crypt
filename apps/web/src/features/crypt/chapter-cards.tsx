@@ -58,7 +58,10 @@ export function ChapterCards({ state, intro, paused, announce, onWrongDismissed 
   if (paused || shown === '' || shown !== pending) return null;
   return (
     <aside className="chapter-card costume-paper" data-testid="chapter-card">
-      <p>{shown}</p>
+      <div>
+        <p>{shown}</p>
+        {shown === copy.final && <p className="chapter-card__scratches">{copy.scratches}</p>}
+      </div>
       <button ref={button} className="costume-plaque" type="button" aria-label={copy.dismiss}
         onFocus={(event) => {
           priorFocus.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;

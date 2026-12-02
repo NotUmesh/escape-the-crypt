@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { Event, State } from '@escape-the-crypt/core';
 import type { DescentVariant } from './crypt-descent';
+import { useOptionalSound } from '../sound';
 
 export function useEndgameClips(
   state: State | null,
@@ -10,6 +11,11 @@ export function useEndgameClips(
 ): () => void {
   const previous = useRef({ state, log });
   const pendingEscape = useRef(false);
+  const play = useOptionalSound()?.play;
+  const escape = useCallback(() => {
+    play?.('escape-door');
+    begin('escape');
+  }, [begin, play]);
 
   useLayoutEffect(() => {
     const before = previous.current;
@@ -22,21 +28,19 @@ export function useEndgameClips(
       return;
     }
 
-    const enteredDoor = state?.atFinalDoor === true && before.state?.atFinalDoor === false;
+    if (before.state?.atFinalDoor && state?.finalDoor.slots.some((slot) => slot.status !== 'open' &&
+      before.state?.finalDoor.slots.some((prior) => prior.slotId === slot.slotId && prior.status === 'open'))) {
+      play?.('seal-break');
+    }
     if (state?.status === 'escaped' && before.state?.status !== 'escaped') {
       pendingEscape.current = hasEvidence;
-      if (!hasEvidence) {
-        if (enteredDoor) begin('final-door', 'escape');
-        else begin('escape');
-      }
-    } else if (enteredDoor) {
-      begin('final-door');
+      if (!hasEvidence) escape();
     }
-  }, [state, log, hasEvidence, begin]);
+  }, [state, log, hasEvidence, escape, play]);
 
   return useCallback(() => {
     if (!pendingEscape.current) return;
     pendingEscape.current = false;
-    begin('escape');
-  }, [begin]);
+    escape();
+  }, [escape]);
 }

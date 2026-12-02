@@ -121,6 +121,7 @@ test.describe('motion allowed', () => {
     await expectTabOrder(page, 'room');
     await skipRooms(page, 'click');
     await enterDoor(page, 'click');
+    await expect(page.locator('[data-door-set="dedicated"] .final-door__seal-button').first()).toBeVisible();
     await expectTabOrder(page, 'final door');
     await skipSealsToEscape(page, 'click');
     await openAutopsy(page, 'click');

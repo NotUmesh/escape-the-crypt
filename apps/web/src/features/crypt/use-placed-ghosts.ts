@@ -29,8 +29,12 @@ export function usePlacedGhosts(
   ghosts: readonly GhostItem[],
   anchorCount: number,
   laidToRest: ReadonlySet<string>,
+  anchorFor?: (id: string, number: number) => number,
 ): readonly PlacedGhost[] {
-  const placed = assignGhostAnchors(ghosts, anchorCount);
+  const placed = anchorFor === undefined ? assignGhostAnchors(ghosts, anchorCount) : ghosts.flatMap((ghost) => {
+    const anchorIndex = anchorFor(ghost.conceptId, ghost.returnNumber);
+    return anchorIndex >= 0 && anchorIndex < anchorCount ? [{ ghost, anchorIndex }] : [];
+  });
   const signature = placed.map((p) => `${keyOf(p.ghost)}@${p.anchorIndex ?? '-'}`).join('|');
   const [seen, setSeen] = useState({ signature, placed });
   const [leaving, setLeaving] = useState<readonly AnchoredGhost<GhostItem>[]>([]);

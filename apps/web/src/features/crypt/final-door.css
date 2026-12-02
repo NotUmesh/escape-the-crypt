@@ -8,6 +8,53 @@
   margin: 0.75rem 1rem;
 }
 
+.final-door > .play-stage__hud {
+  position: relative;
+}
+
+.final-door > .play-stage__hud .play-menu__panel {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 18rem;
+  overflow-wrap: anywhere;
+}
+
+.final-door__art {
+  position: relative;
+  isolation: isolate;
+}
+
+.final-door__background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.final-door__art .final-door__seals--placed {
+  z-index: 6;
+}
+
+.final-door .ghost-art__body {
+  animation-duration: 20s;
+}
+
+.final-door__seal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.final-door__drawn-seal circle {
+  fill: var(--wax-950);
+}
+
+.final-door__seal:not(.final-door__seal--placed) img {
+  width: 44px;
+  height: 44px;
+}
+
 .final-door__panel-slot:empty {
   display: none;
 }
@@ -78,6 +125,10 @@
 .final-door__seal--above .final-door__seal-label {
   top: auto;
   bottom: 100%;
+}
+.final-door__art .final-door__seal-label {
+  top: auto;
+  bottom: 0;
 }
 .final-door__seal--placed .final-door__seal-button,
 .final-door__seal--placed [role='img'] {
