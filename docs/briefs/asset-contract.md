@@ -350,4 +350,5 @@ Fallback: the existing single close-up, with nothing moving.
 **Clips re-rendered with the dressing** (`motion/`):
 - `descent.webm|mp4` + poster: same path, length and timing as now. Its **last frame must match the burial chamber background plus its dressing layers exactly**, so there's no jump when the room takes over.
 - (optional) `room-to-room.*`: the same rule for the next room.
+  - **Delivered as two clips (Dec 2):** `room-to-room-library.webm|mp4` + `-poster.webp` (burial chamber → library of bones) and `room-to-room-chapel.webm|mp4` + `-poster.webp` (library of bones → sunken chapel). Pick by destination. Each is 4 s at 24 fps: from the source room with its door open, through the doorway and down to black (first 1.8 s), then up from black in the destination room as the camera pulls back onto the room view. The last frame matches the destination's `background` + `dressing-back` exactly; stations and door layers are not in it (code draws them). There is no plain `room-to-room.*`; the old `room-to-room-poster.webp` is unused.
 
