@@ -14,14 +14,22 @@ const TITLE = 'How the heart valves work';
 const [, FIRST, SECOND] = chunkDocument({ sourceType: 'paste', text: SAMPLE_NOTES, originalText: SAMPLE_NOTES });
 const firstWords = (text: string | undefined): string => (text ?? '').split(/\s+/).slice(0, 8).join(' ');
 
-async function generateAndEnter(page: Page): Promise<void> {
+async function generateToDescent(page: Page): Promise<void> {
   await page.goto('/ingest');
   await page.locator('.ingest-paste textarea').fill(SAMPLE_NOTES);
   await page.getByRole('button', { name: 'Confirm notes' }).click();
   await page.getByRole('button', { name: GENERATION_COPY.generateButton }).click();
   await page.getByTestId('descent-gate').waitFor({ timeout: 30_000 });
+}
+
+async function enterRoom(page: Page): Promise<void> {
   await skipDescent(page);
   await page.locator('.room-screen__lock-button').first().waitFor();
+}
+
+async function generateAndEnter(page: Page): Promise<void> {
+  await generateToDescent(page);
+  await enterRoom(page);
 }
 
 async function scan(page: Page): Promise<void> {
@@ -38,15 +46,31 @@ test.describe('the conflict notice', () => {
   test('a crypt that left a topic out says so once, with both passages behind "Show passages"', async ({ page }) => {
     test.setTimeout(90_000);
     const fake = await installFakeWorker(page, [{ status: 'running' }, { status: 'completed', leftOut: TITLE }]);
-    await generateAndEnter(page);
+    const announcement = conflictLeftOut(TITLE);
+    const liveRegion = page.getByTestId('room-live-region');
+    await generateToDescent(page);
+    const announcements = await liveRegion.evaluateHandle((region) => {
+      const entries: string[] = [];
+      let previous = region.textContent ?? '';
+      const observer = new MutationObserver(() => {
+        const current = region.textContent ?? '';
+        if (current !== previous) entries.push(current);
+        previous = current;
+      });
+      observer.observe(region, { childList: true, characterData: true, subtree: true });
+      return entries;
+    });
+    const recordedAnnouncements = () => announcements.evaluate((entries, text) => entries.filter((entry) => entry.includes(text)), announcement);
+    await enterRoom(page);
 
     // The client asked for the notices, and the sentence is core's.
     expect(fake.seen.filter((request) => request.method === 'GET').every((request) => new URL(request.url).searchParams.get('notices') === '1')).toBe(true);
     await expect(notice(page)).toBeVisible();
     await expect(notice(page).getByRole('heading', { name: CONFLICT_NOTICE_COPY.heading })).toBeVisible();
-    await expect(notice(page)).toContainText(conflictLeftOut(TITLE));
+    await expect(notice(page)).toContainText(announcement);
     await expect(notice(page)).toContainText(conflictNext);
     await expect(page.getByTestId('conflict-notice')).toHaveCount(1);
+    await expect.poll(recordedAnnouncements).toEqual([announcement]);
 
     // The passages are hidden until asked for, then both are there as text with their paragraph.
     const summary = notice(page).getByText(CONFLICT_NOTICE_COPY.showPassages, { exact: true });
@@ -60,8 +84,11 @@ test.describe('the conflict notice', () => {
     await expect(notice(page).locator('figcaption').nth(1)).toContainText('Paragraph 3 of your notes');
     await scan(page);
 
-    // The one live region reads it, and the notice has no live role of its own.
-    await expect(page.locator('[aria-live]', { hasText: conflictLeftOut(TITLE) })).toHaveCount(1);
+    // The live region clears its text as the queue advances, so check the updates rather than
+    // expecting the announcement to still be on screen after both axe scans.
+    await expect(liveRegion).toHaveAttribute('aria-live', 'polite');
+    expect(await recordedAnnouncements()).toEqual([announcement]);
+    await announcements.dispose();
     expect(await notice(page).locator('[aria-live], [role="status"], [role="alert"]').count()).toBe(0);
 
     // It fits the screen and the room is still playable under it.
