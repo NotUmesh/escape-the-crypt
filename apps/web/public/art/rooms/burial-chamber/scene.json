@@ -451,6 +451,39 @@
         0.03,
         0.33
       ]
-    ]
+    ],
+    "figureSpots": [
+      {
+        "x": 0.045,
+        "y": 0.62,
+        "scale": 0.37
+      }
+    ],
+    "labels": {
+      "rune-cipher": {
+        "x": 0.139,
+        "y": 0.746
+      },
+      "bone-ordering": {
+        "x": 0.366,
+        "y": 0.57
+      },
+      "seance-board": {
+        "x": 0.299,
+        "y": 0.974
+      },
+      "cursed-object": {
+        "x": 0.652,
+        "y": 0.934
+      },
+      "bound-threads": {
+        "x": 0.609,
+        "y": 0.572
+      },
+      "combination-dial": {
+        "x": 0.874,
+        "y": 0.86
+      }
+    }
   }
 }
