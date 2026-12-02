@@ -143,8 +143,8 @@ export type { CryptTarget, LengthAvailability, RunLength } from './run-length';
 export { DIFFICULTIES, runSettingsFor, showsRuneLetterCount } from './difficulty';
 export type { Difficulty } from './difficulty';
 export { lengthAvailabilityForNotes } from './pipeline/notes-capacity';
-export { PIPELINE_STAGES, progressReporter } from './pipeline/pipeline-progress';
-export type { PipelineProgress, PipelineStageName } from './pipeline/pipeline-progress';
+export { NOT_IN_NOTES_CHECK_IDS, PIPELINE_COUNT_NAMES, PIPELINE_STAGES, progressReporter } from './pipeline/pipeline-progress';
+export type { PipelineProgress, PipelineStageCounts, PipelineStageName } from './pipeline/pipeline-progress';
 export { toModelJsonSchema } from './provider/model-json-schema';
 export type { ModelJsonSchema, ModelJsonSchemaError } from './provider/model-json-schema';
 export type {

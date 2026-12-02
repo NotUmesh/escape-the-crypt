@@ -1,7 +1,7 @@
 import { z } from '../zod';
 import { CryptContentEntrySchema, CryptContentSchema } from '../mapper/crypt-content';
 import { CryptManifestSchema, QuestionSpecSchema } from '../runtime/manifest-schema';
-import { PIPELINE_STAGES } from '../pipeline/pipeline-progress';
+import { PIPELINE_STAGES, type PipelineProgress } from '../pipeline/pipeline-progress';
 import type { PipelineNotices } from '../pipeline/pipeline-notices';
 
 /**
@@ -85,11 +85,29 @@ export const JobFailureSchema = z.strictObject({ kind: JobFailureKindSchema, mes
  * never sends it, and the worker sends it only to clients that ask with `?progress=1`, because a
  * client built before it parses `running` strictly and would refuse the extra field.
  */
+const count = z.number().int().nonnegative().optional();
+/**
+ * Stage results (contract version 3), each present once its stage has finished. Every field is
+ * optional, and the worker sends `counts` only to clients that ask with `?counts=1`: a client built
+ * before it parses `progress` strictly and would refuse the extra field.
+ */
+export const JobStageCountsSchema = z
+  .strictObject({
+    conceptsFound: count,
+    questionsDrafted: count,
+    rejectedByChecks: count,
+    rejectedNotInNotes: count,
+    setAsideByReview: count,
+    locksPlaced: count,
+  })
+  .refine((c) => c.rejectedNotInNotes === undefined || (c.rejectedByChecks !== undefined && c.rejectedNotInNotes <= c.rejectedByChecks),
+    { message: 'rejectedNotInNotes is part of rejectedByChecks' });
 export const JobProgressSchema = z
   .strictObject({
     stage: z.enum(PIPELINE_STAGES),
     done: z.number().int().nonnegative().optional(),
     total: z.number().int().nonnegative().optional(),
+    counts: JobStageCountsSchema.optional(),
   })
   .refine((p) => (p.done === undefined) === (p.total === undefined), { message: 'done and total come together' })
   .refine((p) => p.done === undefined || p.total === undefined || p.done <= p.total, { message: 'done exceeds total' });
@@ -124,6 +142,8 @@ type DeepReadonly<T> = T extends readonly (infer U)[]
 type Equivalent<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const noticesMatchTypes: Equivalent<DeepReadonly<z.infer<typeof JobNoticesSchema>>, PipelineNotices> = true;
 void noticesMatchTypes;
+const progressMatchesTypes: Equivalent<DeepReadonly<z.infer<typeof JobProgressSchema>>, PipelineProgress> = true;
+void progressMatchesTypes;
 
 export type JobBundle = DeepReadonly<z.infer<typeof JobBundleSchema>>;
 export type JobFailureBody = DeepReadonly<z.infer<typeof JobFailureSchema>>;

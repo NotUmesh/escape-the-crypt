@@ -15,7 +15,7 @@ import { runCodeCheckStage } from './code-check-stage';
 import { collectCandidates, SKIPPED, type Slot } from './orchestrator-candidates';
 import { runAssemblyPhase } from './orchestrator-conflict';
 import { selectRunConcepts } from './orchestrator-sufficiency';
-import { progressReporter, type PipelineProgress } from './pipeline-progress';
+import { NOT_IN_NOTES_CHECK_IDS, progressReporter, type PipelineProgress } from './pipeline-progress';
 import { tallyReviews } from './review-tally';
 import { extractConcepts, type ExtractedConcept } from './concept-extraction';
 import { DEFAULT_CONCURRENCY, runWithConcurrency } from './concurrency';
@@ -175,6 +175,7 @@ export async function runRoomPipeline(
   const concepts: readonly ExtractedConcept[] = selection.concepts;
   counts.concepts = concepts.length;
   counts.conceptsNotSelected = selection.candidates - concepts.length;
+  progress.finished({ conceptsFound: concepts.length });
 
   // Generation: one task per concept, in extraction order.
   const generatedOne = progress.counted('generating', concepts.length);
@@ -201,12 +202,18 @@ export async function runRoomPipeline(
   if (halt.error !== null) return fail(halt.error);
 
   const candidates = collectCandidates(generated, concepts, doc, counts, outcomes);
+  progress.finished({ questionsDrafted: candidates.length });
 
   // Code_Checks, once per question. Blind review is only asked about questions that pass.
   const conceptIdOf = (i: number): string => concepts[i]?.conceptId ?? '';
   const survivors = await timed('code-checks', () =>
     runCodeCheckStage(candidates, doc, conceptIdOf, counts, outcomes),
   );
+  const checked = outcomes.candidates.filter((c) => c.result === 'code-check-rejected');
+  progress.finished({
+    rejectedByChecks: checked.length,
+    rejectedNotInNotes: checked.filter((c) => c.checkIds.some((id) => NOT_IN_NOTES_CHECK_IDS.has(id))).length,
+  });
 
   // Blind review: one task per surviving question, primary and alternate separately.
   const reviewedOne = progress.counted('reviewing', survivors.length);
@@ -230,6 +237,7 @@ export async function runRoomPipeline(
   );
 
   const accepted = tallyReviews(survivors, reviewed, concepts.length, counts, outcomes);
+  progress.finished({ setAsideByReview: counts.reviewRejections });
   // One check before assembly: an abort after the last call still ends as cancelled.
   if (aborted()) return cancelled();
   if (halt.error !== null) return fail(halt.error);
@@ -250,6 +258,7 @@ export async function runRoomPipeline(
   recordPlacements(outcomes, assembly);
   counts.mapperRejected = assembly.mapperRejections.length;
   counts.leakDroppedConcepts = assembly.leakDroppedConceptIds.length;
+  progress.finished({ locksPlaced: assembly.manifest.rooms.reduce((sum, room) => sum + room.lockSlots.length, 0) });
 
   return {
     ok: true,

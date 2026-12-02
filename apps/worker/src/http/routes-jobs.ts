@@ -143,7 +143,9 @@ export async function handleCreateJob(
 
 /**
  * The status body. `progress` is added to a running job only when the client asked for it: a client
- * built before progress existed parses `running` strictly and would refuse the extra field.
+ * built before progress existed parses `running` strictly and would refuse the extra field. The
+ * stage `counts` inside it are dropped unless the client asked for those too (`?counts=1`), for the
+ * same reason one version on.
  */
 function jobBody(job: Job, progress: PipelineProgress | undefined, wantsNotices: boolean): JobStatusResponse {
   if (job.status === 'running' && progress !== undefined) return { jobId: job.id, status: 'running', progress };
@@ -183,7 +185,7 @@ export function handleGetJob(
   outcome: RequestOutcome,
   store: JobStore,
   rawId: string,
-  /** Latest progress per running job; read only when the request has `?progress=1`. */
+  /** Latest progress per running job; read only with `?progress=1`, its counts only with `?counts=1`. */
   progress?: ReadonlyMap<string, PipelineProgress>,
 ): void {
   const token = sessionToken(req);
@@ -193,8 +195,16 @@ export function handleGetJob(
   if (view === null) return sendNotFound(res, outcome);
   const query = new URL(req.url ?? '/', 'http://worker').searchParams;
   const wantsProgress = query.get('progress') === '1';
+  const wantsCounts = query.get('counts') === '1';
   const wantsNotices = query.get('notices') === '1';
-  sendJson(res, outcome, 200, viewBody(view, (jobId) => (wantsProgress ? progress?.get(jobId) : undefined), wantsNotices));
+  const progressOf = (jobId: string): PipelineProgress | undefined => {
+    const latest = wantsProgress ? progress?.get(jobId) : undefined;
+    if (latest === undefined || wantsCounts || latest.counts === undefined) return latest;
+    const { counts: _counts, ...withoutCounts } = latest;
+    void _counts;
+    return withoutCounts;
+  };
+  sendJson(res, outcome, 200, viewBody(view, progressOf, wantsNotices));
 }
 
 /**
