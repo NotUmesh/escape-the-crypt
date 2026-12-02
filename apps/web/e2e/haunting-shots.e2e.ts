@@ -55,7 +55,8 @@ if (ENABLED) {
         await waitForArtStage(page);
         await openFirstLock(page);
         await answerOpenPanel(page, false);
-        await expect(page.locator('[data-ghost][data-state="rising"]')).toHaveCount(1);
+        await continueButton(page).click();
+        await expect(page.locator('[data-ghost]')).toHaveCount(1);
         await shoot(page, 'ghost-rises', moving, 'stage');
       });
 

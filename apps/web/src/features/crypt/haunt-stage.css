@@ -1,0 +1,185 @@
+.haunt-stage,
+.haunt-frost,
+.haunt-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.haunt-frost {
+  box-shadow: inset 0 0 3rem 0.6rem var(--spectre-300);
+  opacity: 0.34;
+}
+
+.haunt-shimmer {
+  box-shadow: inset 0 0 2rem var(--spectre-300);
+  animation: haunt-edge 500ms ease-out both;
+}
+
+.haunt-mist {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, var(--spectre-300), transparent 70%);
+  opacity: 0.24;
+}
+
+.haunt-position,
+.haunt-spirit {
+  position: absolute;
+}
+
+.haunt-position--sweep {
+  animation: haunt-sweep 600ms ease-out;
+}
+
+.haunt-stage .haunt-ghost.haunt-ghost {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+.haunt-stage .haunt-ghost[data-possession='true'] {
+  box-shadow: 0 0 1rem 0.25rem var(--spectre-300);
+}
+
+.haunt-ghost:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.haunt-ghost--drift {
+  animation: haunt-drift var(--drift-period) ease-in-out infinite;
+}
+
+.haunt-ghost:is(:hover, :focus, [aria-pressed='true']) {
+  animation-play-state: paused;
+  z-index: 1;
+}
+
+.haunt-position--sweep .haunt-ghost--drift {
+  animation: none;
+  pointer-events: none;
+}
+
+.haunt-body {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+.haunt-body .ghost-art__body {
+  animation: none;
+}
+
+.haunt-dissolve {
+  position: absolute;
+  width: 2rem;
+  transform: translate(-50%, -50%);
+  animation: haunt-dissolve 600ms ease-out forwards;
+}
+
+.haunt-dissolve .ghost-art__body {
+  animation: none;
+}
+
+@keyframes haunt-dissolve {
+  to { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+}
+
+.haunt-sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.haunt-tag {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: 10rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.haunt-ghost:is(:hover, :focus, [aria-pressed='true']) .haunt-tag {
+  opacity: 1;
+}
+
+.haunt-spirit__body {
+  display: block;
+  width: 1rem;
+  height: 2rem;
+  transform: translate(-50%, -50%);
+}
+
+.haunt-spirit__wax {
+  display: block;
+  margin: 0.5rem auto;
+  width: 0.5rem;
+  height: 1rem;
+  border-radius: 0.2rem;
+  background: var(--spectre-300);
+}
+
+.haunt-spirit .flame__outer {
+  fill: var(--spectre-300);
+}
+
+.haunt-spirit .flame__body {
+  filter: drop-shadow(0 0 6px var(--spectre-300));
+}
+
+.art-stage:is([data-haunt='uneasy'], [data-haunt='gutter']) .art-stage__flames .flame:not(.flame--ignite) .flame__body {
+  animation-duration: 650ms;
+}
+
+.art-stage[data-haunt='gutter'] .art-stage__flames {
+  animation: haunt-gutter 600ms ease-out;
+}
+
+@keyframes haunt-drift {
+  50% { transform: translate(calc(-50% + var(--drift-x)), calc(-50% + var(--drift-y))); }
+}
+
+@keyframes haunt-sweep {
+  0% { opacity: 0; transform: translate(var(--sweep-x), calc(var(--sweep-y) + 10px)); }
+  25% { opacity: 1; transform: translate(var(--sweep-x), calc(var(--sweep-y) - 16px)); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+
+@keyframes haunt-edge {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.55; }
+}
+
+@keyframes haunt-gutter {
+  40% { opacity: 0.28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haunt-position--sweep,
+  .haunt-ghost--drift,
+  .haunt-shimmer,
+  .haunt-dissolve,
+  .art-stage[data-haunt='gutter'] .art-stage__flames {
+    animation: none;
+  }
+  .haunt-body {
+    opacity: 0.65;
+  }
+  .haunt-dissolve {
+    display: none;
+  }
+}

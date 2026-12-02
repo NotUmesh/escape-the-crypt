@@ -516,3 +516,7 @@ F2 CI correction: measure the run-settings rows with the DOM rectangle. Firefox 
 ## R3: Rooms
 
 The sample, room, first wrong answer, final recall and escaped beats get dismissible parchment cards and polite announcements. Cards leave focus on gameplay and wait for open question or evidence panels. Unused stations are decorative sealed layers, with a dimmed layer and drawn padlock when art is missing. A freshly cleared room drops its loaded chains before revealing the door and exit. Reduced motion opens it immediately; missing chains keep the existing crossfade.
+
+## R4: Ghosts
+
+Ghosts wait for the evidence and first-wrong chapter to close before the edge shimmer, sweep and candle gutter. Up to five drift across safe spans of the room's haunt lane, falling back to anchors without scene placement and to drawn ghosts without sprites. The Menu lists returning concepts. A due return inhabits a matching sealed station or a ghost anchor and opens the existing return question. A correct return leaves a cold spirit candle. Reduced motion keeps the ghosts still; optional audio uses the existing sound provider.

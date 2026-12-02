@@ -9,6 +9,8 @@ import type { Viewport } from './crop-mapping';
 import { DoorLayers } from './door-layers';
 import { DoorChains, useRoomDoor } from './room-door';
 import { SealedStation } from './sealed-station';
+import { HauntStage } from './haunt-stage';
+import type { RoomHaunt } from './room-haunt';
 import { Flame } from './flame';
 import { GhostLayer } from './ghost-layer';
 import type { GhostItem } from './ghost-list';
@@ -39,6 +41,7 @@ oomCleared notices. */
   /** Notices from the latest accepted dispatch. Only these start animations. */
   readonly notices?: readonly Outcome_Notice[];
   readonly ghosts?: readonly GhostItem[];
+  readonly haunt?: RoomHaunt;
   readonly spiritCandleCount?: number;
   readonly fullBleed?: boolean;
   /** Drawn in the controls layer, above the art (the seals). */
@@ -74,6 +77,7 @@ export function ArtStage({
   onActivate,
   notices = NO_NOTICES,
   ghosts = NO_GHOSTS,
+  haunt,
   spiritCandleCount = 0,
   fullBleed = false,
   overlay,
@@ -147,6 +151,7 @@ export function ArtStage({
       data-parallax={reducedMotion ? 'off' : 'on'}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       data-moment={moments.length === 0 ? undefined : moments.map((m) => m.kind).join(' ')}
+      data-haunt={haunt?.sweep ? 'gutter' : (haunt?.ghosts.length ?? 0) >= 2 ? 'uneasy' : undefined}
       style={stageStyle}
     >
       <ArtImage ctx={ctx} layer="background" file="background.webp" srcSet={backgroundSrcSet} />
@@ -193,13 +198,13 @@ export function ArtStage({
         )}
       </div>
       <ArtImage ctx={ctx} layer="foreground" file="foreground.webp" />
-      <GhostLayer
+      {haunt === undefined && <GhostLayer
         anchors={layout.ghostAnchors}
         frameWidth={layout.frame.width}
         ghosts={ghosts}
         spiritCandleCount={spiritCandleCount}
         effects={effects}
-      />
+      />}
       <div className="art-stage__controls">
         {overlay?.(layout)}
         {onActivate === undefined ? null : layout.locks.map((lock) => (
@@ -213,6 +218,7 @@ export function ArtStage({
             onFocusChange={(on) => setFocused((prev) => toggled(prev, lock.lockType, on))}
           />
         ))}
+        {haunt && <HauntStage haunt={haunt} layout={layout} stage={stage} />}
         {dropping ? null : exit?.(layout.door)}
       </div>
     </div>

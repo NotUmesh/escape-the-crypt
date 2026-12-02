@@ -36,6 +36,7 @@ export interface SceneLayout {
   }[];
   readonly ambientCandles: readonly { readonly x: number; readonly y: number; readonly scale: number }[];
   readonly ghostAnchors: readonly ViewportPoint[];
+  readonly hauntLane: readonly ViewportPoint[];
   readonly door: { readonly polygon: readonly ViewportPoint[]; readonly box: Box };
 }
 
@@ -129,6 +130,7 @@ export function layoutScene(
       ({ type, depth: entry.depth, anchor: map(entry.candle) })),
     ambientCandles: block.ambientCandles.map((c) => ({ ...map(c), scale: c.scale })),
     ghostAnchors: block.ghostAnchors.map(map),
+    hauntLane: (block.hauntLane ?? []).map(([x, y]) => map({ x, y })),
     door: { polygon: doorPolygon, box: fitBoxInside(hotspotBox(doorPolygon), stage) },
   };
 }

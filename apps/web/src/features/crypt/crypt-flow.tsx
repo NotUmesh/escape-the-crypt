@@ -15,6 +15,7 @@ import { EMPTY_TRACKER, announceStep } from './announce-step';
 import type { AnnounceTracker } from './announce-step';
 import { CryptErrorBoundary } from './crypt-error-boundary';
 import { ChapterCards } from './chapter-cards';
+import { HauntChapter } from './haunt-context';
 import { DescentLayer, useDescent } from './crypt-descent';
 import { CryptRunView } from './crypt-run-view';
 import { useAfterRunSave } from './autopsy-context';
@@ -38,7 +39,7 @@ import { SettingsSlot } from '../desk/settings-slot';
 import { useRunChoice } from '../desk/use-run-choice';
 import type { SceneLoader } from './use-scene';
 import { sampleTitleFor } from '../desk/sample-list';
-import { PlayMenu } from './play-menu';
+import { RunPlayMenu } from './play-menu';
 import { PlayMenuSlot } from './play-stage';
 import './crypt-stage.css';
 
@@ -95,6 +96,8 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const completeEscape = useEndgameClips(state, binding.eventLog, hasEscapeEvidence, beginDescent);
   const [messages, setMessages] = useState<readonly string[]>([]);
   const [chapterMessages, setChapterMessages] = useState<readonly string[]>([]);
+  const [chapterRun, setChapterRun] = useState<string>();
+  const finishWrongChapter = useCallback(() => setChapterRun(binding.runId ?? state?.manifestId), [binding.runId, state?.manifestId]);
   const announceChapter = useCallback((message: string): void => setChapterMessages([message]), []);
   const [overlayStatus, setOverlayStatus] = useState<HTMLDivElement | null>(null);
   const announceFromPanel = useCallback((message: string): void => setMessages([message]), []);
@@ -114,12 +117,11 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     [bindingDispatch],
   );
   const leave = onReturnToDesk ?? (() => dispatch({ type: 'returnToStart' }));
-  // A new State announces its step; notices released a render later (saved runs) are announced then.
   useEffect(() => {
-    const step = announceStep(previous.current, state, notices);
+    const step = announceStep(previous.current, state, notices, binding.assets?.content.concepts);
     previous.current = step.tracker;
     if (step.messages.length > 0) setMessages(step.messages);
-  }, [state, notices]);
+  }, [state, notices, binding.assets]);
 
   const deps = useMemo<RestoreDeps>(() => {
     if (restoreDeps !== undefined) return restoreDeps;
@@ -265,9 +267,9 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
       />
       <LockAnnounceContext.Provider value={announceFromPanel}>
         <PlayMenuSlot.Provider value={renderStart !== undefined && phase === 'running'
-          ? <PlayMenu status={binding.saveStatus ?? (binding.saveFailed ? 'failed' : 'pending')}
-              onReturn={() => afterSave(binding.saveProgress, leave)} />
-          : null}>{view}</PlayMenuSlot.Provider>
+          ? <RunPlayMenu binding={binding} onReturn={() => afterSave(binding.saveProgress, leave)} /> : null}>
+          <HauntChapter.Provider value={hosted ? chapterRun === (binding.runId ?? state?.manifestId) : null}>{view}</HauntChapter.Provider>
+        </PlayMenuSlot.Provider>
       </LockAnnounceContext.Provider>
     </OverlayStatusHost.Provider>);
   const showRegion = renderStart === undefined ? !isGenerating(generationState) : phase === 'running';
@@ -279,7 +281,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
         <DescentLayer variant={phase === 'running' ? descent.variant : null} onDone={descent.end} announce={announceFromPanel} landmark={phase !== 'not-started'}>
           {body}
           {phase === 'running' && state !== null && !autopsyRequested && <ChapterCards
-            key={binding.runId ?? state.manifestId} state={state} announce={announceChapter}
+            key={binding.runId ?? state.manifestId} state={state} announce={announceChapter} onWrongDismissed={finishWrongChapter}
             intro={binding.assets?.source !== 'notes' && binding.eventLog.at(-1)?.kind === 'RoomEntered' &&
               descent.variant !== 'fade' && descent.variant !== 'desk-top'}
             paused={descent.variant !== null || overlayStatus !== null ||

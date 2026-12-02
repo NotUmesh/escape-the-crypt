@@ -44,6 +44,7 @@ const SceneBlockSchema = z.object({
   notes: z.string().optional(),
   ambientCandles: z.array(candleSchema),
   ghostAnchors: z.array(anchorSchema),
+  hauntLane: polygonSchema.optional(),
   door: z.object({ hotspot: polygonSchema }),
 });
 

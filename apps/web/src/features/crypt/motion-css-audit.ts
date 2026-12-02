@@ -13,6 +13,7 @@ export interface FlatRule {
 const AMBIENT_LOOPS: ReadonlySet<string> = new Set([
   'flame-flicker',
   'ghost-drift',
+  'haunt-drift',
 ]);
 const ANIMATABLE: ReadonlySet<string> = new Set([
   'opacity',

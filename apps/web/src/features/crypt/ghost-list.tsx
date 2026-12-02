@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { ghostName } from './accessible-names';
 import { assignGhostAnchors } from './ghost-assignment';
+import { HAUNT_COPY } from './haunt-copy';
 
 /** The fields of a pending ghost this list reads (a subset of State.ghosts entries). */
 export interface GhostItem {
@@ -16,10 +18,12 @@ export interface GhostListProps {
   readonly anchorCount?: number;
   /** Lit Spirit_Candles for the current room or the final door. */
   readonly spiritCandleCount?: number;
+  readonly conceptTitle?: (id: string) => string;
 }
 
 /** Pending ghosts and lit Spirit_Candles as plain text. Never intercepts pointer events (Requirement 18.10). */
-export function GhostList({ ghosts, anchorCount = 0, spiritCandleCount = 0 }: GhostListProps): ReactNode {
+export function GhostList({ ghosts, anchorCount = 0, spiritCandleCount = 0, conceptTitle }: GhostListProps): ReactNode {
+  const [tagged, setTagged] = useState<string>();
   if (ghosts.length === 0 && spiritCandleCount === 0) return null;
   const placed = assignGhostAnchors(ghosts, anchorCount);
   return (
@@ -32,8 +36,14 @@ export function GhostList({ ghosts, anchorCount = 0, spiritCandleCount = 0 }: Gh
               className="ghost-list__ghost"
               data-anchor={anchorIndex ?? undefined}
             >
-              <span>{ghostName(ghost.returnNumber)}</span>
-              {ghost.due ? null : <span className="ghost-list__later"> {ROOM_PLAY_LABELS.ghostReturnsLater}</span>}
+              {conceptTitle === undefined || ghost.due ? <>
+                <span>{ghostName(ghost.returnNumber)}</span>
+                {ghost.due ? null : <span className="ghost-list__later"> {ROOM_PLAY_LABELS.ghostReturnsLater}</span>}
+              </> : <button type="button" className="costume-plaque"
+                aria-label={HAUNT_COPY.later(conceptTitle(ghost.conceptId))} aria-pressed={tagged === ghost.conceptId}
+                onClick={() => setTagged(tagged === ghost.conceptId ? undefined : ghost.conceptId)}>
+                {tagged === ghost.conceptId ? conceptTitle(ghost.conceptId) : ghostName(ghost.returnNumber)}
+              </button>}
             </li>
           ))}
         </ul>

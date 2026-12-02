@@ -145,6 +145,10 @@
   padding: 0;
 }
 
+.ghost-list__ghost button {
+  pointer-events: auto;
+}
+
 .ghost-list__spirit {
   margin: 0;
   color: var(--bone-50);

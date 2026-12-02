@@ -10,6 +10,7 @@ interface Props {
   readonly intro: boolean;
   readonly paused: boolean;
   readonly announce: (message: string) => void;
+  readonly onWrongDismissed?: () => void;
 }
 
 function hasWrongAnswer(state: State): boolean {
@@ -18,7 +19,7 @@ function hasWrongAnswer(state: State): boolean {
   ].includes('wrong'));
 }
 
-export function ChapterCards({ state, intro, paused, announce }: Props): ReactNode {
+export function ChapterCards({ state, intro, paused, announce, onWrongDismissed }: Props): ReactNode {
   const [shown, setShown] = useState('');
   const [withIntro] = useState(intro);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() =>
@@ -32,6 +33,10 @@ export function ChapterCards({ state, intro, paused, announce }: Props): ReactNo
   const wantsIntro = withIntro && roomIndex === 0 && !state.atFinalDoor && state.status !== 'escaped';
   const pending = hasWrongAnswer(state) && !dismissed.has(copy.wrong) ? copy.wrong
     : wantsIntro && !dismissed.has(copy.sample) ? copy.sample : dismissed.has(chapter) ? '' : chapter;
+
+  useEffect(() => {
+    if (dismissed.has(copy.wrong)) onWrongDismissed?.();
+  }, [dismissed, onWrongDismissed]);
 
   function dismiss(message: string): void {
     setDismissed((seen) => new Set([...seen, message]));

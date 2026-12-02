@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { FINAL_DOOR_BUTTON_TEXT, ROOM_ANNOUNCEMENT_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
+import { FINAL_DOOR_BUTTON_TEXT, ROOM_ANNOUNCEMENT_COPY, ROOM_CHAPTER_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { enterCrypt, skipEndgameClip, waitForArtStage } from './crypt-helpers';
 import { answerOpenPanel, continueButton, expectAnnounced, openFirstLock } from './haunting-flows';
 
@@ -30,22 +30,31 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await expectAnnounced(page, ROOM_ANNOUNCEMENT_COPY.notice.candleLit);
     });
 
-    test('ghost-rises: the ghost rises only when motion is allowed, and it is there with its number', async ({ page }) => {
+    test('ghost-rises: evidence and the chapter precede a sweep or still ghost', async ({ page }) => {
       await enterCrypt(page);
       await waitForArtStage(page);
       await openFirstLock(page);
       await answerOpenPanel(page, false);
-      const ghost = page.locator('[data-ghost][data-state="rising"]');
+      const ghost = page.locator('[data-ghost]');
+      await expect(continueButton(page)).toBeVisible();
+      await expect(ghost).toHaveCount(0);
+      await continueButton(page).click();
+      const chapter = page.getByTestId('chapter-card').filter({ hasText: ROOM_CHAPTER_COPY.wrong });
+      await expect(chapter).toBeVisible();
+      await expect(ghost).toHaveCount(0);
+      await chapter.getByRole('button', { name: ROOM_CHAPTER_COPY.dismiss }).click();
+      if (moving) await expect(page.locator('.haunt-shimmer')).toHaveCount(1);
       await expect(ghost).toHaveCount(1);
-      await expect(page.getByTestId('art-stage')).toHaveAttribute('data-moment', /ghost-rises/);
-      const name = await animationName(page, '[data-ghost][data-state="rising"]');
-      if (moving) expect(name).toBe('ghost-rise');
-      else expect(name).toBe('none');
       await expect(ghost).toHaveAttribute('data-return', /^[12]$/);
-      // Still: fully drawn at once. Moving: the rise ends at full opacity within its 800 ms.
-      const opacity = () => ghost.evaluate((el) => getComputedStyle(el).opacity);
-      if (moving) await expect.poll(opacity, { timeout: 2000 }).toBe('1');
-      else expect(await opacity()).toBe('1');
+      await expect(ghost.getByRole('button', { name: /returns later/ })).toBeVisible();
+      if (moving) {
+        await expect(page.getByTestId('art-stage')).toHaveAttribute('data-haunt', 'gutter');
+        expect(await animationName(page, '[data-ghost]')).toBe('haunt-sweep');
+        await expect(ghost).toHaveAttribute('data-state', 'present');
+      } else {
+        expect(await animationName(page, '.haunt-ghost')).toBe('none');
+        await expect(page.locator('.haunt-shimmer')).toHaveCount(0);
+      }
       await expectAnnounced(page, ROOM_ANNOUNCEMENT_COPY.notice.ghostSpawned);
     });
 

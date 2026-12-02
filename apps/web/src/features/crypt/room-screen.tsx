@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import {
   LOCK_OBJECT_NAMES,
@@ -13,12 +13,16 @@ import {
 } from '@escape-the-crypt/core';
 import type { LockSlotState, Outcome_Notice, ReturnSlotState, State } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
-import { doorButtonName, lockName, returnSlotName } from './accessible-names';
+import { doorButtonName, lockName } from './accessible-names';
 import { ArtStage } from './art-stage';
 import type { Viewport } from './crop-mapping';
 import type { Box } from './hotspot-geometry';
 import { drawnGhosts } from './drawn-ghosts';
 import { GhostList } from './ghost-list';
+import { HauntChapter } from './haunt-context';
+import { focusAfterReturn, hauntReturnName, originStation, visibleGhosts } from './room-haunt';
+import { useHauntBeats } from './use-haunt-beats';
+import { useHauntReturns } from './use-haunt-returns';
 import { LockOverlay } from './lock-overlay';
 import { PlayStage } from './play-stage';
 import { SealGraphic } from './seal-graphic';
@@ -39,10 +43,11 @@ export interface PanelControls {
 export interface RoomScreenProps {
   readonly state: State;
   readonly dispatch: (action: RoomAction) => void;
-  /** Fills the panel slot for the opened lock. Later tasks pass the Question_Panel here. */
   /** Notices from the latest accepted dispatch (Room_Binding). */
   readonly notices?: readonly Outcome_Notice[];
   readonly clearedNow?: boolean;
+  readonly hauntNotices?: readonly Outcome_Notice[];
+  readonly conceptTitle?: (id: string) => string;
   /** Loads the Scene_File. Tests inject one; the default fetches /art/rooms/<art-room>/scene.json. */
   readonly loadSceneImpl?: SceneLoader;
   /** Test viewport; the real stage is measured in the browser. */
@@ -54,7 +59,8 @@ export interface RoomScreenProps {
 
 /** The current room as one native button per Lock_Slot, in slot order (Requirements 10.1, 10.2, 10.3).
  * While the Scene_File loads no lock button is drawn, so a click cannot land on a button that is about to be replaced. */
-export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, renderPanel, loadSceneImpl, viewport, showSampleLabel = true }: RoomScreenProps): ReactNode {
+export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, hauntNotices = notices,
+  conceptTitle, renderPanel, loadSceneImpl, viewport, showSampleLabel = true }: RoomScreenProps): ReactNode {
   const [openSlotId, setOpenSlotId] = useState<string | null>(null);
   const [statusText, setStatusText] = useState<string>('');
   const [hasOpenedLock, setHasOpenedLock] = useState(false);
@@ -85,7 +91,6 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
   const ghosts = drawnGhosts(state);
   const spiritCandleCount =
     (room?.spiritCandles.length ?? 0) + (state.atFinalDoor ? state.finalDoor.spiritCandles.length : 0);
-  // A judged slot is no longer `open`, but its panel stays until the learner continues from the evidence.
   const returnSlots = room?.dueReturnSlots ?? [];
   const openSlot: LockSlotState | ReturnSlotState | undefined = [...slots, ...returnSlots].find(
     (s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen),
@@ -97,7 +102,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
     openerRef.current = null;
     if (openSlotId !== null) setOpenSlotId(null);
     if (opener.isConnected) opener.focus();
-    else titleRef.current?.closest('.room-screen')?.querySelector<HTMLElement>('.room-screen__lock-button')?.focus();
+    else focusAfterReturn(titleRef.current);
   }, [openSlot, openSlotId]);
 
   function close(): void {
@@ -118,6 +123,18 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
 
   const scene = sceneState.status === 'ready' ? sceneState.scene : null;
   const hasStage = scene !== null && artRoom !== null;
+  const chapterDone = useContext(HauntChapter);
+  const beats = useHauntBeats(state.currentRoomId, hauntNotices, openSlot !== undefined || chapterDone === false,
+    conceptTitle !== undefined, hasStage);
+  const paintedGhosts = ghosts.filter((ghost) => ghost.conceptId !== beats.hidden);
+  const spirits = (room?.spiritCandles ?? []).filter(({ returnSlotId }) => returnSlotId !== openSlot?.slotId);
+  const { arrivals, recalled } = useHauntReturns(returnSlots, spirits, conceptTitle !== undefined);
+  const haunt = conceptTitle === undefined || !hasStage ? undefined : {
+    title: conceptTitle, ghosts: paintedGhosts, returns: returnSlots, spirits, arriving: arrivals, recalled,
+    source: (id: string) => originStation(state, id), activate, sweep: beats.sweep, shimmer: beats.shimmer,
+  };
+  const placedReturns = haunt === undefined ? [] : visibleGhosts(paintedGhosts).filter((ghost) => ghost.due);
+  const listReturns = returnSlots.filter((slot) => !placedReturns.some((ghost) => ghost.conceptId === slot.conceptId));
   const sealedCount = scene === null ? 0 : sealedSceneStations(scene, slots).length;
   const playSound = useOptionalSound()?.play;
   const animatingDoor = clearedNow ?? notices.some((notice) => notice.kind === 'roomCleared' && notice.roomId === state.currentRoomId);
@@ -138,7 +155,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
           lockType={openSlot.currentQuestionType}
           solved={openSlot.status === 'solved'}
           evidence={openSlot.evidencePanelOpen}
-          ghostRises={openSlot.evidencePanelOpen && notices.some((notice) => notice.kind === 'ghostSpawned' && notice.conceptId === concept)}
+          ghostRises={conceptTitle === undefined && openSlot.evidencePanelOpen && notices.some((notice) => notice.kind === 'ghostSpawned' && notice.conceptId === concept)}
           hints={state.settings.hintAllowance > 0 ? state.remainingHints : null}
           log={log}
           onClose={close}
@@ -216,6 +233,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
             onActivate={activate}
             notices={notices}
             ghosts={ghosts}
+            haunt={haunt}
             spiritCandleCount={spiritCandleCount}
             viewport={viewport}
             fullBleed
@@ -245,10 +263,10 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
             ))}
           </ul>
         ) : null}
-        {returnSlots.length > 0 ? (
+        {listReturns.length > 0 ? (
           <ul className="room-screen__returns" data-testid="return-slots">
-            {returnSlots.map((slot) => {
-              const name = returnSlotName(slot.label === 'review', slot.status);
+            {listReturns.map((slot) => {
+              const name = hauntReturnName(slot, conceptTitle);
               return (
                 <li key={slot.slotId} className="room-screen__lock">
                   <button
@@ -267,7 +285,8 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
           </ul>
         ) : null}
         {hasStage ? null : exits()}
-        <GhostList ghosts={ghosts} spiritCandleCount={spiritCandleCount} />
+        <GhostList ghosts={haunt === undefined && conceptTitle !== undefined ? visibleGhosts(paintedGhosts) : ghosts}
+          spiritCandleCount={spiritCandleCount} conceptTitle={hasStage ? undefined : conceptTitle} />
         <p className="room-screen__status" data-testid="slot-status">
           {statusText}
         </p>

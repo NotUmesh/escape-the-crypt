@@ -8,6 +8,7 @@ import { FinalDoor } from './final-door';
 import { PlayMenuSlot } from './play-stage';
 import { RoomPanel } from './room-panel';
 import { RoomScreen } from './room-screen';
+import { HauntChapter } from './haunt-context';
 import type { SceneLoader } from './use-scene';
 import type { RenderAutopsy } from './autopsy-context';
 
@@ -47,6 +48,7 @@ export function CryptRunView({
 }: CryptRunViewProps): ReactNode {
   const { state, notices, phase, startError } = binding;
   const menu = useContext(PlayMenuSlot);
+  const hosted = useContext(HauntChapter) !== null;
   let view: ReactNode;
   if (phase === 'start-failed') {
     view = <StartFailed error={startError} dispatch={dispatch} />;
@@ -102,6 +104,8 @@ export function CryptRunView({
         state={state}
         dispatch={dispatch}
         notices={notices}
+        hauntNotices={binding.heldNotices}
+        conceptTitle={hosted && binding.assets !== null ? (id) => binding.assets?.content.concepts[id]?.title ?? id : undefined}
         clearedNow={binding.heldNotices?.some((notice) => notice.kind === 'roomCleared' && notice.roomId === state.currentRoomId)}
         loadSceneImpl={loadSceneImpl}
         showSampleLabel={binding.assets?.source !== 'notes'}
