@@ -520,3 +520,5 @@ The sample, room, first wrong answer, final recall and escaped beats get dismiss
 ## R4: Ghosts
 
 Ghosts wait for the evidence and first-wrong chapter to close before the edge shimmer, sweep and candle gutter. Up to five drift across safe spans of the room's haunt lane, falling back to anchors without scene placement and to drawn ghosts without sprites. The Menu lists returning concepts. A due return inhabits a matching sealed station or a ghost anchor and opens the existing return question. A correct return leaves a cold spirit candle. Reduced motion keeps the ghosts still; optional audio uses the existing sound provider.
+
+R4 CI correction: the upload accessibility test waits for the paste and PDF controls, not the wrapper whose absolutely positioned book pages leave it without height. Both top-down and fallback layouts run the same full-page axe checks.

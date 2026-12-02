@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { FRONT_OF_HOUSE_COPY, citationLabel } from '@escape-the-crypt/core';
+import { FRONT_OF_HOUSE_COPY, INGEST_UI_COPY, citationLabel } from '@escape-the-crypt/core';
 import type { Chunk } from '@escape-the-crypt/core';
 import { readNotesStore } from './notes-db';
 
@@ -105,11 +105,23 @@ test.describe('axe', () => {
     ).toEqual([]);
   };
 
-  test('upload screen', async ({ page }) => {
-    await page.goto('/ingest');
-    await expect(page.locator('.ingest-root')).toBeVisible();
-    await scan(page);
-  });
+  for (const layout of ['top-down book', 'fallback book'] as const) {
+    test(`upload screen: ${layout}`, async ({ page }) => {
+      if (layout === 'fallback book') {
+        await page.route('**/art/desk-top/scene.json', (route) => route.abort());
+      }
+      await page.goto('/ingest');
+      if (layout === 'top-down book') {
+        await expect(page.locator('.bring--top .book-page')).toHaveCount(2);
+      }
+      // The top-down pages are out of flow, so their wrapper can have no layout box.
+      const book = page.getByTestId('book-pages');
+      await expect(book.getByRole('textbox', { name: INGEST_UI_COPY.pasteLabel, exact: true })).toBeVisible();
+      // Looking up the native file input by label before axe can crash Firefox.
+      await expect(book.locator('input[type="file"]')).toBeVisible();
+      await scan(page);
+    });
+  }
 
   // Real PDF through the pdf.js worker. Not run on Firefox (see playwright.config.ts), where
   // the canned-pages scan below covers the same screen.
