@@ -1,18 +1,25 @@
-const KEY = 'escape-the-crypt:intro-seen';
+﻿const KEY = 'escape-the-crypt:desk-reached';
 
-export function hasSeenIntro(): boolean {
+/**
+ * The title plays on every page load, including a reload or a new tab. Coming back to the desk inside
+ * the same tab session (Menu, Back, Roll it up) skips it. This lives in sessionStorage, so it never
+ * outlives the tab, and a reload is told apart by the navigation type.
+ */
+export function shouldPlayIntro(): boolean {
   try {
-    return globalThis.localStorage.getItem(KEY) === '1';
+    const type = (globalThis.performance?.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type;
+    if (type === 'reload') return true;
+    return globalThis.sessionStorage.getItem(KEY) !== '1';
   } catch {
-    console.warn('Could not read the intro preference on this device.');
-    return false;
+    return true;
   }
 }
 
-export function rememberIntro(): void {
+/** Marks that this tab has reached the desk, so returning to it skips the title. */
+export function rememberDeskReached(): void {
   try {
-    globalThis.localStorage.setItem(KEY, '1');
+    globalThis.sessionStorage.setItem(KEY, '1');
   } catch {
-    console.warn('Could not save the intro preference on this device.');
+    // The title simply plays again on the next load.
   }
 }

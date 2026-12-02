@@ -10,7 +10,7 @@ Light is progress. The crypt starts cold teal and dark; every correct answer lig
 
 ## Dread, not shock
 The mood is dread: a cold place that remembers you, a figure in the window, ghosts that follow. Never shock.
-- Lightning: one soft event at a time (flicker, flash, afterglow) every 10–20 s; never more than 3 flashes in any second; the brightest frame is soft, never pure white; off under reduced motion.
+- Lightning on the title: one soft event at a time. The first comes within 2 s of the title appearing (always with the window figure), then one every 5–8 s. The figure shows on about every other event and never stays away for more than 2 events in a row. Full events (flicker, flash, afterglow, small second flash) alternate with short ones (one soft flash). Never more than 3 flashes in any second; the brightest frame is soft, never pure white; no flashes under reduced motion (a slow brighten and the figure fade keep the same rhythm).
 - Ghost sweeps are quick (about 0.5 s), translucent and never block input or cover text.
 - No screen shake, no sudden loud sounds, no screams or stingers, no time pressure, no jump scares.
 

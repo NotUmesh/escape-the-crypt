@@ -76,6 +76,7 @@ export function TitleScreen({ baseUrl, onDone }: {
       </div>
       <div className="title-screen__content">
         <h1 className="title-screen__heading costume-stone">{FRONT_OF_HOUSE_COPY.hub.title}</h1>
+        <p className="title-screen__tagline">{LANDING_COPY.tagline}</p>
         <ol className="title-screen__cards" role="list">
           {LANDING_COPY.lore.map((line, index) => (
             <li className="costume-paper" key={line} style={{

@@ -5,11 +5,12 @@ import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, LANDING_COPY, ROOM_SHELL_COPY }
 const copy = FRONT_OF_HOUSE_COPY;
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-test('first visit: accessible title, keyboard Enter focuses the desk, reload goes straight there', async ({ page }) => {
+test('accessible title, keyboard Enter focuses the desk, reload plays the title again', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const title = page.locator('.title-screen');
   await title.getByRole('heading', { name: copy.hub.title, level: 1 }).waitFor();
+  await expect(title.getByText(LANDING_COPY.tagline, { exact: true })).toBeVisible();
   await expect(title.getByRole('listitem')).toHaveText([...LANDING_COPY.lore]);
   await expect(page.getByRole('main')).toHaveCount(1);
   const poster = title.locator('img.title-screen__art');
@@ -29,11 +30,11 @@ test('first visit: accessible title, keyboard Enter focuses the desk, reload goe
   await expect(page.getByRole('heading', { name: copy.hub.title, level: 1 })).toBeFocused();
 
   await page.reload();
-  await expect(desk).toBeVisible();
-  await expect(title).toHaveCount(0);
+  await expect(title.getByRole('heading', { name: copy.hub.title, level: 1 })).toBeVisible();
+  await expect(desk).toHaveCount(0);
 });
 
-test('Skip intro opens the desk without waiting for media and stays skipped on return', async ({ page }) => {
+test('Skip intro opens the desk without waiting for media; coming back in the same tab skips the title, a reload plays it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: copy.intro.skip }).click();
   const desk = page.getByRole('navigation', { name: copy.hub.menuLabel });
@@ -41,6 +42,16 @@ test('Skip intro opens the desk without waiting for media and stays skipped on r
   await page.goto('/');
   await expect(desk).toBeVisible();
   await expect(page.getByRole('button', { name: copy.intro.skip })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('button', { name: copy.intro.skip })).toBeVisible();
+});
+test('a new tab plays the title even after the desk was reached', async ({ page, context }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: copy.intro.skip }).click();
+  await expect(page.getByRole('navigation', { name: copy.hub.menuLabel })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.getByRole('button', { name: copy.intro.skip })).toBeVisible();
 });
 
 test('Enter plays the top-down desk clip before revealing the desk', async ({ page }) => {
@@ -69,11 +80,13 @@ test('a fresh direct ingest link bypasses the title and Back opens the desk', as
   await expect(page.getByRole('navigation', { name: copy.hub.menuLabel })).toBeVisible();
 });
 
-test('a blocked intro preference never prevents opening the desk', async ({ page }) => {
+test('blocked storage never prevents opening the desk', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, 'localStorage', {
-      get: () => { throw new DOMException('Storage is blocked', 'SecurityError'); },
-    });
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, {
+        get: () => { throw new DOMException('Storage is blocked', 'SecurityError'); },
+      });
+    }
   });
   await page.goto('/');
   await page.getByRole('button', { name: copy.intro.skip }).click();
@@ -105,7 +118,7 @@ test('the storm uses desk decals, bounded soft pulses, and stops on a motion pre
   const figure = weather.locator('.title-weather__figure');
   await expect(weather).toHaveCount(1);
   await expect(light).toHaveCount(0);
-  await page.clock.runFor(10_000);
+  await page.clock.runFor(1_500);
   await expect(light).toHaveCSS('background-image', /\/art\/desk\/desktop\/window-lightning\.webp/);
   await expect(figure.locator('img')).toHaveAttribute('src', /\/art\/desk\/desktop\/window-ghost\.webp/);
   expect(titleRequests).toEqual(new Set([
@@ -130,7 +143,7 @@ test('the storm uses desk decals, bounded soft pulses, and stops on a motion pre
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(weather).toHaveClass(/title-weather--gentle/);
   await expect(light).toHaveCount(0);
-  await page.clock.runFor(10_000);
+  await page.clock.runFor(1_500);
   await expect(light).toHaveCSS('animation-name', 'title-window-breathe');
   await expect(figure).toHaveCSS('animation-name', 'title-figure-breathe');
   await expect(weather.locator('.title-weather__flame--shudder')).toHaveCount(0);
@@ -146,7 +159,7 @@ test('missing decals and stains leave a drawn storm and readable lore', async ({
   const cards = page.locator('.title-screen__cards li');
   await expect(cards.nth(1)).toHaveCSS('animation-delay', '0.5s');
   await expect(cards.nth(2)).toHaveCSS('animation-delay', '1s');
-  await page.clock.runFor(10_000);
+  await page.clock.runFor(1_500);
   await expect(cards).toHaveText([...LANDING_COPY.lore]);
   await expect(cards.first()).toHaveCSS('background-image', /radial-gradient/);
   await expect(page.locator('.title-weather__light')).toHaveCSS('background-image', /radial-gradient/);

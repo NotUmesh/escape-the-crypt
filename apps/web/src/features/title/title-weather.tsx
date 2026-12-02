@@ -45,9 +45,9 @@ export function TitleWeather({ baseUrl, reduced }: {
   return (
     <div className={`title-weather${reduced ? ' title-weather--gentle' : ''}`} aria-hidden="true">
       {event && <>
-        <div className={`title-weather__light${lightning?.includes('/art/desk/') ? ' title-weather__light--desk' : ''}`}
+        <div className={`title-weather__light${lightning?.includes('/art/desk/') ? ' title-weather__light--desk' : ''}${event.kind === 'short' ? ' title-weather__light--short' : ''}`}
           style={lightning ? { backgroundImage: `url("${lightning}")` } : undefined} />
-        {event.figure && <div className="title-weather__figure">
+        {event.figure && <div className={`title-weather__figure${event.kind === 'short' ? ' title-weather__figure--short' : ''}`}>
           {ghost
             ? <img className={ghost.includes('/art/desk/') ? 'title-weather__figure--desk' : undefined} src={ghost} alt="" />
             : <span />}

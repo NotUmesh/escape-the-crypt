@@ -1,5 +1,7 @@
 # Escape the Crypt
 
+*Every lock is a question from your notes, and every answer shows the passage that proves it.*
+
 Escape the Crypt turns your own notes (pasted text or a text PDF) into a short, candle-lit escape room where every lock is a question from them. Each question shows the passage it came from and can be challenged without penalty.
 
 Built for Kiroween 2026 (Costume Contest) with Kiro. Every spooky element carries a study meaning: a correct answer lights a candle, a missed concept returns as a ghost, and the Autopsy at the end counts what happened. See [how we used Kiro](docs/kiro.md).
@@ -11,7 +13,7 @@ Built for Kiroween 2026 (Costume Contest) with Kiro. Every spooky element carrie
 
 ## Try it in 60 seconds
 
-1. Open the live app in a desktop browser. Enter the crypt or skip the intro to reach the desk.
+1. Open the live app in a desktop browser. The title plays on every load; enter the crypt or skip the intro to reach the desk.
 2. Open the sample chest and choose **The human heart** (2 rooms), **How HTTPS keeps a connection private** (3 rooms) or **The printing press** (4 rooms). Samples are labelled "Sample crypt". No upload or generation service is needed.
 3. Pick a lock object and answer its question. Every lock is keyboard-operable; nothing needs dragging. Every answer shows the source passage it came from.
 4. A correct answer lights a candle. A wrong answer raises a ghost for that concept, and the concept comes back later as a different question. You can use a hint, skip, or **challenge** a question; a challenged question is excluded from your score.

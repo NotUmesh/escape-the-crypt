@@ -45,6 +45,14 @@
   text-shadow: 0 2px var(--stone-950);
 }
 
+.title-screen__tagline {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  max-width: 40rem;
+  background: color-mix(in srgb, var(--stone-950) 85%, transparent);
+  color: var(--bone-50);
+  font-size: 1.125rem;
+}
 .title-screen__cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

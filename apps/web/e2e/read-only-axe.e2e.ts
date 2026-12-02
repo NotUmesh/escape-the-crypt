@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ENTER_CRYPT_LABEL } from '@escape-the-crypt/core';
 import { NOTES_TEXT, skipDescent } from './crypt-helpers';
+import { gotoDesk } from './desk-nav';
 
 // Requirements 9.8 and 12.13: the read-only screen has no axe violations and focus lands on
 // "Take over here".
@@ -43,7 +44,7 @@ test('read-only screen: no axe violations and focus on Take over here', async ({
 
   const other = await context.newPage();
   // The desk stairs resume the saved crypt, so tab 2 opens the desk, not the notes book.
-  await other.goto('/');
+  await gotoDesk(other);
   await other.getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true }).click();
   await other.getByTestId('read-only-screen').waitFor();
   const takeOver = other.getByRole('button', { name: TAKE_OVER_LABEL, exact: true });

@@ -1,4 +1,5 @@
 export const LANDING_COPY = {
+  tagline: 'Every lock is a question from your notes, and every answer shows the passage that proves it.',
   sampleChest: 'Notes left behind',
   notesBecomeLocks: 'Your notes become the locks',
   lore: [

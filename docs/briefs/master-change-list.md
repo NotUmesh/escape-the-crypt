@@ -25,10 +25,10 @@ Every art and sound item has a code fallback, so the code side ships without wai
 - [ ] The separate Autopsy page (F3)
 
 ## Landing: F1 (art: W2 decals, optional)
-- [ ] One lightning event of about 3 s (flicker → main flash → afterglow → small second flash), every 10–20 s at random
-- [ ] The window figure on about 1 in 3 events, gone after the second flash; the candle shudders
+- [ ] Lightning alternates full events (about 3 s: flicker → main flash → afterglow → small second flash) with short ones (one soft flash). The first comes 1.5 s after the title appears, then one every 5–8 s at random (Dec 2, Step 1)
+- [ ] The window figure always on the first event, then on about every other event and never more than 2 events in a row without it; the candle shudders
 - [ ] Stained-parchment lore: "The crypt keeps everything scholars forget." / "Others came before you. They stopped remembering, and never found their way out." / "Their notes are still on the desk."
-- [ ] Wax seal "Enter the crypt", plus "Skip intro" and the Sound toggle; returning visitors go straight to the desk
+- [ ] Wax seal "Enter the crypt", plus "Skip intro" and the Sound toggle; the title plays on every page load; returning to the desk within a session skips it (D21)
 - [ ] Safe flashing: at most 3 flashes in any second, soft rather than white; reduced motion shows a slow brighten
 
 ## Desk (top-down): F2 (art: W1, W3)

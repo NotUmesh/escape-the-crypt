@@ -5,7 +5,7 @@ import { createIdbStore } from './features/ingest/notes-store-idb';
 import { createMemoryStore } from './features/ingest/notes-store-memory';
 import { createSessionStore } from './features/ingest/notes-store';
 import type { NotesStore } from './features/ingest/notes-store';
-import { hasSeenIntro, rememberIntro } from './features/title/intro-seen';
+import { rememberDeskReached, shouldPlayIntro } from './features/title/intro-seen';
 import { TitleScreen } from './features/title/title-screen';
 import { SoundProvider } from './features/sound';
 import { routeFor } from './routes';
@@ -31,15 +31,15 @@ export function IngestScreen({ store: notesStore, createClient, useBinding, gene
   return <FrontOfHouse route="ingest" store={notesStore} createClient={createClient} useBinding={useBinding} generate={generate} />;
 }
 
-/** `/` opens the title once, then the desk; `/ingest` always opens the book directly. */
+/** `/` opens the title on every page load, then the desk; returning to the desk inside a session skips it. `/ingest` opens the book directly. */
 export function App(): React.JSX.Element {
   const baseUrl = import.meta.env.BASE_URL;
   const route = routeFor(globalThis.location.pathname, baseUrl);
-  const [intro, setIntro] = useState(() => route === 'home' && globalThis.location.hash !== AUTOPSY_STACK_HASH && !hasSeenIntro());
+  const [intro, setIntro] = useState(() => route === 'home' && globalThis.location.hash !== AUTOPSY_STACK_HASH && shouldPlayIntro());
   const [arriving, setArriving] = useState(false);
   const focusDesk = useRef(false);
   const finishIntro = useCallback((fade = false) => {
-    rememberIntro();
+    rememberDeskReached();
     focusDesk.current = true;
     setArriving(fade);
     setIntro(false);
@@ -51,7 +51,7 @@ export function App(): React.JSX.Element {
   }, []);
   useEffect(() => {
     // A deep link takes visitors past the intro, including when they go back to the desk.
-    if (route === 'ingest') rememberIntro();
+    if (route === 'ingest') rememberDeskReached();
   }, [route]);
   return (
     <SoundProvider baseUrl={baseUrl}>
