@@ -51,6 +51,12 @@ for (const motion of ['no-preference', 'reduce'] as const) {
         await expect(page.getByTestId('art-stage')).toHaveAttribute('data-haunt', 'gutter');
         expect(await animationName(page, '[data-ghost]')).toBe('haunt-sweep');
         await expect(ghost).toHaveAttribute('data-state', 'present');
+        const drift = await ghost.locator('.haunt-ghost--drift').evaluate((element) =>
+          element.getAnimations().flatMap((animation) => animation.effect instanceof KeyframeEffect
+            ? animation.effect.getKeyframes().flatMap(Object.keys) : []),
+        );
+        expect(drift).toContain('transform');
+        expect(drift.filter((key) => !['offset', 'computedOffset', 'easing', 'composite', 'transform'].includes(key))).toEqual([]);
       } else {
         expect(await animationName(page, '.haunt-ghost')).toBe('none');
         await expect(page.locator('.haunt-shimmer')).toHaveCount(0);

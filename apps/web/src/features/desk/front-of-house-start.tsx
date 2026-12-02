@@ -7,7 +7,7 @@ import { DigScreen } from '../dig/dig-screen';
 import { digStagesFromGeneration } from '../dig/job-stages';
 import type { NotesStats } from '../dig/notes-stats';
 import { IngestFlow } from '../ingest/ingest-flow';
-import { useOptionalSound } from '../sound';
+import { useOptionalSound, useSceneAmbience } from '../sound';
 import type { IngestFlowProps } from '../ingest/ingest-flow';
 import type { NotesStore } from '../ingest/notes-store';
 import { ResumeEntry, restoreFailureText } from '../start/resume-entry';
@@ -84,12 +84,8 @@ export function FrontOfHouseStart({
   onJudgeCode,
 }: FrontOfHouseStartProps): ReactNode {
   const screen = screenFor({ route, generation: context.generation.status, phase: 'not-started', descending: false });
-  const setAmbience = useOptionalSound()?.setAmbience;
-  useEffect(() => {
-    if (screen === 'hub') return;
-    setAmbience?.(screen === 'dig' ? 'amb-stairs' : 'amb-desk');
-    return () => setAmbience?.(null);
-  }, [screen, setAmbience]);
+  useSceneAmbience(screen === 'hub' ? null : screen === 'dig' ? 'amb-stairs' : 'amb-desk');
+  const play = useOptionalSound()?.play;
   // The shelf reloads when `shelfVersion` changes: after an import, the new book is read from storage.
   const [shelfVersion, setShelfVersion] = useState(0);
   const [importedKey, setImportedKey] = useState<string | undefined>(undefined);
@@ -169,7 +165,8 @@ export function FrontOfHouseStart({
           hidden={screen !== 'bring'}
           backHref={homeHref}
           confirmed={notes !== null}
-          ingest={(renderPages) => <IngestFlow store={store} createClient={createClient} onConfirmed={onConfirmed}
+          ingest={(renderPages) => <IngestFlow store={store} createClient={createClient}
+            onConfirmed={(record) => { play?.('page-turn'); onConfirmed(record); }}
             onAnnouncement={announce} renderPages={renderPages} />}
           settingsSlot={
             <SettingsSlot

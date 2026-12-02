@@ -1,5 +1,7 @@
-interface Voice {
+export interface Voice {
   readonly stop: () => void;
+  readonly setVolume: (volume: number) => void;
+  readonly setPaused?: (paused: boolean) => void;
 }
 
 async function playBuffer(
@@ -31,7 +33,7 @@ async function playBuffer(
         ended();
       };
       source.start();
-      return { stop: () => {
+      return { setVolume: (value) => gain.gain.setTargetAtTime(value, context.currentTime, 0.02), stop: () => {
         if (source.onended === null) return;
         source.onended = null;
         source.stop();
@@ -52,20 +54,34 @@ function playMedia(
   media.loop = loop;
   media.volume = volume;
   let next = 0;
+  let paused = false;
+  const start = (url: string): void => {
+    void media.play().catch((error: unknown) => {
+      if (paused || signal.aborted || media.getAttribute('src') !== url) return;
+      if (error instanceof DOMException && error.name === 'NotAllowedError') ended();
+      else tryNext();
+    });
+  };
   const tryNext = (): void => {
     if (signal.aborted) return;
     const url = sources[next++];
     if (url === undefined) { ended(); return; }
     media.src = url;
-    void media.play().catch((error: unknown) => {
-      if (signal.aborted || media.getAttribute('src') !== url) return;
-      if (error instanceof DOMException && error.name === 'NotAllowedError') ended();
-      else tryNext();
-    });
+    start(url);
   };
   media.addEventListener('ended', ended);
   tryNext();
   return {
+    setVolume: (value) => { media.volume = value; },
+    setPaused: (value) => {
+      if (paused === value) return;
+      paused = value;
+      if (paused) media.pause();
+      else {
+        const url = media.getAttribute('src');
+        if (url !== null) start(url);
+      }
+    },
     stop: () => {
       media.removeEventListener('ended', ended);
       media.pause();

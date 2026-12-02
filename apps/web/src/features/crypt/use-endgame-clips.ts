@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import type { Event, State } from '@escape-the-crypt/core';
 import type { DescentVariant } from './crypt-descent';
 import { useOptionalSound } from '../sound';
+import { runEventCue } from './run-event-cue';
 
 export function useEndgameClips(
   state: State | null,
@@ -28,6 +29,10 @@ export function useEndgameClips(
       return;
     }
 
+    for (const event of log.slice(before.log.length)) {
+      const cue = runEventCue(event, state);
+      if (cue !== undefined) play?.(cue);
+    }
     if (before.state?.atFinalDoor && state?.finalDoor.slots.some((slot) => slot.status !== 'open' &&
       before.state?.finalDoor.slots.some((prior) => prior.slotId === slot.slotId && prior.status === 'open'))) {
       play?.('seal-break');

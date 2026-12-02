@@ -2,7 +2,7 @@
 
 Escape the Crypt turns your own notes (pasted text or a text PDF) into a short, candle-lit escape room where every lock is a question from them. Each question shows the passage it came from and can be challenged without penalty.
 
-Built for Kiroween 2026 (Costume Contest) with Kiro. Every spooky element carries a study meaning: a correct answer lights a candle, a missed concept returns as a ghost, and the Autopsy at the end counts what happened.
+Built for Kiroween 2026 (Costume Contest) with Kiro. Every spooky element carries a study meaning: a correct answer lights a candle, a missed concept returns as a ghost, and the Autopsy at the end counts what happened. See [how we used Kiro](docs/kiro.md).
 
 ## Try it
 
@@ -11,11 +11,13 @@ Built for Kiroween 2026 (Costume Contest) with Kiro. Every spooky element carrie
 
 ## Try it in 60 seconds
 
-1. Open the live app. You are at the desk.
-2. Choose a sample crypt from the shelf: **The human heart** (a gentle starter with two lock types), **How HTTPS keeps a connection private** or **The printing press** (both use all six lock types across two rooms and the final door). Samples say "Sample crypt" on screen. No notes, no upload, and nothing is sent to a server.
-3. Pick a lock object in the room and answer its question. Every lock works by keyboard, by screen reader and by tap; nothing needs dragging. Every answer shows the source passage it came from.
+1. Open the live app in a desktop browser. Enter the crypt or skip the intro to reach the desk.
+2. Open the sample chest and choose **The human heart** (2 rooms), **How HTTPS keeps a connection private** (3 rooms) or **The printing press** (4 rooms). Samples are labelled "Sample crypt". No upload or generation service is needed.
+3. Pick a lock object and answer its question. Every lock is keyboard-operable; nothing needs dragging. Every answer shows the source passage it came from.
 4. A correct answer lights a candle. A wrong answer raises a ghost for that concept, and the concept comes back later as a different question. You can use a hint, skip, or **challenge** a question; a challenged question is excluded from your score.
-5. Open the final door. Escape is always possible. The Autopsy then shows five counts: first-try correct, assisted, retried, challenged, review due.
+5. Break the final door's seals. Escape is always possible. The Autopsy scroll separates room results from the final recall and gives you a source passage for each concept due for review. Roll it up to save it; reopen it from **Your crypts** to review, replay or export.
+
+Sound is optional and begins after interaction. The title and in-game Menu share one remembered Sound setting. Clues, results and state changes are also shown as text; reduced motion removes the flashes and keeps ghosts still.
 
 To try your own notes, choose **Bring your notes** on the desk, paste text (or choose a text PDF), check the preview, confirm, pick a length (Short, Standard or Long: 2, 3 or 4 rooms) and a difficulty (Apprentice, Gravedigger or Lich: 3, 2 or 0 hints), then **Generate from my notes**. This needs the generation worker (see "Limits" for what is sent). Your crypt is saved in this browser: leave and **Continue your crypt** from the desk later, or export it and import it in another browser.
 

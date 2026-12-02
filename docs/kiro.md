@@ -322,6 +322,12 @@ The repo shows work done in the Kiro IDE (spec folders, hooks created with `crea
 
 ---
 
+## 10. Final desktop QA and release handoff
+
+The browser suite covers title, desk, notes book, import, lock questions and evidence, the final door, and the Autopsy. The release keyboard spec starts on the title, checks that the same Sound preference reaches the in-game Menu, and finishes by saving the Autopsy and returning focus to Your crypts. It checks both a 1024 × 640 CSS viewport and a 512 × 320 proxy for 200% zoom. These checks do not replace a native zoom or screen-reader pass. The ghost motion test checks transform-only keyframes, not frame rates on target hardware.
+
+The [Devpost draft](briefs/devpost-draft.md) is not published. Record the final media and tag and submit only after the release build is green.
+
 ## Submission checklist for this document
 
 - [ ] Re-run the counting commands on the final commit and update every figure.

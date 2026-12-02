@@ -35,7 +35,8 @@ export function PlayMenu({ status, onReturn, returning = [] }: {
       setOpen(false);
       trigger.current?.focus();
     }}>
-      <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{copy.menu}</button>
+      <button ref={trigger} type="button" aria-expanded={open} aria-controls={id}
+        onClick={() => { sound?.play('ui-press'); setOpen(!open); }}>{copy.menu}</button>
       <div id={id} className="play-menu__panel costume-stone" hidden={!open}>
         <p>{copy.save[status]}</p>
         {returning.length > 0 && <ul aria-label={HAUNT_COPY.menu}>{returning.map(({ id, title }) => <li key={id}>{title}</li>)}</ul>}

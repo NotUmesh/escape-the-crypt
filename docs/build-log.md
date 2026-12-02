@@ -530,3 +530,9 @@ The final recall chapter describes the tally scratches in real text. The sealed 
 ## R6 + F3: Autopsy scroll
 
 The dawn desk presents a scroll with fixed rods and a scrollable parchment body. Outcomes are grouped in learning order, with room and final-door tallies kept separate and review passages drawn from the run's source. Challenged questions are counted even when an alternate replaces them; the share card still uses only public summary data. Roll it up, Escape, and Menu Return save before closing and return focus to Your crypts. Replay preserves the finished run; saved scrolls reopen read-only with Replay and Export. Missing art uses drawn rods, paper and a tied scroll, and reduced motion uses a fade instead of rolling or sliding.
+
+## R7 + F4: Sound wiring and release QA
+
+Scene loops crossfade over 1.5 seconds and pause while the tab is hidden. Accepted lock events drive their cues; existing chapter, room exit, ghost, seal and escape effects keep their timing. Both desk layouts share the 250 ms hover throttle, and the Sound control uses the same remembered setting in the title and Menu. A missing manifest or unlisted cue is silent.
+
+The keyboard release pass runs from the title through the import letter and all the way to saving the Autopsy. It covers a 1024 × 640 CSS viewport and a 512 × 320 CSS proxy for 200% zoom. The letter and scroll have independent axe checks. The proxy does not replace native zoom. Production sound assets, audible mixing, a screen-reader run and a device frame-rate profile need separate manual verification. The Devpost text is a draft; nothing is published or tagged by this patch.

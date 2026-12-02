@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, LANDING_COPY, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
 import { motionSources } from '../motion-art';
 import { loadArtSet } from '../art-sets/load-art-set';
-import { useSound } from '../sound';
+import { useSceneAmbience, useSound } from '../sound';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
 import { TitleWeather } from './title-weather';
 import './title-screen.css';
@@ -16,7 +16,7 @@ export function TitleScreen({ baseUrl, onDone }: {
   readonly onDone: (fade?: boolean) => void;
 }): ReactNode {
   const reduced = usePrefersReducedMotion();
-  const { enabled, setEnabled, play, setAmbience } = useSound();
+  const { enabled, setEnabled, play } = useSound();
   const [leaving, setLeaving] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [loopFailed, setLoopFailed] = useState(false);
@@ -30,11 +30,7 @@ export function TitleScreen({ baseUrl, onDone }: {
 
   useEffect(() => { void loadArtSet('desk-top'); }, []);
 
-  useEffect(() => {
-    if (leaving) return;
-    setAmbience('amb-title');
-    return () => setAmbience(null);
-  }, [leaving, setAmbience]);
+  useSceneAmbience('amb-title');
 
   useEffect(() => {
     if (!leaving) return;
@@ -93,7 +89,7 @@ export function TitleScreen({ baseUrl, onDone }: {
             if (canTransition && !stopped && !leaving) setLeaving(true);
             else onDone(!reduced && !stopped && !leaving);
           }}>{ENTER_CRYPT_LABEL}</button>
-          <button type="button" className="fh-button" onClick={() => onDone()}>{copy.skip}</button>
+          <button type="button" className="fh-button" onClick={() => { play('ui-press'); onDone(); }}>{copy.skip}</button>
           <button type="button" className="fh-button" aria-pressed={enabled} onClick={() => setEnabled(!enabled)}>
             {ROOM_SHELL_COPY.sound}<span aria-hidden="true">: {enabled ? ROOM_SHELL_COPY.on : ROOM_SHELL_COPY.off}</span>
           </button>

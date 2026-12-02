@@ -5,7 +5,7 @@ import { assetExists, useArtSet } from '../art-sets';
 import { getLoadedDesk } from '../art-sets/load-art-set';
 import { AutopsyView } from '../crypt/autopsy-view';
 import type { AutopsyViewProps } from '../crypt/autopsy-view';
-import { useOptionalSound } from '../sound';
+import { useOptionalSound, useSceneAmbience } from '../sound';
 import { DESK_TOP_ART, deskArea } from './desk-top';
 import './autopsy-scroll.css';
 
@@ -47,17 +47,13 @@ export function AutopsyScroll({ onRollUp, onReplay, rolling = false, saved = fal
   const top = (useArtSet('desk-top') ?? getLoadedDesk())?.desktop;
   const art = useScrollArt();
   const sound = useOptionalSound();
-  const { play, setAmbience } = sound ?? {};
+  const play = sound?.play;
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scroll.current?.focus();
     play?.('scroll-unroll');
   }, [play]);
-  useEffect(() => {
-    if (saved) return;
-    setAmbience?.('amb-dawn');
-    return () => setAmbience?.(null);
-  }, [saved, setAmbience]);
+  useSceneAmbience(saved ? 'amb-dawn' : null, true);
   useEffect(() => {
     if (onRollUp === undefined) return;
     const handle = (event: KeyboardEvent): void => {

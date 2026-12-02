@@ -91,16 +91,11 @@ function Fade({ onDone }: Pick<DescentGateProps, 'onDone'>): ReactNode {
  */
 export function DescentGate({ variant, onDone, announce, clips }: DescentGateProps): ReactNode {
   const reduced = usePrefersReducedMotion();
-  const sound = useOptionalSound();
-  const ambience = sound?.setAmbience;
-  const play = sound?.play;
+  const play = useOptionalSound()?.play;
   const entering = variant === 'desk-top';
   useEffect(() => {
-    if (!entering || reduced) return;
-    ambience?.('amb-stairs');
-    play?.('stairs-steps');
-    return () => ambience?.(null);
-  }, [ambience, entering, play, reduced]);
+    if (!reduced && (entering || variant === 'clips')) play?.('stairs-steps');
+  }, [entering, play, reduced, variant]);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const announced = useRef(announce);

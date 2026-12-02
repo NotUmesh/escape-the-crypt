@@ -1,11 +1,18 @@
 import { audioSources, readAudioManifest } from './audio-manifest';
 import { playVoice } from './play-voice';
+import type { Voice } from './play-voice';
 import type { AmbienceCue, SoundCue } from './sound-cues';
 
 interface Playback {
   readonly controller: AbortController;
-  stop?: () => void;
+  readonly loop: boolean;
+  voice?: Voice;
+  volume: number;
+  level: number;
+  fade?: ReturnType<typeof setInterval>;
 }
+
+const FADE_MS = 1500;
 
 export function createSoundEngine(base: string, initiallyEnabled: boolean) {
   const lifetime = new AbortController();
@@ -15,31 +22,83 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
   let ready: Promise<void> | undefined;
   let unlocked = false;
   let enabled = initiallyEnabled;
+  let hidden = false;
   let ambience: AmbienceCue | null = null;
+  let lastHover = -Infinity;
+
+  function clearFade(voice: Playback): void {
+    clearInterval(voice.fade);
+    voice.fade = undefined;
+  }
 
   function stop(cue: SoundCue): void {
     const voice = active.get(cue);
     if (voice === undefined) return;
     active.delete(cue);
     voice.controller.abort();
-    voice.stop?.();
+    clearFade(voice);
+    voice.voice?.stop();
+  }
+
+  function fade(cue: SoundCue, voice: Playback, to: number): void {
+    clearFade(voice);
+    const from = voice.level;
+    if (from === to) {
+      if (to === 0) stop(cue);
+      return;
+    }
+    const start = performance.now();
+    voice.fade = setInterval(() => {
+      const progress = Math.min(1, (performance.now() - start) / FADE_MS);
+      voice.level = from + (to - from) * progress;
+      voice.voice?.setVolume(voice.volume * voice.level);
+      if (progress === 1) {
+        clearFade(voice);
+        if (to === 0) stop(cue);
+      }
+    }, 25);
+  }
+
+  function mix(): void {
+    for (const [cue, voice] of active) {
+      if (voice.loop && voice.voice !== undefined) fade(cue, voice, cue === ambience ? 1 : 0);
+    }
   }
 
   const play = (cue: SoundCue, loop = false): void => {
-    if (!enabled || !unlocked || lifetime.signal.aborted || active.has(cue)) return;
-    const voice: Playback = { controller: new AbortController() };
+    if (!enabled || !unlocked || hidden || lifetime.signal.aborted || active.has(cue)) return;
+    if (cue === 'ui-hover') {
+      const now = performance.now();
+      if (now - lastHover < 250) return;
+      lastHover = now;
+    }
+    const voice: Playback = {
+      controller: new AbortController(), loop, volume: 0,
+      level: loop && [...active.values()].some((other) => other.loop && other.voice !== undefined) ? 0 : 1,
+    };
     active.set(cue, voice);
     const done = (): void => { if (active.get(cue) === voice) stop(cue); };
     manifest ??= readAudioManifest(base, lifetime.signal);
     void manifest.then(async (cues) => {
       const volume = cues.get(cue);
-      if (volume === undefined || volume === 0 || voice.controller.signal.aborted) { done(); return; }
+      if (volume === undefined || volume === 0 || voice.controller.signal.aborted) {
+        done();
+        if (loop && ambience === cue) mix();
+        return;
+      }
       await ready;
       if (voice.controller.signal.aborted) return;
-      const started = await playVoice(context, audioSources(base, cue), volume, loop, voice.controller.signal, done);
-      if (started === null) done();
+      voice.volume = volume;
+      const started = await playVoice(context, audioSources(base, cue), volume * voice.level, loop, voice.controller.signal, done);
+      if (started === null) {
+        done();
+        if (loop && ambience === cue) mix();
+      }
       else if (voice.controller.signal.aborted) started.stop();
-      else voice.stop = started.stop;
+      else {
+        voice.voice = started;
+        if (loop) mix();
+      }
     });
   };
 
@@ -59,9 +118,33 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
     },
     play: (cue: SoundCue) => play(cue),
     setAmbience: (cue: AmbienceCue | null) => {
-      if (ambience !== null && ambience !== cue) stop(ambience);
+      if (ambience === cue) return;
+      const previous = ambience === null ? undefined : active.get(ambience);
+      if (ambience !== null && previous !== undefined && (hidden || previous.voice === undefined)) stop(ambience);
       ambience = cue;
-      if (cue !== null) play(cue, true);
+      if (hidden) return;
+      if (cue === null || active.get(cue)?.voice !== undefined) mix();
+      else play(cue, true);
+    },
+    setHidden: (value: boolean) => {
+      if (hidden === value || lifetime.signal.aborted) return;
+      hidden = value;
+      if (hidden) {
+        for (const [cue, voice] of active) {
+          if (cue !== ambience || voice.voice === undefined) { stop(cue); continue; }
+          clearFade(voice);
+          voice.level = 1;
+          voice.voice.setPaused?.(true);
+          voice.voice.setVolume(voice.volume);
+        }
+        if (context !== null) void context.suspend().catch(() => undefined);
+      } else {
+        if (context !== null) ready = context.resume().catch(() => undefined);
+        if (ambience !== null) {
+          active.get(ambience)?.voice?.setPaused?.(false);
+          play(ambience, true);
+        }
+      }
     },
     setEnabled: (value: boolean) => {
       enabled = value;

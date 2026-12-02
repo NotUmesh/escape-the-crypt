@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomBinding } from '../../state/room-binding';
 import { AutopsyScroll } from '../desk/autopsy-scroll';
+import { useSceneAmbience } from '../sound';
 import { StartFailed } from './crypt-start-failed';
 import { FinalDoor } from './final-door';
 import { PlayMenuSlot } from './play-stage';
@@ -51,6 +52,11 @@ export function CryptRunView({
   const { state, notices, phase, startError } = binding;
   const menu = useContext(PlayMenuSlot);
   const hosted = useContext(HauntChapter) !== null;
+  const escapeEvidence = !escapeEvidenceDismissed && binding.assets !== null &&
+    (state?.finalDoor.slots.some((slot) => slot.evidencePanelOpen) ?? false);
+  useSceneAmbience(phase !== 'running' || state === null ? null :
+    state.status === 'escaped' && (!escapeEvidence || autopsyRequested) ? 'amb-dawn' :
+    state.atFinalDoor ? 'amb-final-door' : 'amb-crypt');
   let view: ReactNode;
   if (phase === 'start-failed') {
     view = <StartFailed error={startError} dispatch={dispatch} />;
@@ -59,10 +65,6 @@ export function CryptRunView({
   } else if (state.status === 'escaped') {
     // The answer that escaped the run still shows its Evidence_Panel. Its Continue is local (no Event),
     // because the runtime rejects every Event after the escape. Only then does the escape view appear.
-    const evidenceStillOpen =
-      !escapeEvidenceDismissed &&
-      binding.assets !== null &&
-      state.finalDoor.slots.some((s) => s.evidencePanelOpen);
     if (autopsyRequested) {
       const autopsy = renderAutopsy === undefined ? (
         <AutopsyScroll
@@ -76,7 +78,7 @@ export function CryptRunView({
         />
       ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay, rolling });
       view = <>{menu ? <div className="crypt-autopsy-menu">{menu}</div> : null}{autopsy}</>;
-    } else if (evidenceStillOpen) {
+    } else if (escapeEvidence) {
       view = (
         <FinalDoor
           state={state}

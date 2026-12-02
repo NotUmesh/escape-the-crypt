@@ -7,20 +7,86 @@ import { AMBIENCE_CUES, SOUND_CUES } from './sound-cues';
 class Media extends EventTarget {
   static play = vi.fn<(source: string) => Promise<void>>();
   static pause = vi.fn();
+  static instances: Media[] = [];
   src = '';
   loop = false;
   volume = 1;
+  playedVolume: number | undefined;
+  constructor() {
+    super();
+    Media.instances.push(this);
+  }
   getAttribute(): string { return this.src; }
   removeAttribute(): void { this.src = ''; }
-  play(): Promise<void> { return Media.play(this.src); }
+  play(): Promise<void> { this.playedVolume = this.volume; return Media.play(this.src); }
   pause(): void { Media.pause(); }
   load(): void { /* Test media has no network. */ }
 }
 
 describe('sound foundations', () => {
   afterEach(() => {
+    vi.useRealTimers();
+    Media.instances = [];
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it('crossfades loops at manifest gains and pauses the retained loop while hidden', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({
+      version: 1, cues: { 'amb-title': { gain: 0.6 }, 'amb-desk': { gain: 0.4 } },
+    })));
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('Audio', Media);
+    Media.play.mockReset().mockResolvedValue(undefined);
+    Media.pause.mockClear();
+    const sound = createSoundEngine('/audio/', true);
+    try {
+      sound.setAmbience('amb-title');
+      sound.unlock();
+      await vi.waitFor(() => expect(Media.instances).toHaveLength(1));
+      const title = Media.instances[0]!;
+      sound.setAmbience(null);
+      sound.setAmbience('amb-desk');
+      await vi.waitFor(() => expect(Media.instances).toHaveLength(2));
+      const desk = Media.instances[1]!;
+      expect(desk.playedVolume).toBe(0);
+      expect(title.src).toContain('amb-title');
+      await vi.advanceTimersByTimeAsync(750);
+      expect(title.volume).toBeCloseTo(0.3, 1);
+      expect(desk.volume).toBeCloseTo(0.2, 1);
+      await vi.advanceTimersByTimeAsync(750);
+      expect(title.src).toBe('');
+      expect(desk.volume).toBe(0.4);
+      sound.setHidden(true);
+      expect(desk.src).toContain('amb-desk');
+      expect(Media.pause).toHaveBeenCalledTimes(2);
+      sound.setHidden(false);
+      expect(Media.play).toHaveBeenLastCalledWith('/audio/amb-desk.webm');
+      expect(Media.instances).toHaveLength(2);
+    } finally { sound.dispose(); }
+  });
+
+  it('drops repeated hover requests even after the first voice ends, but allows one after 250 ms', async () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ version: 1, cues: { 'ui-hover': {} } })));
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('Audio', Media);
+    Media.play.mockReset().mockResolvedValue(undefined);
+    const sound = createSoundEngine('/audio/', true);
+    try {
+      sound.unlock();
+      sound.play('ui-hover');
+      sound.play('ui-hover');
+      await vi.waitFor(() => expect(Media.instances).toHaveLength(1));
+      Media.instances[0]?.dispatchEvent(new Event('ended'));
+      clock.mockReturnValue(249);
+      sound.play('ui-hover');
+      clock.mockReturnValue(250);
+      sound.play('ui-hover');
+      await vi.waitFor(() => expect(Media.instances).toHaveLength(2));
+      expect(Media.play).toHaveBeenCalledTimes(2);
+    } finally { sound.dispose(); }
   });
 
   it('exports exactly the cue IDs and loop types from the sound contract', () => {

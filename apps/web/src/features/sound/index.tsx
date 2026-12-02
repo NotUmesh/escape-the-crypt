@@ -17,7 +17,7 @@ function readEnabled(): boolean {
 
 interface SoundControls {
   readonly play: (cue: SoundCue) => void;
-  readonly setAmbience: (cue: AmbienceCue | null) => void;
+  readonly claimAmbience: (cue: AmbienceCue, overlay: boolean) => () => void;
   readonly enabled: boolean;
   readonly setEnabled: (enabled: boolean) => void;
 }
@@ -27,12 +27,22 @@ const SoundContext = createContext<SoundControls | null>(null);
 export function SoundProvider({ children, baseUrl }: { readonly children: ReactNode; readonly baseUrl: string }): ReactNode {
   const [enabled, updateEnabled] = useState(readEnabled);
   const preference = useRef(enabled);
-  const ambience = useRef<AmbienceCue | null>(null);
+  const scenes = useRef(new Map<symbol, { cue: AmbienceCue; overlay: boolean }>());
   const engine = useRef<ReturnType<typeof createSoundEngine> | null>(null);
+  const syncAmbience = useCallback(() => {
+    let scene: { cue: AmbienceCue; overlay: boolean } | undefined;
+    for (const candidate of scenes.current.values()) {
+      if (!scene?.overlay || candidate.overlay) scene = candidate;
+    }
+    engine.current?.setAmbience(scene?.cue ?? null);
+  }, []);
   useEffect(() => {
     const sound = createSoundEngine(`${baseUrl}audio/`, preference.current);
     engine.current = sound;
-    sound.setAmbience(ambience.current);
+    const visibility = (): void => sound.setHidden(document.hidden);
+    visibility();
+    document.addEventListener('visibilitychange', visibility);
+    syncAmbience();
     const unlock = (event: MouseEvent): void => {
       if (!event.isTrusted) return;
       sound.unlock();
@@ -41,15 +51,21 @@ export function SoundProvider({ children, baseUrl }: { readonly children: ReactN
     document.addEventListener('click', unlock, true);
     return () => {
       document.removeEventListener('click', unlock, true);
+      document.removeEventListener('visibilitychange', visibility);
       engine.current = null;
       sound.dispose();
     };
-  }, [baseUrl]);
+  }, [baseUrl, syncAmbience]);
   const play = useCallback((cue: SoundCue) => engine.current?.play(cue), []);
-  const setAmbience = useCallback((cue: AmbienceCue | null) => {
-    ambience.current = cue;
-    engine.current?.setAmbience(cue);
-  }, []);
+  const claimAmbience = useCallback((cue: AmbienceCue, overlay: boolean) => {
+    const key = Symbol();
+    scenes.current.set(key, { cue, overlay });
+    syncAmbience();
+    return () => {
+      scenes.current.delete(key);
+      syncAmbience();
+    };
+  }, [syncAmbience]);
   const setEnabled = useCallback((value: boolean) => {
     preference.current = value;
     updateEnabled(value);
@@ -60,7 +76,7 @@ export function SoundProvider({ children, baseUrl }: { readonly children: ReactN
       // The preference still applies for this visit.
     }
   }, []);
-  return <SoundContext.Provider value={{ play, setAmbience, enabled, setEnabled }}>{children}</SoundContext.Provider>;
+  return <SoundContext.Provider value={{ play, claimAmbience, enabled, setEnabled }}>{children}</SoundContext.Provider>;
 }
 
 export function useSound(): SoundControls {
@@ -71,4 +87,9 @@ export function useSound(): SoundControls {
 
 export function useOptionalSound(): SoundControls | null {
   return useContext(SoundContext);
+}
+
+export function useSceneAmbience(cue: AmbienceCue | null, overlay = false): void {
+  const claim = useOptionalSound()?.claimAmbience;
+  useEffect(() => cue === null ? undefined : claim?.(cue, overlay), [claim, cue, overlay]);
 }

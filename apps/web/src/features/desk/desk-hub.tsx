@@ -1,9 +1,9 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 import { FRONT_OF_HOUSE_COPY, IMPORT_COPY, LANDING_COPY } from '@escape-the-crypt/core';
 import { useArtSet } from '../art-sets';
 import { getLoadedDesk } from '../art-sets/load-art-set';
-import { useOptionalSound } from '../sound';
+import { useOptionalSound, useSceneAmbience } from '../sound';
 import { BookStack } from './book-stack';
 import { StatusIcon } from './book-spine';
 import { DeskMenu } from './desk-menu';
@@ -40,12 +40,7 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
   const copy = FRONT_OF_HOUSE_COPY.hub;
   const top = useArtSet('desk-top') ?? getLoadedDesk();
   const sound = useOptionalSound();
-  const ambience = sound?.setAmbience;
-  useEffect(() => {
-    ambience?.('amb-desk');
-    return () => ambience?.(null);
-  }, [ambience]);
-  const lastHover = useRef(-Infinity);
+  useSceneAmbience('amb-desk');
   const [pick, setPick] = useState<{ key: string; importKey: string | undefined } | null>(null);
   const picked = pick?.importKey === selectKey ? pick?.key ?? selectKey : selectKey;
   const [panel, setPanel] = useState<DeskPanel | null>(null);
@@ -126,13 +121,10 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
           <h1 className="fh-title" ref={headingRef} tabIndex={-1}>{copy.title}</h1>
           <p>{copy.lede}</p>
         </header>
-        {desktop ? <DeskTopMenu desktop={desktop} busy={busy} onActivate={activate} onHover={() => {
-          const now = performance.now();
-          if (now - lastHover.current < 250) return;
-          lastHover.current = now;
-          sound?.play('ui-hover');
-        }} /> : <DeskMenu placement={placement} stage={stage} bringHref={bringHref} busy={busy}
-          onActivate={activate} onHover={setHovered} onFocus={setFocused} />}
+        {desktop ? <DeskTopMenu desktop={desktop} busy={busy} onActivate={activate} onHover={() => sound?.play('ui-hover')} />
+          : <DeskMenu placement={placement} stage={stage} bringHref={bringHref} busy={busy}
+              onActivate={activate} onHover={(prop) => { setHovered(prop); if (prop !== null) sound?.play('ui-hover'); }}
+              onFocus={setFocused} />}
         {panel === null ? announcer : (
           <dialog ref={dialog} className={`desk-hub__dialog fh-panel fh-panel--paper${panelArt ? ' desk-hub__dialog--illustrated' : ''}`}
             style={panelArt ? { '--desk-open-art': `url("${DESK_TOP_ART}/${panelArt}.webp")` } as CSSProperties : undefined}
