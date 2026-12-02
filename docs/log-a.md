@@ -14,3 +14,6 @@ Person A's log (see `docs/briefs/plan-nov29.md`). Person B logs crypt code and s
 
 ## 2026-12-01
 - **W5** Final-door stage, desktop: `art/final-door/desktop/background` (+ @2x), `seal-intact`, `seal-broken`, and `final-door/scene.json` (8 seals in reading order on the door, scale 0.42, `hauntLane`). Built as its own `FinalDoor` scene in the `.blend`. Web unit tests pass with the set in place.
+
+## 2026-12-02
+- Sealed lock layers (all 18, three rooms): the Blender renders had see-through bodies (up to 70% of the object). Fixed by placing a darkened, desaturated copy of each normal lock layer under its sealed render (script, outside Blender). Bodies are now solid; chains unchanged.
