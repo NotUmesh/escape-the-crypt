@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import { FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
+import { cardForSaved, sampleCardFor } from '../guide/crypt-card';
+import type { CryptCard } from '../guide/crypt-card';
+import { DescentGuide } from '../guide/descent-guide';
+import { SKIP_GUIDE_KEY, readFlag } from '../guide/guide-prefs';
 import type { Chunk } from '@escape-the-crypt/core';
 import type { CryptStartContext } from '../crypt/crypt-start-context';
 import { DigScreen } from '../dig/dig-screen';
@@ -113,7 +117,17 @@ export function FrontOfHouseStart({
     };
   }, [announce, onNotesGone]);
 
-  const { deps, onContinue, onStartAgain } = context;
+  const { deps, onContinue: continueRun, onStartAgain } = context;
+  // The guide comes before every descent unless the learner ticked it off. `start` runs on Begin.
+  const [pending, setPending] = useState<{ readonly card: CryptCard; readonly start: () => void } | null>(null);
+  const guarded = (card: CryptCard | null, start: () => void): void => {
+    if (card === null || readFlag(SKIP_GUIDE_KEY)) start();
+    else setPending({ card, start });
+  };
+  const playSample = (id: string | undefined, fromTop: boolean): void =>
+    guarded(sampleCardFor(id), () => context.playSample(id, fromTop ? 'desk-top' : undefined));
+  const onContinue = (restored: Parameters<typeof continueRun>[0], entrance?: 'desk-top'): void =>
+    guarded(cardForSaved(restored.crypt.manifest, restored.crypt.source), () => continueRun(restored, entrance));
   const announcer = <ShellAnnouncer message={message} />;
   const onEnter: NonNullable<React.ComponentProps<typeof DeskHub>['onEnter']> = async (fromTop) => {
     const found = await findResumable(factory);
@@ -121,8 +135,7 @@ export function FrontOfHouseStart({
     if (found.value === null) return { panel: 'samples' };
     const restored = await restoreRun(deps, found.value.runId);
     if (!restored.ok) return { panel: 'shelf', notice: restoreFailureText(restored.error.kind) };
-    if (fromTop) onContinue(restored.value, 'desk-top');
-    else onContinue(restored.value);
+    onContinue(restored.value, fromTop ? 'desk-top' : undefined);
     return null;
   };
   const renderBookActions = (entry: ShelfEntry): ReactNode =>
@@ -152,7 +165,7 @@ export function FrontOfHouseStart({
           shelf={shelf}
           samples={samples}
           bringHref={ingestHref}
-          onPlaySample={context.playSample}
+          onPlaySample={playSample}
           onEnter={onEnter}
           renderBookActions={renderBookActions}
           importSlot={<ImportCrypt deps={deps} onImported={onImported} announce={announce} inDeskPanel />}
@@ -186,7 +199,7 @@ export function FrontOfHouseStart({
           }
           actions={
             <StartActions
-              onEnter={() => context.playSample()}
+              onEnter={() => playSample(undefined, false)}
               generation={
                 context.canGenerate
                   ? {
@@ -210,6 +223,10 @@ export function FrontOfHouseStart({
           announce={announce}
         />
       ) : null}
+      {pending === null ? null : (
+        <DescentGuide cardLine={pending.card.line} usedTypes={pending.card.types}
+          onBegin={() => { const { start } = pending; setPending(null); start(); }} onBack={() => setPending(null)} />
+      )}
       {screen === 'hub' ? null : announcer}
     </>
   );

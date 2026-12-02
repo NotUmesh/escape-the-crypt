@@ -1,18 +1,18 @@
 import type { CSSProperties, FocusEvent, MouseEvent, ReactNode } from 'react';
-import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, IMPORT_COPY } from '@escape-the-crypt/core';
+import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, LETTER_COPY } from '@escape-the-crypt/core';
 import { ParchmentTag } from '../costume/ornaments';
 import { DESK_PROPS } from './desk-props';
 import type { DeskPlacement, DeskProp } from './desk-props';
 import { coverPoint } from './desk-scene-layout';
 import type { Point, Size } from './desk-scene-layout';
 
-export type DeskPanel = 'shelf' | 'samples' | 'import';
+export type DeskPanel = 'shelf' | 'samples' | 'import' | 'letter' | 'guide';
 
 const LABELS: Record<DeskProp, string> = {
   'notes-book': FRONT_OF_HOUSE_COPY.hub.bringNotes,
   'crypt-stack': FRONT_OF_HOUSE_COPY.hub.shelfTitle,
   'sample-chest': FRONT_OF_HOUSE_COPY.hub.samplesTitle,
-  'import-letter': IMPORT_COPY.button,
+  'import-letter': LETTER_COPY.unreadTag,
   'crypt-stairs': ENTER_CRYPT_LABEL,
 };
 
@@ -21,12 +21,13 @@ interface Props {
   readonly stage: Size;
   readonly bringHref: string;
   readonly busy: boolean;
+  readonly letterRead?: boolean;
   readonly onActivate: (prop: DeskProp, event: MouseEvent<HTMLButtonElement>) => void;
   readonly onHover: (prop: DeskProp | null) => void;
   readonly onFocus: (prop: DeskProp | null) => void;
 }
 
-export function DeskMenu({ placement, stage, bringHref, busy, onActivate, onHover, onFocus }: Props): ReactNode {
+export function DeskMenu({ placement, stage, bringHref, busy, letterRead = false, onActivate, onHover, onFocus }: Props): ReactNode {
   const mapped = placement !== null && stage.width >= 840 && stage.height >= 480 && stage.width / stage.height <= 2.4;
   function geometry(id: DeskProp): { style: CSSProperties; outline: ReactNode } | undefined {
     if (!mapped) return undefined;
@@ -62,7 +63,7 @@ export function DeskMenu({ placement, stage, bringHref, busy, onActivate, onHove
           onFocus: (event: FocusEvent<HTMLElement>) => onFocus(event.currentTarget.matches(':focus-visible') ? id : null),
           onBlur: () => onFocus(null),
         };
-        const contents = <>{layout?.outline}<ParchmentTag className="desk-menu__tag">{LABELS[id]}</ParchmentTag></>;
+        const contents = <>{layout?.outline}<ParchmentTag className="desk-menu__tag">{id === 'import-letter' && letterRead ? LETTER_COPY.readTag : LABELS[id]}</ParchmentTag></>;
         return id === 'notes-book' ? (
           <a key={id} {...props} href={bringHref}>{contents}</a>
         ) : (

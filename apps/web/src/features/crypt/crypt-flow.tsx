@@ -138,10 +138,10 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const onTakeOver = useCallback((): void => { void takeOver?.(); }, [takeOver]);
 
   const startSample = useCallback(
-    (sampleId?: string): void => {
+    (sampleId?: string, entrance?: 'desk-top'): void => {
       playRef.current = null;
       playedSample.current = sampleId;
-      beginDescent('clips');
+      beginDescent(entrance ?? 'clips', undefined, true);
       dispatch({ type: 'startRun' });
     },
     [dispatch, beginDescent],
@@ -267,7 +267,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
       />
       <LockAnnounceContext.Provider value={announceFromPanel}>
         <PlayMenuSlot.Provider value={renderStart !== undefined && phase === 'running'
-          ? <RunPlayMenu binding={binding} onReturn={autopsyRequested ? rollUp : () => afterSave(binding.saveProgress, leave)} /> : null}>
+          ? <RunPlayMenu binding={binding} onReturn={autopsyRequested ? rollUp : () => afterSave(binding.saveProgress, leave)} importDeps={deps} announce={announceFromPanel} /> : null}>
           <HauntChapter.Provider value={hosted ? chapterRun === (binding.runId ?? state?.manifestId) : null}>{view}</HauntChapter.Provider>
         </PlayMenuSlot.Provider>
       </LockAnnounceContext.Provider>
@@ -283,7 +283,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
           {phase === 'running' && state !== null && !autopsyRequested && <ChapterCards
             key={binding.runId ?? state.manifestId} state={state} announce={announceChapter} onWrongDismissed={finishWrongChapter}
             intro={binding.assets?.source !== 'notes' && binding.eventLog.at(-1)?.kind === 'RoomEntered' &&
-              descent.variant !== 'fade' && descent.variant !== 'desk-top'}
+              descent.variant !== 'fade' && (descent.variant !== 'desk-top' || descent.fresh)}
             paused={descent.variant !== null || overlayStatus !== null ||
               (state.status === 'escaped' && !escapeEvidenceDismissed && hasEscapeEvidence)} />}
         </DescentLayer>

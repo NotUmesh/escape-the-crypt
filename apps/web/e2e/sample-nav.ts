@@ -12,7 +12,7 @@ import {
 } from '@escape-the-crypt/core';
 import type { CryptManifest, LockType, SampleCryptResult, SampleQuestionsFile } from '@escape-the-crypt/core';
 import { SAMPLE_LIST } from '../src/features/desk/sample-list';
-import { openLockName, skipEndgameClip } from './crypt-helpers';
+import { openLockName, passGuide, skipEndgameClip } from './crypt-helpers';
 import { gotoDesk } from './desk-nav';
 import { tabTo } from './keyboard-answers';
 
@@ -66,6 +66,7 @@ export async function startSample(page: Page, id: string, mode: InputMode): Prom
   ]).get(id);
   if (description !== undefined) await expect(sample).toHaveAccessibleDescription(`· ${description}`);
   await press(page, sample, mode);
+  await passGuide(page);
   await page.locator('.room-screen, [data-testid="descent-gate"]').first().waitFor();
   const skip = button(page, FRONT_OF_HOUSE_COPY.descent.skip);
   if ((await skip.count()) > 0) await press(page, skip, mode);

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ENTER_CRYPT_LABEL, GENERATION_COPY, LANDING_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
+import { BRING_NOTES_COPY, GENERATION_COPY, LANDING_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
 import { useOptionalSound } from '../sound';
 import { GenerationNotice } from '../generate/generation-notice';
 import { isGenerating } from '../generate/generation-flow';
@@ -39,8 +39,8 @@ export function StartActions({ onEnter, generation }: StartActionsProps): ReactN
           </button>
         ) : null}
         {failed ? null : (
-          <button type="button" className={generation === undefined ? 'fh-button fh-button--primary' : 'fh-button'} onClick={onEnter}>
-            {ENTER_CRYPT_LABEL}
+          <button type="button" className="start-actions__link" onClick={onEnter}>
+            {BRING_NOTES_COPY.trySample}
           </button>
         )}
         {generation !== undefined && failed ? (

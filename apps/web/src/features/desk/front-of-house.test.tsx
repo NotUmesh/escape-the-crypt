@@ -5,7 +5,8 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ANNOUNCEMENT_COPY,
-  ENTER_CRYPT_LABEL,
+  BRING_NOTES_COPY,
+  STATIONS_GUIDE_COPY,
   FRONT_OF_HOUSE_COPY,
   GENERATION_COPY,
   buildHumanHeartSampleCrypt,
@@ -140,7 +141,8 @@ describe('FrontOfHouse', () => {
     it('plays over a newly started run: the room is inert until Skip, then focus goes into the room', async () => {
       show('ingest');
       await confirmNotes();
-      await clickButton(mount.container, ENTER_CRYPT_LABEL);
+      await clickButton(mount.container, BRING_NOTES_COPY.trySample);
+      await clickButton(mount.container, STATIONS_GUIDE_COPY.begin);
       const gate = mount.container.ownerDocument.querySelector('[data-testid="descent-gate"]');
       expect(gate).not.toBeNull();
       expect(mount.container.querySelector('.crypt-stage')?.hasAttribute('inert')).toBe(true);
@@ -158,7 +160,8 @@ describe('FrontOfHouse', () => {
       stubReducedMotion(true);
       show('ingest');
       await confirmNotes();
-      await clickButton(mount.container, ENTER_CRYPT_LABEL);
+      await clickButton(mount.container, BRING_NOTES_COPY.trySample);
+      await clickButton(mount.container, STATIONS_GUIDE_COPY.begin);
       await flush();
       expect(mount.container.querySelector('[data-testid="descent-gate"]')).toBeNull();
       expect(mount.container.querySelector('.crypt-stage')?.hasAttribute('inert')).toBe(false);
@@ -169,7 +172,8 @@ describe('FrontOfHouse', () => {
       stubReducedMotion(true);
       show('ingest');
       await confirmNotes();
-      await clickButton(mount.container, ENTER_CRYPT_LABEL);
+      await clickButton(mount.container, BRING_NOTES_COPY.trySample);
+      await clickButton(mount.container, STATIONS_GUIDE_COPY.begin);
       await flush();
       expect(mount.container.querySelectorAll('main')).toHaveLength(1);
     });

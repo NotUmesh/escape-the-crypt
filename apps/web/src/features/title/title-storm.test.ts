@@ -1,4 +1,4 @@
-﻿import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { startTitleStorm, STORM_EVENT_MS } from './title-storm';
 import type { TitleStormEvent } from './title-storm';
 

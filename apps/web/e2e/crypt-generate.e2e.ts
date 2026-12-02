@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+﻿import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { FINAL_DOOR_BUTTON_TEXT, GENERATION_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
+import { BRING_NOTES_COPY, FINAL_DOOR_BUTTON_TEXT, GENERATION_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { answerSlot, buildSampleCrypt, correctAnswerFor, roomOneSlots, skipDescent, skipEndgameClip, submitAnswer } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import type { FakeStep } from './fake-worker';
@@ -131,6 +131,6 @@ test('cancel: one DELETE for the job, then no request reaches the worker, and bo
   expect(deletes[0]?.headers['cookie']).toBeUndefined();
   await page.waitForTimeout(POLL_MS * 2 + 1000);
   expect(fake.seen.length).toBe(countAtCancel);
-  await expect(page.getByRole('button', { name: 'Enter the crypt' })).toBeVisible();
+  await expect(page.getByRole('button', { name: BRING_NOTES_COPY.trySample })).toBeVisible();
   await expect(page.getByRole('button', { name: GENERATION_COPY.generateButton })).toBeVisible();
 });

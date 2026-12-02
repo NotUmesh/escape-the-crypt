@@ -1,4 +1,4 @@
-/*
+﻿/*
  * The open book. This only places the existing ingest panels; their own styles still apply.
  * Lives outside features/ingest/ on purpose. Focus order matches the visual order: the left
  * page (paste, PDF) then the right page (page list, preview).
@@ -114,3 +114,19 @@
     grid-column: 2;
   }
 }
+
+.ingest-paste-example { justify-self: start; }
+:root button.start-actions__link {
+  min-width: 0;
+  padding: 0.25rem 0.1rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--spectre-300);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  box-shadow: none;
+  text-shadow: none;
+  filter: none;
+}
+:root button.start-actions__link:hover { color: var(--bone-50); }

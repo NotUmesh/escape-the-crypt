@@ -1,5 +1,5 @@
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
-import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, IMPORT_COPY } from '@escape-the-crypt/core';
+import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, LETTER_COPY } from '@escape-the-crypt/core';
 import { DESK_TOP_PROPS } from '../art-sets';
 import type { DeskTopScene } from '../art-sets';
 import { ParchmentTag } from '../costume/ornaments';
@@ -16,17 +16,20 @@ const labels = {
   'notes-book': FRONT_OF_HOUSE_COPY.hub.bringNotes,
   'crypt-stack': FRONT_OF_HOUSE_COPY.hub.shelfTitle,
   'sample-chest': FRONT_OF_HOUSE_COPY.hub.samplesTitle,
-  'import-letter': IMPORT_COPY.button,
 };
+/** Where the wax seal is drawn in `prop-import-letter.webp`, as fractions of the 1920x1080 scene. */
+const SEAL = { x: 0.677, y: 0.292, w: 0.047 };
 
 interface DeskTopProps {
   readonly desktop: DeskTop;
   readonly busy: boolean;
+  /** True once the letter has been read: the seal then shows broken. */
+  readonly letterRead: boolean;
   readonly onActivate: (prop: typeof DESK_TOP_PROPS[number] | 'crypt-stairs', event: MouseEvent<HTMLButtonElement>) => void;
   readonly onHover: () => void;
 }
 
-export function DeskTopMenu({ desktop, busy, onActivate, onHover }: DeskTopProps): ReactNode {
+export function DeskTopMenu({ desktop, busy, letterRead, onActivate, onHover }: DeskTopProps): ReactNode {
   return (
     <nav className="desk-top" aria-label={FRONT_OF_HOUSE_COPY.hub.menuLabel} data-testid="desk-top">
       <img className="desk-top__layer" src={`${DESK_TOP_ART}/background.webp`}
@@ -48,9 +51,13 @@ export function DeskTopMenu({ desktop, busy, onActivate, onHover }: DeskTopProps
             <button type="button" className="desk-top__target" data-prop={id} aria-haspopup={id === 'notes-book' ? undefined : 'dialog'}
               style={deskArea({ x, y, w, h })} onPointerEnter={onHover} onClick={(event) => onActivate(id, event)}>
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points={points} /></svg>
+              {id === 'import-letter' ? <span className={`desk-top__seal${letterRead ? ' desk-top__seal--broken' : ' desk-top__seal--unread'}`}
+                data-testid="letter-seal" data-read={letterRead} aria-hidden="true" style={{
+                  left: `${100 * (SEAL.x - x) / w}%`, top: `${100 * (SEAL.y - y) / h}%`, width: `${100 * SEAL.w / w}%`,
+                }} /> : null}
               <span className="desk-top__tag" style={{
                 left: `${100 * (tag.x - x) / w}%`, top: `${100 * (tag.y - y) / h}%`, rotate: `${tag.rotate}deg`,
-              }}><ParchmentTag className="desk-menu__tag">{labels[id]}</ParchmentTag></span>
+              }}><ParchmentTag className="desk-menu__tag">{id === 'import-letter' ? (letterRead ? LETTER_COPY.readTag : LETTER_COPY.unreadTag) : labels[id]}</ParchmentTag></span>
             </button>
           </div>
         );

@@ -1,0 +1,35 @@
+.letter-spread {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: clamp(0.75rem, 3vh, 2.5rem) clamp(0.75rem, 4vw, 4rem);
+  border: 0;
+  background: var(--stone-950) var(--letter-art, none) center / cover no-repeat;
+  color: var(--ink-900);
+}
+.letter-spread[open] { display: grid; }
+.letter-spread::backdrop { background: var(--stone-950); }
+.letter-spread__pages {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(0.5rem, 2vw, 1.5rem);
+  min-height: 0;
+}
+.letter-spread__page {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: auto;
+  background: var(--parchment-100);
+  border: 1px solid var(--paper-edge);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--stone-950) 60%, transparent);
+}
+.letter-spread__page--left { display: grid; align-content: start; gap: 0.75rem; padding: 1.25rem 1.5rem; }
+.letter-spread__page--left h2 { margin: 0; font: 700 1.5rem / 1.2 var(--font-title); }
+.letter-spread__page--left h2:focus-visible { outline: var(--focus-ring-on-light, 2px solid var(--ink-900)); outline-offset: 3px; }
+.letter-spread__page--left p, .letter-spread__page--left ul { margin: 0; }
+.letter-spread__page--left ul { padding-inline-start: 1.25rem; display: grid; gap: 0.35rem; }
+.letter-spread__page--left button { justify-self: start; }
+.letter-spread__page--right .stations-guide { min-height: 100%; border: 0; }

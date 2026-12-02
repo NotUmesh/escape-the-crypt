@@ -2,8 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Browser, Page, TestInfo } from '@playwright/test';
-import { FRONT_OF_HOUSE_COPY, GENERATION_COPY, IMPORT_COPY, ROOM_PLAY_LABELS, renderError } from '@escape-the-crypt/core';
-import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, roomOneSlots, skipDescent } from './crypt-helpers';
+import { FRONT_OF_HOUSE_COPY, GENERATION_COPY, IMPORT_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, renderError } from '@escape-the-crypt/core';
+import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots, skipDescent } from './crypt-helpers';
 import { gotoDesk } from './desk-nav';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import { buildSample, skipLock, startSample } from './sample-nav';
@@ -72,6 +72,8 @@ const modal = (page: Page) => page.getByRole('dialog');
 async function openImport(page: Page): Promise<void> {
   if (await page.getByTestId('import-crypt').count()) return;
   if (await modal(page).count()) await modal(page).getByRole('button', { name: FRONT_OF_HOUSE_COPY.bring.back }).click();
+  // Import lives in the Menu now, not on the desk.
+  await page.getByRole('button', { name: ROOM_SHELL_COPY.menu, exact: true }).click();
   await page.getByRole('button', { name: IMPORT_COPY.button, exact: true }).click();
 }
 async function openShelf(page: Page): Promise<void> {
@@ -112,6 +114,7 @@ test.describe('import a crypt', () => {
     expect(await other.locator('[aria-live]').count()).toBe(1);
 
     await other.getByRole('button', { name: 'Continue your crypt', exact: true }).click();
+    await passGuide(other);
     await other.locator('.room-screen__lock-button[data-status="solved"]').first().waitFor();
     await other.context().close();
   });
@@ -137,6 +140,7 @@ test.describe('import a crypt', () => {
     await openShelf(other);
     await other.getByTestId('book-card').waitFor();
     await other.getByRole('button', { name: 'Continue your crypt', exact: true }).click();
+    await passGuide(other);
     // The restored room is the printing press's, with the lock settled as it was.
     await other.locator('.room-screen__lock-button[data-status="settled"]').first().waitFor();
     expect(await other.locator('.room-screen__lock-button').count()).toBe(press.manifest.rooms[0]?.lockSlots.length);
@@ -168,6 +172,7 @@ test.describe('import a crypt', () => {
     await openShelf(other);
     await other.getByTestId('book-card').waitFor();
     await other.getByRole('button', { name: 'Continue your crypt', exact: true }).click();
+    await passGuide(other);
     await other.locator('.room-screen__lock-button[data-status="solved"]').first().waitFor();
     // Reading a file and resuming it asks nothing of the worker or anyone else.
     const origin = new URL(other.url()).origin;

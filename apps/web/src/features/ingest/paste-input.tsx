@@ -1,4 +1,4 @@
-import { INGEST_UI_COPY, countWords } from '@escape-the-crypt/core';
+import { BRING_NOTES_COPY, INGEST_UI_COPY, countWords } from '@escape-the-crypt/core';
 import { useId } from 'react';
 import './ingest-controls.css';
 import './paste-input.css';
@@ -8,10 +8,12 @@ export interface PasteInputProps {
   readonly onChange: (text: string) => void;
   /** Problem message from the state machine (for example the word-limit message), or ''. */
   readonly errorMessage: string;
+  /** When set and the box is empty, a plaque offers example notes. */
+  readonly onUseExample?: () => void;
 }
 
 /** A labelled textarea with a word counter (1.1, 1.3). */
-export function PasteInput({ value, onChange, errorMessage }: PasteInputProps): React.JSX.Element {
+export function PasteInput({ value, onChange, errorMessage, onUseExample }: PasteInputProps): React.JSX.Element {
   const id = useId();
   const hintId = `${id}-hint`;
   const counterId = `${id}-counter`;
@@ -31,6 +33,12 @@ export function PasteInput({ value, onChange, errorMessage }: PasteInputProps): 
         aria-invalid={errorMessage === '' ? undefined : true}
         onChange={(e) => onChange(e.target.value)}
       />
+      {onUseExample !== undefined && value === '' ? (
+        <button type="button" className="fh-button ingest-paste-example" onClick={() => {
+          onUseExample();
+          document.getElementById(id)?.focus();
+        }}>{BRING_NOTES_COPY.useExample}</button>
+      ) : null}
       <p className="ingest-paste-counter" id={counterId}>
         {INGEST_UI_COPY.wordCounter(countWords(value))}
       </p>

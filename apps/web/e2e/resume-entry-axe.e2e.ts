@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { FRONT_OF_HOUSE_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
-import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, roomOneSlots } from './crypt-helpers';
+import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots } from './crypt-helpers';
 
 // Requirements 10.8 and 12.13: the resume entry has no axe violations, both buttons are at least
 // 44 by 44 px, Tab reaches both, and Enter on "Continue your crypt" restores the run.
@@ -62,6 +62,7 @@ test('resume entry: no axe violations, 44 by 44 px targets, keyboard reachable',
   await page.keyboard.press('Shift+Tab');
   expect(await continueButton.evaluate((el) => el === document.activeElement)).toBe(true);
   await page.keyboard.press('Enter');
+  await passGuide(page);
   await page.locator('.room-screen').waitFor();
   await page.locator('.room-screen__lock-button[data-status="solved"]').first().waitFor();
 });

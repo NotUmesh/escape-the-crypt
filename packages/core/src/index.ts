@@ -238,6 +238,17 @@ export type { CursedObjectDraft } from './locks/interaction/cursed-object-intera
 export { DIG_STAGE_IDS, FRONT_OF_HOUSE_COPY, formatElapsed, formatShelfDate } from './copy-front-of-house';
 export type { DigStageId } from './copy-front-of-house';
 export { LANDING_COPY } from './copy-landing';
+export {
+  BRING_NOTES_COPY,
+  EXAMPLE_NOTES,
+  LETTER_COPY,
+  STATIONS_GUIDE_COPY,
+  STATION_COPY,
+  STATION_ORDER,
+  sampleCardLine,
+  sampleScrollTag,
+  type StationCopy,
+} from './copy-stations';
 export { AUTOPSY_SCROLL_COPY } from './copy-autopsy-scroll';
 export { GENERIC_CRYPT_NAME, SHARE_COPY, SHARE_URL, ghostPhrase } from './copy-share';
 export { JUDGE_ACCESS_COPY, JUDGE_ACCESS_DENIED_COPY } from './copy-judge';

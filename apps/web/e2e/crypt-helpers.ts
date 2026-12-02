@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
-  ENTER_CRYPT_LABEL,
+  BRING_NOTES_COPY,
+  STATIONS_GUIDE_COPY,
   FRONT_OF_HOUSE_COPY,
   LOCK_OBJECT_NAMES,
   ROOM_PLAY_LABELS,
@@ -80,6 +81,7 @@ export function openLockName(stationType: LockType): string {
  * it only waits for the room.
  */
 export async function skipDescent(page: Page): Promise<void> {
+  await passGuide(page);
   await page.locator('.room-screen, [data-testid="descent-gate"]').first().waitFor();
   const skip = page.getByRole('button', { name: FRONT_OF_HOUSE_COPY.descent.skip, exact: true });
   if ((await skip.count()) > 0) await skip.click();
@@ -89,6 +91,12 @@ export async function skipDescent(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
 }
 
+/** Presses Begin when the stations guide comes before the descent. The tick may already skip it. */
+export async function passGuide(page: Page): Promise<void> {
+  await page.locator('.room-screen, [data-testid="descent-gate"], [data-testid="stations-guide"]').first().waitFor();
+  const begin = page.getByRole('button', { name: STATIONS_GUIDE_COPY.begin, exact: true });
+  if (await begin.isVisible()) await begin.click();
+}
 export async function skipEndgameClip(page: Page): Promise<void> {
   const gate = page.getByTestId('descent-gate');
   if ((await gate.count()) > 0) await page.keyboard.press('Escape');
@@ -100,7 +108,7 @@ export async function enterCrypt(page: Page): Promise<void> {
   await page.goto('/ingest');
   await page.locator('.ingest-paste textarea').fill(NOTES_TEXT);
   await page.getByRole('button', { name: 'Confirm notes' }).click();
-  await page.getByRole('button', { name: ENTER_CRYPT_LABEL }).click();
+  await page.getByRole('button', { name: BRING_NOTES_COPY.trySample }).click();
   await skipDescent(page);
   await page.locator('.room-screen').waitFor();
   // The lock buttons appear once the Scene_File has loaded (or failed to); wait for them so callers never read an empty room.

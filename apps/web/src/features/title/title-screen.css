@@ -49,6 +49,7 @@
   margin: 0;
   padding: 0.5rem 1rem;
   max-width: 40rem;
+  text-wrap: balance;
   background: color-mix(in srgb, var(--stone-950) 85%, transparent);
   color: var(--bone-50);
   font-size: 1.125rem;

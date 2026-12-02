@@ -3,6 +3,7 @@ import {
   errorMessage,
   makeNotesRecord,
   ANNOUNCEMENT_COPY,
+  EXAMPLE_NOTES,
 } from '@escape-the-crypt/core';
 import type { Chunk } from '@escape-the-crypt/core';
 import { useEffect, useRef, useState } from 'react';
@@ -169,11 +170,12 @@ export function IngestFlow({ store, onConfirmed, createClient, announcement = ''
   const problem = state.error === null ? '' : errorMessage(state.error);
   const confirmed = state.status === 'confirmed';
 
-  const left = (
+  const left = <PrivacyNotice />;
+  const pasteAndPdf = (
     <>
-      <PrivacyNotice />
       {!confirmed && <>
-        <PasteInput value={pasteText} onChange={onPasteChanged} errorMessage={source === 'paste' ? problem : ''} />
+        <PasteInput value={pasteText} onChange={onPasteChanged} errorMessage={source === 'paste' ? problem : ''}
+          onUseExample={renderPages === undefined ? undefined : () => onPasteChanged(EXAMPLE_NOTES)} />
         <PdfPicker
           status={state.status}
           pageCount={state.pageCount}
@@ -208,6 +210,7 @@ export function IngestFlow({ store, onConfirmed, createClient, announcement = ''
     </section>
   ) : (
     <>
+      {pasteAndPdf}
       <PageList units={state.units} onRemove={(unitId) => send({ type: 'PAGE_REMOVED', unitId })} />
       {state.status === 'preview' ? (
         <PreviewEditor

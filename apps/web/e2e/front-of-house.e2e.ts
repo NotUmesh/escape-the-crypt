@@ -1,16 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, GENERATION_COPY, ROOM_PLAY_LABELS, SHARE_COPY } from '@escape-the-crypt/core';
+import { BRING_NOTES_COPY, ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, GENERATION_COPY, ROOM_PLAY_LABELS, SHARE_COPY } from '@escape-the-crypt/core';
 import {
-  NOTES_TEXT,
-  answerSlot,
-  buildSampleCrypt,
-  correctAnswerFor,
-  enterCrypt,
-  roomOneSlots,
-  skipDescent,
-  submitAnswer,
+  NOTES_TEXT, answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots, skipDescent, submitAnswer,
 } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import { gotoDesk } from './desk-nav';
@@ -204,7 +197,8 @@ test.describe('the dig', () => {
 test.describe('the descent', () => {
   test('plays over a newly started crypt: Skip has focus, the room is inert until it goes, axe clean', async ({ page }) => {
     await confirmNotes(page, NOTES_TEXT);
-    await page.getByRole('button', { name: ENTER_CRYPT_LABEL }).click();
+    await page.getByRole('button', { name: BRING_NOTES_COPY.trySample }).click();
+    await passGuide(page);
     const gate = page.getByTestId('descent-gate');
     await gate.waitFor();
     const skip = page.getByRole('button', { name: FRONT_OF_HOUSE_COPY.descent.skip, exact: true });
@@ -223,7 +217,8 @@ test.describe('the descent', () => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
     await confirmNotes(page, NOTES_TEXT);
-    await page.getByRole('button', { name: ENTER_CRYPT_LABEL }).click();
+    await page.getByRole('button', { name: BRING_NOTES_COPY.trySample }).click();
+    await passGuide(page);
     await page.locator('.room-screen__lock-button').first().waitFor();
     await expect(page.getByTestId('descent-gate')).toHaveCount(0);
     await expect(page.locator('.crypt-stage')).not.toHaveAttribute('inert', /.*/);
@@ -238,6 +233,7 @@ test.describe('the descent', () => {
     await page.getByRole('button', { name: ROOM_PLAY_LABELS.continue, exact: true }).click();
     await page.goto('/');
     await page.getByTestId('desk-top').getByRole('button', { name: ENTER_CRYPT_LABEL, exact: true }).click();
+    await passGuide(page);
     const gate = page.getByTestId('descent-gate');
     const video = gate.locator('video');
     await expect(video.locator('source').first()).toHaveAttribute('src', /desk-top-tilt\.webm$/);

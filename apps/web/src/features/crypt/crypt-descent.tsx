@@ -41,7 +41,9 @@ function focusDestination(variant: DescentVariant): () => void {
 
 export interface Descent {
   readonly variant: DescentVariant | null;
-  readonly begin: (variant: DescentVariant, then?: DescentVariant) => void;
+  /** `fresh` marks a run started new, not restored; such a run gets its opening chapter even from the desk. */
+  readonly begin: (variant: DescentVariant, then?: DescentVariant, fresh?: boolean) => void;
+  readonly fresh: boolean;
   readonly end: () => void;
 }
 
@@ -50,9 +52,11 @@ export function useDescent(enabled: boolean): Descent {
   const [variant, setVariant] = useState<DescentVariant | null>(null);
   const focusAfter = useRef<DescentVariant | null>(null);
   const following = useRef<DescentVariant | null>(null);
+  const fresh = useRef(false);
   const begin = useCallback(
-    (next: DescentVariant, then?: DescentVariant): void => {
+    (next: DescentVariant, then?: DescentVariant, isFresh = false): void => {
       if (!enabled) return;
+      fresh.current = isFresh;
       following.current = then ?? null;
       setVariant(next);
     },
@@ -70,7 +74,7 @@ export function useDescent(enabled: boolean): Descent {
     focusAfter.current = null;
     return focusDestination(destination);
   }, [variant]);
-  return { variant, begin, end };
+  return { variant, begin, end, fresh: fresh.current };
 }
 
 export interface DescentLayerProps {

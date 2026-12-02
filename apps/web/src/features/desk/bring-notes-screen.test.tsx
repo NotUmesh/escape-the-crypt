@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ENTER_CRYPT_LABEL, GENERATION_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
+import { BRING_NOTES_COPY, GENERATION_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
 import type { GenerationState } from '../generate/generation-flow';
 import { useMount } from '../../test-support/flow-dom';
 import { BringNotesScreen } from './bring-notes-screen';
@@ -94,7 +94,7 @@ describe('StartActions', () => {
   it('offers only the sample start, with its line, when no worker is configured', () => {
     const enter = vi.fn();
     mount.render(<StartActions onEnter={enter} />);
-    expect(names(mount.container)).toEqual([ENTER_CRYPT_LABEL]);
+    expect(names(mount.container)).toEqual([BRING_NOTES_COPY.trySample]);
     expect(mount.container.textContent).toContain(SAMPLE_CRYPT_LINE);
     act(() => (mount.container.querySelector('button') as HTMLButtonElement).click());
     expect(enter).toHaveBeenCalledTimes(1);
@@ -103,7 +103,7 @@ describe('StartActions', () => {
   it('offers Generate and the sample start when a worker is configured and idle', () => {
     const onGenerate = vi.fn();
     mount.render(<StartActions onEnter={noop} generation={generation({ status: 'idle' }, { onGenerate })} />);
-    expect(names(mount.container)).toEqual([GENERATION_COPY.generateButton, ENTER_CRYPT_LABEL]);
+    expect(names(mount.container)).toEqual([GENERATION_COPY.generateButton, BRING_NOTES_COPY.trySample]);
     act(() => (mount.container.querySelector('button') as HTMLButtonElement).click());
     expect(onGenerate).toHaveBeenCalledTimes(1);
   });
@@ -116,7 +116,7 @@ describe('StartActions', () => {
   it('shows the stopped message with both buttons back after a cancel', () => {
     mount.render(<StartActions onEnter={noop} generation={generation({ status: 'cancelled' })} />);
     expect(mount.container.querySelector('[data-testid="generation-cancelled"]')?.textContent).toBe(GENERATION_COPY.cancelled);
-    expect(names(mount.container)).toEqual([GENERATION_COPY.generateButton, ENTER_CRYPT_LABEL]);
+    expect(names(mount.container)).toEqual([GENERATION_COPY.generateButton, BRING_NOTES_COPY.trySample]);
   });
 
   it('shows the failure, a way to try again and the sample offer, but not the sample start', () => {

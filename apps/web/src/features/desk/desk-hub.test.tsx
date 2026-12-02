@@ -1,4 +1,4 @@
-import { act } from 'react';
+﻿import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMount } from '../../test-support/flow-dom';
 import { DeskHub } from './desk-hub';
@@ -65,7 +65,7 @@ describe('DeskHub', () => {
     for (const button of buttons) expect(button.textContent).toContain('Sample crypt');
     expect(text(mount.container)).not.toMatch(/human-reviewed/i);
     act(() => buttons[1]?.click());
-    expect(played).toHaveBeenCalledExactlyOnceWith('https');
+    expect(played).toHaveBeenCalledExactlyOnceWith('https', false);
   });
 
   it('opens the same sample panel from the stairs and returns focus on close', async () => {
@@ -108,7 +108,7 @@ describe('DeskHub', () => {
     for (const picture of pictures) expect(picture.getAttribute('alt')).toBe('');
   });
 
-  it('selects another book on click and asks the host for that book’s actions', () => {
+  it('selects another book on click and asks the host for that bookâ€™s actions', () => {
     const actions = vi.fn((e: ShelfEntry) => <button type="button">{`act ${e.manifestId}`}</button>);
     mount.render(hub([entry(0), entry(1)], { renderBookActions: actions }));
     open(mount.container, 'crypt-stack');

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { FRONT_OF_HOUSE_COPY, IMPORT_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
+import { FRONT_OF_HOUSE_COPY, LETTER_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
 import { gotoDesk } from './desk-nav';
 import { openAutopsy, skipRooms, skipSealsToEscape } from './haunting-flows';
 import { tabTo } from './keyboard-answers';
@@ -16,17 +16,17 @@ test('a missing illustrated chest leaves the top-down desk and the parchment sam
   await expect(shelf.getByRole('button')).toHaveCount(3);
 });
 
-test('the letter places the import flow on its page and Escape returns focus', async ({ page }) => {
+test('the letter opens as a spread with the note and the guide, and Escape folds it and returns focus', async ({ page }) => {
   await gotoDesk(page);
-  const letter = page.getByTestId('desk-top').getByRole('button', { name: IMPORT_COPY.button });
+  const letter = page.getByTestId('desk-top').getByRole('button', { name: LETTER_COPY.unreadTag });
   await tabTo(page, letter);
   await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: IMPORT_COPY.button });
-  await dialog.locator('.desk-hub__letter-page').getByRole('button', { name: IMPORT_COPY.chooseFile }).waitFor();
+  const dialog = page.getByRole('dialog', { name: LETTER_COPY.heading });
+  await dialog.getByTestId('stations-guide').waitFor();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations).toEqual([]);
   await page.keyboard.press('Escape');
-  await expect(letter).toBeFocused();
+  await expect(page.locator('[data-prop="import-letter"]')).toBeFocused();
 });
 
 test('a finished saved book reopens the existing Autopsy without replaying', async ({ page }) => {

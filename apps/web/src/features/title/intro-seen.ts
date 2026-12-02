@@ -1,4 +1,4 @@
-﻿const KEY = 'escape-the-crypt:desk-reached';
+const KEY = 'escape-the-crypt:desk-reached';
 
 /**
  * The title plays on every page load, including a reload or a new tab. Coming back to the desk inside

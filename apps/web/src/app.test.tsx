@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
-import { buildHumanHeartSampleCrypt, ENTER_CRYPT_LABEL, GENERATION_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BRING_NOTES_COPY, buildHumanHeartSampleCrypt, GENERATION_COPY, SAMPLE_CRYPT_LINE } from '@escape-the-crypt/core';
 import type { HumanHeartQuestionsFile, NotesRecord, SampleCryptResult } from '@escape-the-crypt/core';
 import { IngestScreen } from './app';
+import { SKIP_GUIDE_KEY } from './features/guide/guide-prefs';
 import { createMemoryStore } from './features/ingest/notes-store-memory';
 import { useRoomBinding } from './state/room-binding';
 import { fakeWorker } from './test-support/fake-worker-client';
@@ -32,13 +33,16 @@ function screen(store = createMemoryStore()) {
   return <IngestScreen store={store} useBinding={useBinding} />;
 }
 
-describe('IngestScreen: Enter the crypt', () => {
+describe('IngestScreen: Try a sample instead', () => {
   const mount = useMount();
+  // The stations guide has its own tests; here the learner has ticked it off.
+  beforeEach(() => localStorage.setItem(SKIP_GUIDE_KEY, '1'));
+  afterEach(() => localStorage.clear());
 
   it('shows neither the button nor the line before notes are confirmed', () => {
     mount.render(screen());
     typeNotes(mount.container, PROSE);
-    expect(mount.container.textContent).not.toContain(ENTER_CRYPT_LABEL);
+    expect(mount.container.textContent).not.toContain(BRING_NOTES_COPY.trySample);
     expect(mount.container.textContent).not.toContain(SAMPLE_CRYPT_LINE);
   });
 
@@ -48,7 +52,7 @@ describe('IngestScreen: Enter the crypt', () => {
     await clickButton(mount.container, 'Confirm notes');
     const actions = mount.container.querySelector('[data-testid="start-actions"]');
     expect(actions?.textContent).toContain(SAMPLE_CRYPT_LINE);
-    expect(actions?.querySelector('button')?.textContent).toBe(ENTER_CRYPT_LABEL);
+    expect(actions?.querySelector('button')?.textContent).toBe(BRING_NOTES_COPY.trySample);
     expect(actions?.querySelectorAll('button')).toHaveLength(1);
   });
 
@@ -64,7 +68,7 @@ describe('IngestScreen: Enter the crypt', () => {
     typeNotes(mount.container, PROSE);
     await clickButton(mount.container, 'Confirm notes');
     const before = JSON.stringify(saved);
-    await clickButton(mount.container, ENTER_CRYPT_LABEL);
+    await clickButton(mount.container, BRING_NOTES_COPY.trySample);
     expect(mount.container.querySelector('.room-screen')).not.toBeNull();
     expect(saved).toHaveLength(1);
     expect(JSON.stringify(saved)).toBe(before);
@@ -76,12 +80,12 @@ describe('IngestScreen: Enter the crypt', () => {
     mount.render(screen(store));
     typeNotes(mount.container, PROSE);
     await clickButton(mount.container, 'Confirm notes');
-    await clickButton(mount.container, ENTER_CRYPT_LABEL);
+    await clickButton(mount.container, BRING_NOTES_COPY.trySample);
     mount.render(null);
     mount.render(screen(store));
     expect(mount.container.querySelector('.room-screen')).toBeNull();
     expect(mount.container.querySelector('[data-testid="start-actions"]')).toBeNull();
-    expect(mount.container.textContent).not.toContain(ENTER_CRYPT_LABEL);
+    expect(mount.container.textContent).not.toContain(BRING_NOTES_COPY.trySample);
     expect(mount.container.querySelector('.ingest-paste textarea')).not.toBeNull();
   });
 });

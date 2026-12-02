@@ -17,7 +17,7 @@ export interface CryptStartContext {
   readonly onGenerate: () => void;
   readonly onCancelGeneration: () => void;
   /** Starts the bundled sample crypt. The id names which sample the learner picked. */
-  readonly playSample: (sampleId?: string) => void;
+  readonly playSample: (sampleId?: string, entrance?: 'desk-top') => void;
   readonly deps: RestoreDeps;
   /** Shelf continuation is a short fade; the top-down desk arrow can use its camera move. */
   readonly onContinue: (restored: RestoredRun, entrance?: 'desk-top') => void;

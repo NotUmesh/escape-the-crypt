@@ -1,0 +1,11 @@
+.modal-sheet {
+  box-sizing: border-box;
+  width: min(60rem, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--paper-edge);
+  background: var(--parchment-100);
+  color: var(--ink-900);
+}
+.modal-sheet::backdrop { background: color-mix(in srgb, var(--stone-950) 80%, transparent); }

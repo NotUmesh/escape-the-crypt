@@ -34,3 +34,6 @@
   z-index: 25;
   padding: 0.75rem 1rem 0;
 }
+.play-menu__sheet-actions, .play-menu__sheet-body { padding: 0 1.25rem 1rem; background: var(--parchment-100); }
+.play-menu__sheet-body { display: grid; gap: 0.75rem; padding-block: 1rem; justify-items: start; }
+.play-menu__sheet-body h2 { margin: 0; font: 700 1.5rem / 1.2 var(--font-title); }

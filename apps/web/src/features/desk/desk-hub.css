@@ -197,3 +197,8 @@
     stroke: Highlight;
   }
 }
+
+.desk-hub__menu { position: absolute; top: 1rem; right: 1rem; z-index: 6; }
+.desk-hub__sheet-actions { padding: 0 1.25rem 1rem; background: var(--parchment-100); }
+.desk-hub__import-plaque { justify-self: start; }
+.desk-hub { position: relative; }

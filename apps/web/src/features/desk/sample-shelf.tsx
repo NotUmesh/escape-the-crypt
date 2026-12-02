@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { ENTER_CRYPT_LABEL, RUN_SETUP_COPY, SAMPLE_CRYPT_LABEL, SAMPLE_LENGTHS, isSampleId } from '@escape-the-crypt/core';
+import { ENTER_CRYPT_LABEL, RUN_SETUP_COPY, SAMPLE_CRYPT_LABEL, SAMPLE_LENGTHS, isSampleId, sampleScrollTag } from '@escape-the-crypt/core';
 import type { SampleEntry } from './shelf-entry';
 import { ParchmentTag } from '../costume/ornaments';
 import type { DeskTop } from './desk-top';
@@ -28,7 +28,9 @@ export function SampleShelf({ samples, onPlay, scrolls }: SampleShelfProps): Rea
             left: `${scroll.x * 100}%`, top: `${scroll.y * 100}%`, rotate: `${scroll.rotate}deg`,
           }}>
             <button type="button" className="fh-button sample-shelf__button" aria-describedby={descriptionId} onClick={() => onPlay(sample.id)}>
-              <span>{`${ENTER_CRYPT_LABEL}: ${sample.title}`}</span>
+              <span className={scroll !== undefined && length !== undefined ? 'sample-shelf__name--hidden' : undefined}>{`${ENTER_CRYPT_LABEL}: ${sample.title}`}</span>
+              {scroll !== undefined && length !== undefined
+                ? <span className="sample-shelf__tag" aria-hidden="true">{sampleScrollTag(sample.title, length.label)}</span> : null}
               <ParchmentTag className="sample-shelf__label">
                 {SAMPLE_CRYPT_LABEL}
                 {length === undefined ? null : <span id={descriptionId} aria-hidden="true">{` · ${length.label} (${length.detail})`}</span>}

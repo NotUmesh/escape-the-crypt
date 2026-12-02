@@ -1,4 +1,4 @@
-﻿import type { SoundCue } from '../sound';
+import type { SoundCue } from '../sound';
 
 const FIRST_EVENT_MS = 1_500;
 const MIN_GAP_MS = 5_000;
