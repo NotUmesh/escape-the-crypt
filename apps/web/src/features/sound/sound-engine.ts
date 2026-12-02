@@ -19,7 +19,6 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
   const active = new Map<SoundCue, Playback>();
   let manifest: ReturnType<typeof readAudioManifest> | undefined;
   let context: AudioContext | null = null;
-  let ready: Promise<void> | undefined;
   let unlocked = false;
   let enabled = initiallyEnabled;
   let hidden = false;
@@ -86,8 +85,6 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
         if (loop && ambience === cue) mix();
         return;
       }
-      await ready;
-      if (voice.controller.signal.aborted) return;
       voice.volume = volume;
       const started = await playVoice(context, audioSources(base, cue), volume * voice.level, loop, voice.controller.signal, done);
       if (started === null) {
@@ -109,7 +106,8 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
       if (typeof AudioContext !== 'undefined') {
         try {
           context = new AudioContext();
-          ready = context.resume().catch(() => undefined);
+          // A suspended context can leave resume pending. playVoice uses HTML audio until it is running.
+          void context.resume().catch(() => undefined);
         } catch {
           // Browsers without usable Web Audio play through HTML audio.
         }
@@ -139,7 +137,7 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
         }
         if (context !== null) void context.suspend().catch(() => undefined);
       } else {
-        if (context !== null) ready = context.resume().catch(() => undefined);
+        if (context !== null) void context.resume().catch(() => undefined);
         if (ambience !== null) {
           active.get(ambience)?.voice?.setPaused?.(false);
           play(ambience, true);

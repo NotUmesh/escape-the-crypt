@@ -124,6 +124,32 @@ describe('sound foundations', () => {
     }
   });
 
+  it('plays through HTML audio when the Web Audio resume promise stays pending', async () => {
+    const resume = vi.fn(() => new Promise<void>(() => {}));
+    vi.stubGlobal('AudioContext', class {
+      state = 'suspended';
+      resume = resume;
+      close = () => Promise.resolve();
+    });
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({
+      version: 1, cues: { 'amb-title': {}, 'amb-crypt': {}, 'lock-open': {} },
+    })));
+    vi.stubGlobal('Audio', Media);
+    Media.play.mockReset().mockResolvedValue(undefined);
+    const sound = createSoundEngine('/audio/', true);
+    try {
+      sound.setAmbience('amb-title');
+      sound.unlock();
+      await vi.waitFor(() => expect(Media.play).toHaveBeenCalledWith('/audio/amb-title.webm'));
+      sound.setAmbience('amb-crypt');
+      sound.play('lock-open');
+      await vi.waitFor(() => expect(Media.play.mock.calls).toEqual([
+        ['/audio/amb-title.webm'], ['/audio/amb-crypt.webm'], ['/audio/lock-open.webm'],
+      ]));
+      expect(resume).toHaveBeenCalledOnce();
+    } finally { sound.dispose(); }
+  });
+
   it('uses the Web Audio gain and accepts the static host WebM media type', async () => {
     const source = {
       buffer: null, loop: false, onended: null,
