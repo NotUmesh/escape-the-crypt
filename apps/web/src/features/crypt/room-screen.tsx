@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import {
   LOCK_OBJECT_NAMES,
+  ROOM_CHAPTER_COPY,
   ROOM_PLAY_LABELS,
   ROOM_SHELL_COPY,
   SAMPLE_CRYPT_LABEL,
@@ -21,6 +22,8 @@ import { GhostList } from './ghost-list';
 import { LockOverlay } from './lock-overlay';
 import { PlayStage } from './play-stage';
 import { SealGraphic } from './seal-graphic';
+import { sealedSceneStations } from './scene-layout';
+import { useOptionalSound } from '../sound';
 import { useRoomArt } from './use-room-art';
 import type { SceneLoader } from './use-scene';
 import './room-screen.css';
@@ -39,6 +42,7 @@ export interface RoomScreenProps {
   /** Fills the panel slot for the opened lock. Later tasks pass the Question_Panel here. */
   /** Notices from the latest accepted dispatch (Room_Binding). */
   readonly notices?: readonly Outcome_Notice[];
+  readonly clearedNow?: boolean;
   /** Loads the Scene_File. Tests inject one; the default fetches /art/rooms/<art-room>/scene.json. */
   readonly loadSceneImpl?: SceneLoader;
   /** Test viewport; the real stage is measured in the browser. */
@@ -50,7 +54,7 @@ export interface RoomScreenProps {
 
 /** The current room as one native button per Lock_Slot, in slot order (Requirements 10.1, 10.2, 10.3).
  * While the Scene_File loads no lock button is drawn, so a click cannot land on a button that is about to be replaced. */
-export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel, loadSceneImpl, viewport, showSampleLabel = true }: RoomScreenProps): ReactNode {
+export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, renderPanel, loadSceneImpl, viewport, showSampleLabel = true }: RoomScreenProps): ReactNode {
   const [openSlotId, setOpenSlotId] = useState<string | null>(null);
   const [statusText, setStatusText] = useState<string>('');
   const [hasOpenedLock, setHasOpenedLock] = useState(false);
@@ -113,7 +117,14 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
   }
 
   const scene = sceneState.status === 'ready' ? sceneState.scene : null;
-  const hasStage = scene !== null && artRoom !== null && drawn.length > 0;
+  const hasStage = scene !== null && artRoom !== null;
+  const sealedCount = scene === null ? 0 : sealedSceneStations(scene, slots).length;
+  const playSound = useOptionalSound()?.play;
+  const animatingDoor = clearedNow ?? notices.some((notice) => notice.kind === 'roomCleared' && notice.roomId === state.currentRoomId);
+  const clearedWithoutArt = sceneState.status === 'failed' && animatingDoor;
+  useEffect(() => {
+    if (clearedWithoutArt) playSound?.('door-open');
+  }, [clearedWithoutArt, playSound]);
   let panel: ReactNode = null;
   if (openSlot !== undefined && renderPanel !== undefined) {
     const content = renderPanel(openSlot, { openerRef, onClose: close });
@@ -169,6 +180,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
 
   return (
     <PlayStage className="room-screen" labelledBy="room-screen-title"
+      describedBy={sealedCount > 0 ? 'room-sealed-description' : undefined}
       title={<h1 id="room-screen-title" className="room-screen__title" ref={titleRef} tabIndex={-1}>
         {room === undefined ? '' : roomDisplayName(roomIndex)}
       </h1>}
@@ -186,6 +198,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
         </p> : null}
         {showSampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}
         {showEntranceHint ? <p className="room-screen__entrance-hint">{ROOM_PLAY_LABELS.chooseLock}</p> : null}
+        {sealedCount > 0 ? <p id="room-sealed-description">{ROOM_CHAPTER_COPY.sealed(sealedCount)}</p> : null}
       </>}
     >
       <div className={`room-screen__scene${hasStage ? ' room-screen__scene--full-bleed' : ''}`}
@@ -197,6 +210,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, renderPanel,
             scene={scene}
             slots={drawn}
             cleared={room?.cleared ?? false}
+            clearedNow={animatingDoor}
             roomId={room?.roomId}
             log={log}
             onActivate={activate}

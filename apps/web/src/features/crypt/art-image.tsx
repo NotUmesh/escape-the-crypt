@@ -32,10 +32,11 @@ export interface ArtImageProps {
   /** Extra attributes for tests and CSS, such as which state a lock image shows. */
   readonly data?: Readonly<Record<string, string>>;
   readonly srcSet?: string;
+  readonly onLoad?: () => void;
 }
 
 /** One full-frame art layer. Empty alt text: nothing needed to answer a question is only in an image (Requirement 7.7). */
-export function ArtImage({ ctx, layer, file, className, data, srcSet }: ArtImageProps): ReactNode {
+export function ArtImage({ ctx, layer, file, className, data, srcSet, onLoad }: ArtImageProps): ReactNode {
   const path = artPath(ctx.directory, file);
   if (ctx.failed.has(path)) return null;
   const dataAttributes: Record<string, string> = {};
@@ -50,6 +51,7 @@ export function ArtImage({ ctx, layer, file, className, data, srcSet }: ArtImage
       data-layer={layer}
       data-file={file}
       style={frameStyle(ctx.frame)}
+      onLoad={onLoad}
       onError={() => ctx.onFail(path)}
       {...dataAttributes}
     />

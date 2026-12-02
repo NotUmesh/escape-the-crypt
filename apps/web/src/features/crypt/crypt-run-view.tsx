@@ -102,6 +102,7 @@ export function CryptRunView({
         state={state}
         dispatch={dispatch}
         notices={notices}
+        clearedNow={binding.heldNotices?.some((notice) => notice.kind === 'roomCleared' && notice.roomId === state.currentRoomId)}
         loadSceneImpl={loadSceneImpl}
         showSampleLabel={binding.assets?.source !== 'notes'}
         renderPanel={(slot, controls) =>

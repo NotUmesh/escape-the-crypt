@@ -7,6 +7,8 @@ import type { ArtContext } from './art-image';
 import type { ArtFailureLog } from './art-failure-log';
 import type { Viewport } from './crop-mapping';
 import { DoorLayers } from './door-layers';
+import { DoorChains, useRoomDoor } from './room-door';
+import { SealedStation } from './sealed-station';
 import { Flame } from './flame';
 import { GhostLayer } from './ghost-layer';
 import type { GhostItem } from './ghost-list';
@@ -27,6 +29,7 @@ export interface ArtStageProps {
   /** The slots that have art (see `partitionDrawnSlots`). */
   readonly slots: readonly LockSlotState[];
   readonly cleared: boolean;
+  readonly clearedNow?: boolean;
   /** The room this stage draws, to match 
 oomCleared notices. */
   readonly roomId?: string;
@@ -65,6 +68,7 @@ export function ArtStage({
   scene,
   slots,
   cleared,
+  clearedNow,
   roomId,
   log,
   onActivate,
@@ -105,7 +109,24 @@ export function ArtStage({
     litSlotIds: new Set(slots.filter((s) => s.candleLit).map((s) => s.slotId)),
     pendingConceptIds: new Set(ghosts.map((g) => g.conceptId)),
   });
-  const doorAnimates = cleared && roomId !== undefined && effects.clearedRooms.has(roomId);
+  const doorAnimates = cleared && roomId !== undefined && (clearedNow ?? effects.clearedRooms.has(roomId));
+  const { open: doorOpen, dropping, crossfade, loadChains } = useRoomDoor(cleared, doorAnimates, reducedMotion);
+  const stations = [
+    ...(roomId === undefined ? [] : layout.sealed.map(({ type, depth, anchor }) => ({
+      depth, node: <SealedStation key={type} ctx={ctx} type={type} anchor={anchor} />,
+    }))),
+    ...layout.stacked.map((lock) => ({
+      depth: lock.depth,
+      node: <LockLayer
+        key={lock.slot.slotId}
+        ctx={ctx}
+        lockType={lock.lockType}
+        status={lock.slot.status}
+        hovered={hovering.has(lock.lockType) || focused.has(lock.lockType)}
+        animateSolve={effects.litSlots.has(lock.slot.slotId) && shouldDrawFlame(lock.slot.status, lock.slot.candleLit)}
+      />,
+    })),
+  ].sort((a, b) => a.depth - b.depth);
   const stageStyle = {
     ...(fullBleed ? {} : { aspectRatio: `${block.size[0]} / ${block.size[1]}` }),
     '--parallax-background': String(block.parallax.background),
@@ -129,16 +150,7 @@ export function ArtStage({
       style={stageStyle}
     >
       <ArtImage ctx={ctx} layer="background" file="background.webp" srcSet={backgroundSrcSet} />
-      {layout.stacked.map((lock) => (
-        <LockLayer
-          key={lock.slot.slotId}
-          ctx={ctx}
-          lockType={lock.lockType}
-          status={lock.slot.status}
-          hovered={hovering.has(lock.lockType) || focused.has(lock.lockType)}
-          animateSolve={effects.litSlots.has(lock.slot.slotId) && shouldDrawFlame(lock.slot.status, lock.slot.candleLit)}
-        />
-      ))}
+      {stations.map(({ node }) => node)}
       {layout.stacked.map((lock) =>
         shouldDrawFlame(lock.slot.status, lock.slot.candleLit) ? (
           <ArtImage
@@ -151,7 +163,8 @@ export function ArtStage({
           />
         ) : null,
       )}
-      <DoorLayers ctx={ctx} open={cleared} animate={doorAnimates} />
+      <DoorLayers ctx={ctx} open={doorOpen} animate={crossfade} />
+      {roomId !== undefined && !doorOpen ? <DoorChains ctx={ctx} dropping={dropping} onLoad={loadChains} /> : null}
       <div className="art-stage__flames" data-testid="art-flames">
         {layout.ambientCandles.map((candle, index) => (
           <Flame
@@ -200,7 +213,7 @@ export function ArtStage({
             onFocusChange={(on) => setFocused((prev) => toggled(prev, lock.lockType, on))}
           />
         ))}
-        {exit?.(layout.door)}
+        {dropping ? null : exit?.(layout.door)}
       </div>
     </div>
   );

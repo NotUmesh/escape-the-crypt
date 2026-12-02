@@ -154,6 +154,31 @@
 .art-layer--solve-out {
   animation: art-fade-out 600ms ease-out forwards;
 }
+.art-layer--chains-drop {
+  animation: art-chains-drop 600ms ease-in forwards;
+}
+@keyframes art-chains-drop {
+  to {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+.art-layer--loading {
+  visibility: hidden;
+}
+.art-layer--sealed-fallback {
+  filter: brightness(0.42) saturate(0.45);
+}
+.art-sealed-padlock {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  transform: translate(-50%, -50%);
+  fill: var(--stone-950);
+  stroke: var(--bone-50);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
 @keyframes art-fade-in {
   from {
     opacity: 0;
@@ -191,7 +216,8 @@
     animation: none;
   }
   .art-layer--fade-out,
-  .art-layer--solve-out {
+  .art-layer--solve-out,
+  .art-layer--chains-drop {
     animation: none;
     opacity: 0;
   }

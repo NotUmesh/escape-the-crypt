@@ -89,11 +89,11 @@ describe('RoomScreen with art', () => {
     expect(bg?.getAttribute('srcset')).toContain('/art/rooms/burial-chamber/desktop/background@2x.webp 2x');
   });
 
-  it('draws only the lock types the room holds, with one button each', async () => {
+  it('draws one lock button per live station', async () => {
     await setup(mount);
     const types = (currentRoom(binding.state)?.lockSlots ?? []).map((s) => s.stationType);
     const drawn = new Set(
-      Array.from(mount.container.querySelectorAll('img[data-layer="lock"]')).map((i) => i.getAttribute('data-lock')),
+      Array.from(mount.container.querySelectorAll('img[data-lock][data-layer="lock"]')).map((i) => i.getAttribute('data-lock')),
     );
     expect(drawn).toEqual(new Set(types));
     expect(drawn.size).toBeLessThan(6);

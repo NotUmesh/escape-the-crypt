@@ -14,6 +14,17 @@ export const SAMPLE_CRYPT_LABEL = 'Sample crypt';
 
 export const ENTER_CRYPT_LABEL = 'Enter the crypt';
 
+export const ROOM_CHAPTER_COPY = {
+  sample: 'A sample crypt. No notes needed.',
+  room: (index: number): string =>
+    `CHAPTER ${['I', 'II', 'III', 'IV', 'V'][index] ?? index + 1} \u00b7 THE ${roomDisplayName(index).toUpperCase()}`,
+  wrong: 'SOMETHING FOLLOWED YOU',
+  final: 'THE FINAL RECALL',
+  escaped: 'YOU ESCAPED. WHAT STAYED WITH YOU?',
+  dismiss: 'Dismiss chapter card',
+  sealed: (count: number): string =>
+    count === 1 ? 'One station is sealed.' : `${['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][count] ?? count} stations are sealed.`,
+} as const;
 /** Failures while building or starting the sample crypt, plus a rejected start event. */
 export type RoomStartErrorKind = SampleCryptError['kind'] | 'start-rejected';
 

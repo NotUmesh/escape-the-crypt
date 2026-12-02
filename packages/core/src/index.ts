@@ -95,7 +95,7 @@ export {
   REQUEST_LIMIT_KINDS,
 } from './copy-room-play';
 export type { RoomStartErrorKind, GenerationFailureKind, RequestLimitKind } from './copy-room-play';
-export { ROOM_SHELL_COPY } from './copy-room-play';
+export { ROOM_CHAPTER_COPY, ROOM_SHELL_COPY } from './copy-room-play';
 export { initial } from './runtime/initial';
 export { apply } from './runtime/apply';
 export { isEvent } from './runtime/event-guard';

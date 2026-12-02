@@ -12,8 +12,7 @@ import { lockName } from './accessible-names';
 import { RoomScreen } from './room-screen';
 import type { SceneLoader } from './use-scene';
 
-// Requirements 24.3, 24.8, 7.6: only the lock types in the current room are drawn, and the
-// Art_Room comes from the room's position in the list, never from its roomId text.
+// Only live stations have lock controls and light passes. The art room follows its position.
 const SAMPLES = join(process.cwd(), '..', '..', 'samples');
 const notes = readFileSync(join(SAMPLES, 'human-heart.txt'), 'utf8');
 const file = JSON.parse(readFileSync(join(SAMPLES, 'questions', 'human-heart.json'), 'utf8')) as HumanHeartQuestionsFile;
@@ -82,24 +81,26 @@ describe('RoomScreen draws only the lock types the room holds', () => {
   });
   afterEach(() => errors.mockRestore());
 
-  it('draws no Lock_Layer, Light_Pass or Hotspot_Button for any type absent from the room', async () => {
+  it('draws unused stations as sealed decoration, without light passes or hotspots', async () => {
     // The scene has art for all six types; the room holds one solved rune cipher and nothing else.
     variant = roomVariant((slot) => slot.stationType === 'rune-cipher', undefined, { status: 'solved', candleLit: true });
     await setup(mount);
     const present = ['rune-cipher'];
-    expect(drawnTypes(mount.container, 'img[data-layer="lock"]')).toEqual(new Set(present));
+    expect(drawnTypes(mount.container, 'img[data-lock][data-layer="lock"]')).toEqual(new Set(present));
     expect(drawnTypes(mount.container, 'img[data-layer="light"]')).toEqual(new Set(present));
     expect(drawnTypes(mount.container, '.room-hotspot')).toEqual(new Set(present));
     for (const absent of ALL_TYPES.filter((type) => !present.includes(type))) {
       expect(mount.container.querySelector(`[data-lock="${absent}"]`), absent).toBeNull();
+      expect(mount.container.querySelector(`[data-sealed-station="${absent}"][aria-hidden="true"]`), absent).not.toBeNull();
     }
+    expect(mount.container.querySelector('#room-sealed-description')?.textContent).toBe('Five stations are sealed.');
   });
 
   it('follows the room when its lock types change', async () => {
     variant = roomVariant((slot) => slot.stationType === 'seance-board');
     await setup(mount);
     expect(drawnTypes(mount.container, '.room-hotspot')).toEqual(new Set(['seance-board']));
-    expect(drawnTypes(mount.container, 'img[data-layer="lock"]')).toEqual(new Set(['seance-board']));
+    expect(drawnTypes(mount.container, 'img[data-lock][data-layer="lock"]')).toEqual(new Set(['seance-board']));
     expect(mount.container.querySelector('[data-lock="rune-cipher"]')).toBeNull();
   });
 

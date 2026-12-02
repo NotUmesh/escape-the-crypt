@@ -14,13 +14,14 @@ interface Props {
   readonly notes?: ReactNode;
   readonly children: ReactNode;
   readonly labelledBy?: string;
+  readonly describedBy?: string;
   readonly testId?: string;
 }
 
-export function PlayStage({ className, title, progress, hints, notes, children, labelledBy, testId }: Props): ReactNode {
+export function PlayStage({ className, title, progress, hints, notes, children, labelledBy, describedBy, testId }: Props): ReactNode {
   const menu = useContext(PlayMenuSlot);
   return (
-    <section className={`play-stage ${className}`} aria-labelledby={labelledBy} data-testid={testId}>
+    <section className={`play-stage ${className}`} aria-labelledby={labelledBy} aria-describedby={describedBy} data-testid={testId}>
       <header className="costume-stone play-stage__hud">
         {title}
         <div className="play-stage__progress">

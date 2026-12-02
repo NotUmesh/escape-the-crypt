@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { ROOM_CHAPTER_COPY as copy } from '@escape-the-crypt/core';
+import type { State } from '@escape-the-crypt/core';
+import { useOptionalSound } from '../sound';
+import './chapter-cards.css';
+
+interface Props {
+  readonly state: State;
+  readonly intro: boolean;
+  readonly paused: boolean;
+  readonly announce: (message: string) => void;
+}
+
+function hasWrongAnswer(state: State): boolean {
+  return state.concepts.some((concept) => [
+    concept.firstQuestionResult, concept.alternateResult, concept.return1Result, concept.return2Result,
+  ].includes('wrong'));
+}
+
+export function ChapterCards({ state, intro, paused, announce }: Props): ReactNode {
+  const [shown, setShown] = useState('');
+  const [withIntro] = useState(intro);
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() =>
+    new Set(hasWrongAnswer(state) ? [copy.wrong] : []));
+  const play = useOptionalSound()?.play;
+  const button = useRef<HTMLButtonElement>(null);
+  const priorFocus = useRef<HTMLElement | null>(null);
+  const roomIndex = state.rooms.findIndex((room) => room.roomId === state.currentRoomId);
+  const chapter = state.status === 'escaped' ? copy.escaped : state.atFinalDoor ? copy.final
+    : roomIndex < 0 ? '' : copy.room(roomIndex);
+  const wantsIntro = withIntro && roomIndex === 0 && !state.atFinalDoor && state.status !== 'escaped';
+  const pending = hasWrongAnswer(state) && !dismissed.has(copy.wrong) ? copy.wrong
+    : wantsIntro && !dismissed.has(copy.sample) ? copy.sample : dismissed.has(chapter) ? '' : chapter;
+
+  function dismiss(message: string): void {
+    setDismissed((seen) => new Set([...seen, message]));
+  }
+
+  useEffect(() => {
+    if (paused || pending === '') return;
+    if (shown !== pending) {
+      setShown(pending);
+      play?.('chapter');
+      announce(pending);
+    }
+    const timer = setTimeout(() => {
+      if (document.activeElement !== button.current) dismiss(pending);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [announce, paused, pending, play, shown]);
+
+  if (paused || shown === '' || shown !== pending) return null;
+  return (
+    <aside className="chapter-card costume-paper" data-testid="chapter-card">
+      <p>{shown}</p>
+      <button ref={button} className="costume-plaque" type="button" aria-label={copy.dismiss}
+        onFocus={(event) => {
+          priorFocus.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
+        }}
+        onBlur={() => dismiss(shown)}
+        onClick={() => {
+          if (priorFocus.current?.isConnected) priorFocus.current.focus();
+          dismiss(shown);
+        }}>
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </aside>
+  );
+}

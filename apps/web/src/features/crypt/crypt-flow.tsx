@@ -14,6 +14,7 @@ import { useGeneration } from '../generate/use-generation';
 import { EMPTY_TRACKER, announceStep } from './announce-step';
 import type { AnnounceTracker } from './announce-step';
 import { CryptErrorBoundary } from './crypt-error-boundary';
+import { ChapterCards } from './chapter-cards';
 import { DescentLayer, useDescent } from './crypt-descent';
 import { CryptRunView } from './crypt-run-view';
 import { useAfterRunSave } from './autopsy-context';
@@ -65,7 +66,6 @@ export interface CryptFlowProps {
 
 function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, notesText, notesDigest, generate, onAnnounce, restoreDeps, renderStart, renderAutopsy, onReturnToDesk, judgeCode }: CryptFlowProps): ReactNode {
   const playRef = useRef<BuiltCrypt | null>(null);
-  // The sample the learner chose on the shelf; the default when none was chosen.
   const playedSample = useRef<string | undefined>(undefined);
   const sampleSettings = useRef(() => RUN_SETTINGS);
   const buildCrypt = useCallback<BuildCrypt>(() => {
@@ -90,15 +90,12 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const descent = useDescent(renderStart !== undefined);
   const beginDescent = descent.begin;
   const [autopsyRequested, setAutopsyRequested] = useState(false);
-  // View-only flag: true once the learner closed the Evidence_Panel of the escaping answer. Holds no game state.
   const [escapeEvidenceDismissed, setEscapeEvidenceDismissed] = useState(false);
-  const completeEscape = useEndgameClips(
-    state,
-    binding.eventLog,
-    binding.assets !== null && (state?.finalDoor.slots.some((slot) => slot.evidencePanelOpen) ?? false),
-    beginDescent,
-  );
+  const hasEscapeEvidence = binding.assets !== null && (state?.finalDoor.slots.some((slot) => slot.evidencePanelOpen) ?? false);
+  const completeEscape = useEndgameClips(state, binding.eventLog, hasEscapeEvidence, beginDescent);
   const [messages, setMessages] = useState<readonly string[]>([]);
+  const [chapterMessages, setChapterMessages] = useState<readonly string[]>([]);
+  const announceChapter = useCallback((message: string): void => setChapterMessages([message]), []);
   const [overlayStatus, setOverlayStatus] = useState<HTMLDivElement | null>(null);
   const announceFromPanel = useCallback((message: string): void => setMessages([message]), []);
   const previous = useRef<AnnounceTracker>(EMPTY_TRACKER);
@@ -232,14 +229,12 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     />
   );
 
-  // The room screen draws its own label; every other screen of a run gets it here (Requirement 1.6).
   const showLabel =
     phase === 'running' &&
     state !== null &&
     binding.assets?.source !== 'notes' &&
     (state.status === 'escaped' || state.atFinalDoor);
 
-  // A run that could not start has no descent to wait for.
   const endDescent = descent.end;
   const descentVariant = descent.variant;
   useEffect(() => {
@@ -275,7 +270,6 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
           : null}>{view}</PlayMenuSlot.Provider>
       </LockAnnounceContext.Provider>
     </OverlayStatusHost.Provider>);
-  // With a host start screen the room's region exists only while a run plays; the host's announcer covers the rest.
   const showRegion = renderStart === undefined ? !isGenerating(generationState) : phase === 'running';
   return (
     <>
@@ -284,9 +278,15 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
       ) : (
         <DescentLayer variant={phase === 'running' ? descent.variant : null} onDone={descent.end} announce={announceFromPanel} landmark={phase !== 'not-started'}>
           {body}
+          {phase === 'running' && state !== null && !autopsyRequested && <ChapterCards
+            key={binding.runId ?? state.manifestId} state={state} announce={announceChapter}
+            intro={binding.assets?.source !== 'notes' && binding.eventLog.at(-1)?.kind === 'RoomEntered' &&
+              descent.variant !== 'fade' && descent.variant !== 'desk-top'}
+            paused={descent.variant !== null || overlayStatus !== null ||
+              (state.status === 'escaped' && !escapeEvidenceDismissed && hasEscapeEvidence)} />}
         </DescentLayer>
       )}
-      {showRegion ? <LiveRegion messages={messages} host={overlayStatus} /> : null}
+      {showRegion ? <LiveRegion messages={messages} chapterMessages={chapterMessages} host={overlayStatus} /> : null}
     </>
   );
 }

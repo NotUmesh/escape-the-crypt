@@ -186,7 +186,7 @@ describe('ghosts, spirit candles and the door', () => {
     const files = Array.from(mount.container.querySelectorAll('img[data-layer="door"]')).map((i) =>
       i.getAttribute('data-file'),
     );
-    expect(files).toEqual(['door-closed.webp']);
+    expect(files).toEqual(['door-closed.webp', 'door-chains.webp']);
   });
 
   it('draws a cleared door open with its light at once when no notice names the room', () => {

@@ -29,9 +29,22 @@ export interface SceneLayout {
   readonly locks: readonly DrawnLock[];
   /** The same locks, bottom of the stack first (Requirement 10.4). */
   readonly stacked: readonly DrawnLock[];
+  readonly sealed: readonly {
+    readonly type: LockType;
+    readonly depth: number;
+    readonly anchor: ViewportPoint;
+  }[];
   readonly ambientCandles: readonly { readonly x: number; readonly y: number; readonly scale: number }[];
   readonly ghostAnchors: readonly ViewportPoint[];
   readonly door: { readonly polygon: readonly ViewportPoint[]; readonly box: Box };
+}
+
+export function sealedSceneStations(scene: SceneFile, slots: readonly LockSlotState[]) {
+  const live = new Set(slots.map((slot) => slot.stationType));
+  return (Object.keys(scene.desktop.locks) as LockType[]).flatMap((type) => {
+    const entry = scene.desktop.locks[type];
+    return entry === undefined || live.has(type) ? [] : [{ type, entry }];
+  });
 }
 
 /** The slots that have a scene entry (first of each type), and the rest, which keep a plain button. */
@@ -112,6 +125,8 @@ export function layoutScene(
     frame,
     locks: tabOrder(drawn),
     stacked: stackOrder(drawn),
+    sealed: sealedSceneStations(scene, drawnSlots).map(({ type, entry }) =>
+      ({ type, depth: entry.depth, anchor: map(entry.candle) })),
     ambientCandles: block.ambientCandles.map((c) => ({ ...map(c), scale: c.scale })),
     ghostAnchors: block.ghostAnchors.map(map),
     door: { polygon: doorPolygon, box: fitBoxInside(hotspotBox(doorPolygon), stage) },
