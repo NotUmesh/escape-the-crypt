@@ -1,0 +1,63 @@
+/*
+ * The open book at desktop sizes: each page is a column that fits its box, so neither page
+ * scrolls at 1280x720 and up. Left: privacy, PDF, "Check your notes" (its list scrolls inside its
+ * own box) and Confirm. Right: the paste box, then length, difficulty and Generate after Confirm.
+ * A smaller window falls back to scrolling inside the page.
+ */
+.bring--top .book-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+.bring--top .book-page > * { flex: none; margin: 0; }
+.bring--top .book-page .ingest-block { margin: 0; padding: 0.5rem 0.75rem; }
+.bring--top .book-page .ingest-title { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.bring--top .book-page :is(p, .ingest-hint) { margin-block: 0; }
+.bring--top .ingest-pdf input[type='file'] { margin-top: 0.25rem; }
+.bring--top .book-page > .ingest-on-light {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bring--top .ingest-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bring--top .ingest-preview-units {
+  flex: 1 1 auto;
+  min-height: 4rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.bring--top .ingest-preview-unit { margin-top: 0.5rem; }
+.bring--top .ingest-preview-unit textarea { min-height: 5rem; }
+.bring--top .ingest-preview-actions { flex: none; margin-top: 0.5rem; }
+.bring--top .ingest-paste textarea { min-height: 0; height: clamp(8rem, 34vh, 22rem); }
+.bring--top .ingest-paste-counter { margin-top: 0.25rem; }
+.bring--top .ingest-paste-example { margin-top: 0.5rem; }
+
+/* After Confirm: the three lengths share one row; every option keeps its 44px row. */
+.bring--top .run-settings { gap: 0.3rem; }
+.bring--top .run-settings__group { padding: 0.25rem 0.6rem 0.4rem; gap: 0; }
+.bring--top .run-settings__group:first-child {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0.5rem;
+}
+.bring--top .run-settings__group:first-child .run-settings__option {
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0 0.4rem;
+}
+.bring--top .run-settings__group:first-child .run-settings__detail { grid-column: 2; line-height: 1.2; }
+.bring--top .run-settings__group:first-child .run-settings__note { grid-column: 1 / -1; }
+.bring--top .run-settings__option { gap: 0 0.6rem; line-height: 1.3; }
+.bring--top .run-settings__note { margin: 0; line-height: 1.3; }
+.bring--top .bring__actions { padding: 0.4rem 0.6rem; gap: 0.4rem; }
+.bring--top .start-actions { gap: 0.4rem; }
+.bring--top .start-actions__line { line-height: 1.3; }

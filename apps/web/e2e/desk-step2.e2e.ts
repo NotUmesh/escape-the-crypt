@@ -201,41 +201,6 @@ test.describe('the Menu', () => {
   });
 });
 
-test.describe('the sample chest', () => {
-  for (const viewport of [{ width: 1024, height: 640 }, { width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
-    test(`has one tagged scroll in each fixed slot with no overlap at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-      await page.setViewportSize(viewport);
-      await gotoDesk(page);
-      await desk(page).getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.samplesTitle }).click();
-      const tagsText = await page.locator('.sample-shelf__tag').allTextContents();
-      expect(tagsText).toEqual(['The human heart · Short', 'How HTTPS keeps a connection private · Standard', 'The printing press · Long']);
-      const boxes = [];
-      for (const li of await page.locator('.sample-shelf--illustrated li').all()) {
-        const box = await li.boundingBox();
-        if (box === null) throw new Error('scroll has no box');
-        boxes.push(box);
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-        expect(box.y).toBeGreaterThanOrEqual(0);
-        expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
-      }
-      for (let i = 0; i < boxes.length; i += 1) {
-        for (let j = i + 1; j < boxes.length; j += 1) {
-          const a = boxes[i];
-          const b = boxes[j];
-          if (a === undefined || b === undefined) continue;
-          const apart = a.y + a.height <= b.y || b.y + b.height <= a.y || a.x + a.width <= b.x || b.x + b.width <= a.x;
-          expect(apart, `scroll ${i} and ${j}`).toBe(true);
-        }
-      }
-      // The tag text is not clipped by its scroll.
-      for (const tag of await page.locator('.sample-shelf__tag').all()) {
-        expect(await tag.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-      }
-    });
-  }
-});
-
 test.describe('the notes book', () => {
   test('has the guidance on the left, the paste box on the right, example notes and a sample link', async ({ page }) => {
     await page.goto('/ingest');

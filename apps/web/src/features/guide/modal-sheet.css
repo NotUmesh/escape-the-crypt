@@ -1,7 +1,8 @@
 .modal-sheet {
   box-sizing: border-box;
   width: min(60rem, 96vw);
-  max-height: 94dvh;
+  max-height: calc(100dvh - 1.5rem);
+  /* The guide fits at 1024x640 and up; scrolling is only the fallback for smaller windows. */
   overflow: auto;
   padding: 0;
   border: 1px solid var(--paper-edge);

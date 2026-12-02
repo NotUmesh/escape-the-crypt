@@ -6,6 +6,7 @@ import type { Size } from './desk-scene-layout';
 import { FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
 import { SettingsSlot } from './settings-slot';
 import './open-book.css';
+import './open-book-top.css';
 
 export interface BringNotesScreenProps {
   /** The ingest flow, as the host builds it. It is placed on the open book unchanged. */
@@ -16,7 +17,7 @@ export interface BringNotesScreenProps {
   readonly actions?: ReactNode;
   /** Defaults to the (empty) `SettingsSlot`. */
   readonly settingsSlot?: ReactNode;
-  /** The "Judge access" disclosure. Shown with the actions, only when generating is possible. */
+  /** The "Judge access" disclosure, only when generating is possible. In the book it sits on the left page. */
   readonly judgeAccess?: ReactNode;
   readonly backHref: string;
   /** True while the dig covers this screen: the book stays mounted so the notes survive a cancel. */
@@ -41,10 +42,15 @@ export function BringNotesScreen({
 }: BringNotesScreenProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY;
   const pages = useArtSet(typeof ingest === 'function' ? 'desk-top' : null)?.desktop.bookPages;
+  const paged = typeof ingest === 'function';
+  // In the book, Judge access sits on the left page under the confirmed notes, so the right page keeps
+  // length, difficulty and Generate in view at 1280x720.
   const end = confirmed && <>
     <div className="book-settings-slot" data-testid="settings-slot">{settingsSlot}</div>
-    <div className="bring__actions fh-panel" data-testid="bring-actions">{actions}{judgeAccess}</div>
+    <div className="bring__actions fh-panel" data-testid="bring-actions">{actions}{paged ? null : judgeAccess}</div>
   </>;
+  const judge = paged && confirmed && judgeAccess !== undefined
+    ? <div className="bring__judge fh-panel" data-testid="bring-judge">{judgeAccess}</div> : null;
   return (
     <div hidden={hidden} data-testid="bring-notes-screen">
       <DeskScene variant="book" viewport={viewport}>
@@ -59,7 +65,7 @@ export function BringNotesScreen({
           <div className="book-pages" data-testid="book-pages">
             {typeof ingest === 'function' ? ingest((left, right) => (
               <>
-                <div className="book-page" tabIndex={-1} style={pages && deskArea(pages.left)}>{left}</div>
+                <div className="book-page" tabIndex={-1} style={pages && deskArea(pages.left)}>{left}{judge}</div>
                 <div className="book-page" tabIndex={-1} style={pages && deskArea(pages.right)}>{right}{end}</div>
               </>
             )) : ingest}

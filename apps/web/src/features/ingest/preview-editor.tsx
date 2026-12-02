@@ -33,6 +33,7 @@ export function PreviewEditor(props: PreviewEditorProps): React.JSX.Element {
           {INGEST_UI_COPY.previewTitle}
         </h2>
         <p className="ingest-hint">{INGEST_UI_COPY.previewHint}</p>
+        <div className="ingest-preview-units">
         {included.map((unit) => (
           <div className="ingest-preview-unit" key={unit.id}>
             <label htmlFor={`${id}-${unit.id}`}>{unitName(unit)}</label>
@@ -43,6 +44,7 @@ export function PreviewEditor(props: PreviewEditorProps): React.JSX.Element {
             />
           </div>
         ))}
+        </div>
         <div className="ingest-preview-actions">
           <button
             type="button"

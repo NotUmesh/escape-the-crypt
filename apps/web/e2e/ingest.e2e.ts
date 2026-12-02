@@ -69,17 +69,20 @@ test('paste flow with the keyboard only', async ({ page }) => {
   const back = page.getByRole('link', { name: FRONT_OF_HOUSE_COPY.bring.back });
   // The app loads asynchronously; navigation alone does not mean the route is rendered.
   await expect(back).toBeVisible();
-  // The way back to the desk comes first, then the paste box.
+  // The way back to the desk comes first, then the left page (the PDF picker), then the paste box
+  // on the right page.
   await page.keyboard.press('Tab');
   await expect(back).toBeFocused();
+  await page.keyboard.press('Tab'); // PDF file input
   await page.keyboard.press('Tab');
   await expect(page.locator('.ingest-paste textarea')).toBeFocused();
   await page.keyboard.type(`${P1}\n\n${P2}\n\n${P3}`);
   await expect(page.locator('.ingest-preview textarea')).toHaveCount(3);
 
-  await page.keyboard.press('Tab'); // PDF file input
-  await page.keyboard.press('Tab'); // paragraph 1
-  await page.keyboard.press('Tab'); // paragraph 2
+  // "Check your notes" is on the left page, before the paste box.
+  await page.keyboard.press('Shift+Tab'); // Confirm
+  await page.keyboard.press('Shift+Tab'); // paragraph 3
+  await page.keyboard.press('Shift+Tab'); // paragraph 2
   await expect(page.locator('.ingest-preview textarea').nth(1)).toBeFocused();
   await page.keyboard.press('Control+End');
   await page.keyboard.type(' Edited.');

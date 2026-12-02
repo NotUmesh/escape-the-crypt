@@ -170,28 +170,25 @@ export function IngestFlow({ store, onConfirmed, createClient, announcement = ''
   const problem = state.error === null ? '' : errorMessage(state.error);
   const confirmed = state.status === 'confirmed';
 
-  const left = <PrivacyNotice />;
-  const pasteAndPdf = (
-    <>
-      {!confirmed && <>
-        <PasteInput value={pasteText} onChange={onPasteChanged} errorMessage={source === 'paste' ? problem : ''}
-          onUseExample={renderPages === undefined ? undefined : () => onPasteChanged(EXAMPLE_NOTES)} />
-        <PdfPicker
-          status={state.status}
-          pageCount={state.pageCount}
-          pageLabels={state.pageLabels}
-          selectedPages={selectedPages}
-          progress={{ done: state.units.length, total: state.expectedPages }}
-          errorMessage={source === 'pdf' ? problem : ''}
-          onFileSelected={onFileSelected}
-          onSelectedPagesChange={setSelectedPages}
-          onReadPages={onReadPages}
-          onStop={onStop}
-        />
-      </>}
-    </>
+  const paste = confirmed ? null : (
+    <PasteInput value={pasteText} onChange={onPasteChanged} errorMessage={source === 'paste' ? problem : ''}
+      onUseExample={renderPages === undefined ? undefined : () => onPasteChanged(EXAMPLE_NOTES)} />
   );
-  const right = confirmed ? (
+  const pdf = confirmed ? null : (
+    <PdfPicker
+      status={state.status}
+      pageCount={state.pageCount}
+      pageLabels={state.pageLabels}
+      selectedPages={selectedPages}
+      progress={{ done: state.units.length, total: state.expectedPages }}
+      errorMessage={source === 'pdf' ? problem : ''}
+      onFileSelected={onFileSelected}
+      onSelectedPagesChange={setSelectedPages}
+      onReadPages={onReadPages}
+      onStop={onStop}
+    />
+  );
+  const check = confirmed ? (
     <section className={`ingest-block ingest-panel ingest-confirmed${state.saveStatus === 'failed' ? '' : ' is-lit'}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -210,7 +207,6 @@ export function IngestFlow({ store, onConfirmed, createClient, announcement = ''
     </section>
   ) : (
     <>
-      {pasteAndPdf}
       <PageList units={state.units} onRemove={(unitId) => send({ type: 'PAGE_REMOVED', unitId })} />
       {state.status === 'preview' ? (
         <PreviewEditor
@@ -222,9 +218,15 @@ export function IngestFlow({ store, onConfirmed, createClient, announcement = ''
       ) : null}
     </>
   );
+  // In the open book the left page reads the privacy notice, the PDF picker and "Check your notes";
+  // the right page holds the paste box, and the host adds length, difficulty and Generate under it.
+  // Without the book the panels keep their reading order: privacy, paste, PDF, check.
+  const pages = renderPages === undefined
+    ? <><PrivacyNotice />{paste}{pdf}{check}</>
+    : renderPages(<><PrivacyNotice />{pdf}{check}</>, paste);
   return (
     <div className="ingest-root ingest-flow">
-      {renderPages === undefined ? <>{left}{right}</> : renderPages(left, right)}
+      {pages}
       {onAnnouncement === undefined ? (
         <LiveAnnouncer message={announcement === '' ? state.announcement : announcement} />
       ) : null}
