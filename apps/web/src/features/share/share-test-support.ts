@@ -3,8 +3,8 @@ import type { AutopsyViewLike } from './share-card-data';
 
 type AutopsyCounts = Readonly<Record<ConceptOutcome, number>>;
 
-/** An escaped Autopsy view with the given counts. The entries carry text a card must never show. */
-export function escapedView(counts: Partial<AutopsyCounts> = {}, entryText = 'ENTRY-TEXT'): AutopsyViewLike {
+/** An escaped Autopsy view with private text that a card must never show. */
+export function escapedView(counts: Partial<AutopsyCounts> = {}, entryText = 'ENTRY-TEXT') {
   const full: AutopsyCounts = {
     'first-try-correct': 0,
     assisted: 0,
@@ -14,11 +14,12 @@ export function escapedView(counts: Partial<AutopsyCounts> = {}, entryText = 'EN
     ...counts,
   };
   return {
-    available: true,
+    available: true as const,
     counts: full,
     entries: [{ conceptId: entryText, outcome: 'review-due', label: entryText }],
     returnLabel: entryText,
+    reviewPassages: [{ evidenceRefs: [entryText] }],
   };
 }
 
-export const NOT_ESCAPED: AutopsyViewLike = { available: false, entries: [], counts: null, returnLabel: 'Review' };
+export const NOT_ESCAPED: AutopsyViewLike = { available: false, counts: null };

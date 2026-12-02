@@ -10,8 +10,11 @@ import type { GenerateSeams } from '../generate/generate-seams';
 import type { IngestFlowProps } from '../ingest/ingest-flow';
 import type { NotesStore } from '../ingest/notes-store';
 import { FrontOfHouseStart } from './front-of-house-start';
+import { AutopsyScroll } from './autopsy-scroll';
 import type { FrontOfHouseRoute } from './screen-flow';
 import { useShellAnnouncer } from './shell-announcer';
+
+export const AUTOPSY_STACK_HASH = '#crypt-stack';
 
 export interface FrontOfHouseProps {
   readonly route: FrontOfHouseRoute;
@@ -46,6 +49,17 @@ export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, crea
   judgeCodeRef.current = judgeCode;
   const readJudgeCode = useCallback((): string => judgeCodeRef.current, []);
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const [focusStack, setFocusStack] = useState(() => route === 'home' && globalThis.location.hash === AUTOPSY_STACK_HASH);
+  const onAutopsyClosed = useCallback(() => {
+    if (route === 'ingest') globalThis.location.assign(`${base}${AUTOPSY_STACK_HASH}`);
+    else setFocusStack(true);
+  }, [base, route]);
+  const onStackFocused = useCallback(() => {
+    setFocusStack(false);
+    if (globalThis.location.hash === AUTOPSY_STACK_HASH) {
+      globalThis.history.replaceState(globalThis.history.state, '', `${globalThis.location.pathname}${globalThis.location.search}`);
+    }
+  }, []);
   const onConfirmed = useCallback((chunks: readonly Chunk[]): void => {
     const text = notesTextFromChunks(chunks);
     setNotes({ text, digest: chunks[0]?.documentDigest, stats: notesStats(chunks, text) });
@@ -58,6 +72,8 @@ export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, crea
       homeHref={base}
       ingestHref={`${base}ingest`}
       deskHeadingRef={deskHeadingRef}
+      focusStack={focusStack}
+      onStackFocused={onStackFocused}
       store={store}
       createClient={createClient}
       notes={notes === null ? null : { stats: notes.stats }}
@@ -78,7 +94,8 @@ export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, crea
       onAnnounce={announce}
       judgeCode={readJudgeCode}
       renderStart={renderStart}
-      renderAutopsy={renderAutopsy}
+      renderAutopsy={renderAutopsy ?? ((context) => <AutopsyScroll {...context} />)}
+      onAutopsyClosed={renderAutopsy === undefined ? onAutopsyClosed : undefined}
       onReturnToDesk={route === 'ingest' ? () => globalThis.location.assign(base) : undefined}
     />
   );

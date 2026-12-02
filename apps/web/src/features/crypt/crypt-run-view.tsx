@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import type { ReactNode } from 'react';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomBinding } from '../../state/room-binding';
-import { AutopsyView } from './autopsy-view';
+import { AutopsyScroll } from '../desk/autopsy-scroll';
 import { StartFailed } from './crypt-start-failed';
 import { FinalDoor } from './final-door';
 import { PlayMenuSlot } from './play-stage';
@@ -28,6 +28,7 @@ export interface CryptRunViewProps {
   readonly renderAutopsy?: RenderAutopsy;
   readonly onRollUp: () => void;
   readonly onReplay: () => void;
+  readonly rolling: boolean;
 }
 
 /** Chooses the screen for the run: the start view, the room, the final door, the escape view or the Autopsy. */
@@ -45,6 +46,7 @@ export function CryptRunView({
   renderAutopsy,
   onRollUp,
   onReplay,
+  rolling,
 }: CryptRunViewProps): ReactNode {
   const { state, notices, phase, startError } = binding;
   const menu = useContext(PlayMenuSlot);
@@ -63,15 +65,16 @@ export function CryptRunView({
       state.finalDoor.slots.some((s) => s.evidencePanelOpen);
     if (autopsyRequested) {
       const autopsy = renderAutopsy === undefined ? (
-        <AutopsyView
+        <AutopsyScroll
           state={state}
           assets={binding.assets}
-          dispatch={dispatch}
           announce={announce}
           sampleTitle={sampleTitle}
           onReplay={onReplay}
+          onRollUp={onRollUp}
+          rolling={rolling}
         />
-      ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay });
+      ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay, rolling });
       view = <>{menu ? <div className="crypt-autopsy-menu">{menu}</div> : null}{autopsy}</>;
     } else if (evidenceStillOpen) {
       view = (

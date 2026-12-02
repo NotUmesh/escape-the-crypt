@@ -1,0 +1,120 @@
+.autopsy-desk {
+  position: relative;
+  height: max(32rem, calc(100dvh - 5rem));
+  isolation: isolate;
+  background: var(--stone-950) var(--autopsy-desk-art) center / 100% 100% no-repeat;
+}
+
+.autopsy-desk[data-dawn='false']:not(.autopsy-desk--saved)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--candle-400) 30%, transparent), transparent 75%);
+  pointer-events: none;
+}
+
+.autopsy-desk__stack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.autopsy-scroll {
+  position: absolute;
+  inset: 8% 16%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  filter: drop-shadow(0 0.5rem 1rem color-mix(in srgb, var(--stone-950) 60%, transparent));
+}
+
+.autopsy-desk--saved {
+  height: min(65dvh, 37rem);
+  background: none;
+}
+
+.autopsy-desk--saved .autopsy-scroll { inset: 0; }
+
+.autopsy-scroll__rod {
+  z-index: 1;
+  min-height: 0.9rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(var(--paper-edge), var(--brass-700));
+}
+
+.autopsy-scroll__rod:has(img) { background: none; }
+.autopsy-scroll__rod img { display: block; width: 100%; max-height: 3rem; }
+
+.autopsy-scroll__body {
+  padding: 0.25rem 0.75rem;
+  overflow: auto;
+  background-color: var(--parchment-100);
+  scrollbar-gutter: stable;
+}
+
+.autopsy-scroll__body:focus-visible {
+  outline: var(--focus-ring-on-light);
+  outline-offset: -3px;
+}
+
+.autopsy-scroll .autopsy-view {
+  border: 0;
+  margin: 0 auto;
+  background: transparent;
+}
+
+.autopsy-scroll__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block-start: 1rem;
+}
+
+.autopsy-scroll__actions .costume-seal { color: var(--bone-50); }
+
+.autopsy-desk[data-rolling='true'] .autopsy-scroll { animation: autopsy-roll 280ms ease-in both; }
+.autopsy-desk__drop {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  animation: autopsy-drop 420ms ease-out 280ms both;
+}
+
+.autopsy-desk__drop > :is(img, span) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(26vw, 15rem);
+  transform: translate(-50%, -50%);
+}
+
+.autopsy-saved__summary .autopsy-tie { width: 3rem; display: inline-block; margin-inline-end: 0.5rem; }
+.autopsy-tie-image { display: block; width: 100%; }
+.autopsy-tie {
+  display: block;
+  width: 100%;
+  min-width: 2rem;
+  height: 1.15rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, transparent 43%, var(--brass-700) 44% 56%, transparent 57%),
+    linear-gradient(var(--parchment-100), var(--paper-edge));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .autopsy-desk:not([data-rolling='true']) .autopsy-scroll { animation: autopsy-unroll 480ms ease-out; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .autopsy-desk[data-rolling='true'] .autopsy-scroll { animation: autopsy-close-fade 180ms ease-out both; }
+  .autopsy-desk__drop { display: none; }
+}
+
+@keyframes autopsy-unroll { from { clip-path: inset(0 0 96%); } to { clip-path: inset(0); } }
+@keyframes autopsy-roll { to { clip-path: inset(48% 0); opacity: 0; } }
+@keyframes autopsy-drop {
+  from { transform: translate(0, 0); }
+  to { transform: translate(calc(var(--drop-x) - 50%), calc(var(--drop-y) - 50%)); }
+}
+@keyframes autopsy-close-fade { to { opacity: 0; } }

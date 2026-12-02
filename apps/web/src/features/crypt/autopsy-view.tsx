@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { AUTOPSY_LABELS, ROOM_PLAY_LABELS, SAMPLE_CRYPT_LABEL, selectAutopsy } from '@escape-the-crypt/core';
+import { AUTOPSY_LABELS, AUTOPSY_OUTCOME_ORDER, AUTOPSY_SCROLL_COPY as copy, ROOM_PLAY_LABELS, SAMPLE_CRYPT_LABEL, selectAutopsy } from '@escape-the-crypt/core';
 import type { ConceptOutcome, State } from '@escape-the-crypt/core';
-import type { RoomAction } from '../../state/room-actions';
 import type { RoomAssets } from '../../state/room-assets';
 import { withConceptTitles } from './autopsy-titles';
 import type { AutopsyEntryView } from './autopsy-titles';
@@ -16,21 +15,12 @@ import type { ResolvedExcerpt } from './evidence-text';
 export interface AutopsyViewProps {
   readonly state: State;
   readonly assets: RoomAssets | null;
-  readonly dispatch?: (action: RoomAction) => void;
-  readonly onReplay?: () => void;
+  readonly actions?: ReactNode;
   /** Sends the share result to the one live region on screen. */
   readonly announce?: (message: string) => void;
   /** The public title of the sample that was played. Used only when the crypt is a sample. */
   readonly sampleTitle?: string;
 }
-
-const OUTCOME_ORDER: readonly ConceptOutcome[] = [
-  'first-try-correct',
-  'assisted',
-  'retried',
-  'challenged',
-  'review-due',
-];
 
 /* Icons: decorative only. The text label beside each one carries the meaning. */
 function IconFrame({ children }: { readonly children: ReactNode }): ReactNode {
@@ -95,12 +85,21 @@ function OutcomeMark({ outcome }: { readonly outcome: ConceptOutcome }): ReactNo
 }
 
 /** Reads the concept's first question and its first excerpt from the prebuilt maps only. */
-function excerptFor(assets: RoomAssets, conceptId: string): ResolvedExcerpt | null {
+function excerptFor(assets: RoomAssets, conceptId: string, sourceQuestion?: string): ResolvedExcerpt | null {
   const map = assets.firstQuestionByConcept;
-  const questionId = Object.hasOwn(map, conceptId) ? map[conceptId] : undefined;
+  const questionId = sourceQuestion ?? (Object.hasOwn(map, conceptId) ? map[conceptId] : undefined);
   if (questionId === undefined || !Object.hasOwn(assets.content.questions, questionId)) return null;
   const excerpt = assets.content.questions[questionId]?.excerpts[0];
   return excerpt === undefined ? null : resolveExcerpt(assets, excerpt, assets.source);
+}
+
+function Passage({ excerpt }: { readonly excerpt: ResolvedExcerpt | null }): ReactNode {
+  return excerpt === null ? <p>{ROOM_PLAY_LABELS.excerptUnavailable}</p> : (
+    <figure>
+      <blockquote>{excerpt.quote}</blockquote>
+      <figcaption>{excerpt.citationLabel}{excerpt.matched ? ` · ${ROOM_PLAY_LABELS.excerptMatched}` : ''}</figcaption>
+    </figure>
+  );
 }
 
 function ConceptEntry({
@@ -129,17 +128,7 @@ function ConceptEntry({
       </button>
       {open ? (
         <div id={panelId} className="autopsy-entry__excerpt">
-          {resolved === null ? (
-            <p>{ROOM_PLAY_LABELS.excerptUnavailable}</p>
-          ) : (
-            <figure>
-              <blockquote>{resolved.quote}</blockquote>
-              <figcaption>
-                {resolved.citationLabel}
-                {resolved.matched ? ` · ${ROOM_PLAY_LABELS.excerptMatched}` : ''}
-              </figcaption>
-            </figure>
-          )}
+          <Passage excerpt={resolved} />
         </div>
       ) : null}
     </li>
@@ -151,7 +140,7 @@ function CountsSection({ counts }: { readonly counts: Readonly<Record<ConceptOut
     <section className="autopsy-counts" aria-labelledby="autopsy-counts-heading">
       <h3 id="autopsy-counts-heading">{ROOM_PLAY_LABELS.autopsyCountsHeading}</h3>
       <ul>
-        {OUTCOME_ORDER.map((outcome) => (
+        {AUTOPSY_OUTCOME_ORDER.map((outcome) => (
           <li key={outcome} data-outcome={outcome}>
             <OutcomeMark outcome={outcome} />
             <span className="autopsy-count" data-testid={`autopsy-count-${outcome}`}>
@@ -183,8 +172,8 @@ function ConceptsSection({
   );
 }
 
-/** The Autopsy: one entry per concept, the five outcome counts and a way to play again. The final door section follows the concepts. */
-export function AutopsyView({ state, assets, dispatch, onReplay, announce, sampleTitle = SAMPLE_CRYPT_LABEL }: AutopsyViewProps): ReactNode {
+/** The shared contents of a live or saved scroll. */
+export function AutopsyView({ state, assets, actions, announce, sampleTitle = SAMPLE_CRYPT_LABEL }: AutopsyViewProps): ReactNode {
   const view = selectAutopsy(state);
   if (!view.available || view.counts === null) return null;
   const entries = assets === null ? view.entries.map((e) => ({ ...e, title: e.conceptId })) : withConceptTitles(view.entries, assets.content);
@@ -195,17 +184,31 @@ export function AutopsyView({ state, assets, dispatch, onReplay, announce, sampl
         <QuillMark />
       </header>
       <CountsSection counts={view.counts} />
+      <ConceptsSection entries={entries} assets={assets} />
+      <section aria-label={copy.rooms}>
+        <h3>{copy.rooms}</h3>
+        <ul>{view.rooms.map(({ roomId, counts }, index) => (
+          <li key={roomId}>{copy.room(index + 1)}: {copy.tally(counts.solved, Object.values(counts).reduce((a, b) => a + b, 0))}</li>
+        ))}</ul>
+      </section>
+      <section aria-label={copy.door}>
+        <p>{copy.door}: {copy.tally(view.finalDoor.solved, Object.values(view.finalDoor).reduce((a, b) => a + b, 0))}</p>
+        <FinalDoorSection state={state} content={assets === null ? null : assets.content} />
+      </section>
+      <p data-testid="autopsy-challenged-questions">{copy.challenges}: {view.challengedQuestions}</p>
+      {view.reviewPassages.length > 0 && <section aria-label={copy.review}>
+        <h3>{copy.review}</h3>
+        <ul>{view.reviewPassages.map(({ conceptId, questionId }) => <li key={conceptId}>
+          <h4>{entries.find((entry) => entry.conceptId === conceptId)?.title ?? conceptId}</h4>
+          <Passage excerpt={assets === null ? null : excerptFor(assets, conceptId, questionId)} />
+        </li>)}</ul>
+      </section>}
       <ShareCard
-        data={buildShareCardData(view, assets === null || assets.source === 'notes' ? { kind: 'notes' } : { kind: 'sample', title: sampleTitle })}
+        data={buildShareCardData({ available: true, counts: view.counts },
+          assets === null || assets.source === 'notes' ? { kind: 'notes' } : { kind: 'sample', title: sampleTitle })}
         announce={announce}
       />
-      <ConceptsSection entries={entries} assets={assets} />
-      <FinalDoorSection state={state} content={assets === null ? null : assets.content} />
-      {onReplay || dispatch ? (
-        <button type="button" className="costume-seal" onClick={onReplay ?? (() => dispatch?.({ type: 'playAgain' }))}>
-          {ROOM_PLAY_LABELS.playAgain}
-        </button>
-      ) : null}
+      {actions}
     </section>
   );
 }

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, createElement } from 'react';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   AUTOPSY_LABELS,
   BANNED_COPY_PHRASES,
@@ -61,7 +61,6 @@ const RECORDS: Readonly<Record<ConceptOutcome, Partial<ConceptRecord>>> = {
 
 let binding: RoomBinding;
 let outcomes: readonly ConceptOutcome[] = [];
-let dispatch = vi.fn();
 
 function Harness(): ReactNode {
   binding = useRoomBinding(() => ({ ok: true, value: CRYPT }));
@@ -72,12 +71,11 @@ function Harness(): ReactNode {
     conceptId: c.conceptId,
   }));
   const state: State = { ...binding.state, status: 'escaped', concepts };
-  return createElement(AutopsyView, { state, assets: binding.assets, dispatch });
+  return createElement(AutopsyView, { state, assets: binding.assets });
 }
 
 afterEach(() => {
   outcomes = [];
-  dispatch = vi.fn();
 });
 
 describe('AutopsyView', () => {
@@ -150,15 +148,10 @@ describe('AutopsyView', () => {
 
   it('states that a challenged concept is excluded from the score', () => {
     show(['challenged', 'first-try-correct']);
-    const entries = mount.container.querySelectorAll('.autopsy-entry');
-    expect(entries[0]?.textContent).toContain('excluded from the score');
-    expect(entries[1]?.textContent).not.toContain('excluded from the score');
-  });
-
-  it('dispatches playAgain from Play again', () => {
-    show(['first-try-correct']);
-    act(() => buttonByText(mount.container, ROOM_PLAY_LABELS.playAgain).click());
-    expect(dispatch).toHaveBeenCalledWith({ type: 'playAgain' });
+    expect(mount.container.querySelector('.autopsy-entry[data-outcome="challenged"]')?.textContent)
+      .toContain('excluded from the score');
+    expect(mount.container.querySelector('.autopsy-entry[data-outcome="first-try-correct"]')?.textContent)
+      .not.toContain('excluded from the score');
   });
 
   it('uses no banned phrases', () => {

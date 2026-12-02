@@ -526,3 +526,7 @@ R4 CI correction: the upload accessibility test waits for the paste and PDF cont
 ## R5: Final door
 
 The final recall chapter describes the tally scratches in real text. The sealed stage uses the validated dedicated scene, with closed last-room art and drawn wax as fallback. The HUD counts open seals, and its Menu stays clear of the right-hand seal column. Seals keep the existing question overlay and show broken wax after an answer, skip or challenge. Returning ghosts drift beside their seals and stay still with reduced motion. The opening clip and escape cue wait until the last seal is settled and any final evidence is dismissed; the escaped chapter leads to the existing Autopsy.
+
+## R6 + F3: Autopsy scroll
+
+The dawn desk presents a scroll with fixed rods and a scrollable parchment body. Outcomes are grouped in learning order, with room and final-door tallies kept separate and review passages drawn from the run's source. Challenged questions are counted even when an alternate replaces them; the share card still uses only public summary data. Roll it up, Escape, and Menu Return save before closing and return focus to Your crypts. Replay preserves the finished run; saved scrolls reopen read-only with Replay and Export. Missing art uses drawn rods, paper and a tied scroll, and reduced motion uses a fade instead of rolling or sliding.

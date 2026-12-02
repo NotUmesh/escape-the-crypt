@@ -252,20 +252,3 @@
 .autopsy-view__head h2 {
   margin: 0;
 }
-/* The page fades in once, and stops the moment focus is inside it. */
-@media (prefers-reduced-motion: no-preference) {
-  .autopsy-view {
-    animation: autopsy-open 600ms ease-out backwards;
-  }
-  .autopsy-view:focus-within {
-    animation: none;
-  }
-}
-@keyframes autopsy-open {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}

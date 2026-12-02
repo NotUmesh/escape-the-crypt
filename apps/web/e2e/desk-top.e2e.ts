@@ -38,11 +38,15 @@ test('a finished saved book reopens the existing Autopsy without replaying', asy
   await openAutopsy(page, 'click');
   await page.getByRole('button', { name: ROOM_SHELL_COPY.menu, exact: true }).click();
   await page.getByRole('button', { name: ROOM_SHELL_COPY.returnToDesk }).click();
+  await expect(page.locator('[data-prop="crypt-stack"]')).toBeFocused();
   await page.getByTestId('desk-top').getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.shelfTitle }).click();
   await expect(page.getByTestId('book-stack').locator('img')).toHaveAttribute('src', /scroll-rolled\.webp$/);
   const card = page.getByTestId('book-card');
   await card.locator('summary').click();
   await expect(card.getByRole('heading', { name: ROOM_PLAY_LABELS.autopsyHeading })).toBeVisible();
-  await expect(card.getByRole('button', { name: ROOM_PLAY_LABELS.playAgain })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: ROOM_PLAY_LABELS.playAgain })).toBeVisible();
+  await expect(card.getByTestId('book-export')).toBeVisible();
   await expect(page.getByTestId('descent-gate')).toHaveCount(0);
+  await card.getByRole('button', { name: ROOM_PLAY_LABELS.playAgain }).click();
+  await expect(page.locator('.room-screen__lock-button[data-status="open"]').first()).toBeVisible();
 });

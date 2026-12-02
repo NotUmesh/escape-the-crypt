@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { GENERATION_COPY, SAMPLE_CRYPT_LABEL } from '@escape-the-crypt/core';
+import { GENERATION_COPY, SAMPLE_CRYPT_LABEL, sampleIdForManifestId } from '@escape-the-crypt/core';
 import type { RunSettings } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import { usePersistedRoomBinding } from '../../state/persisted-room';
@@ -18,7 +18,7 @@ import { ChapterCards } from './chapter-cards';
 import { HauntChapter } from './haunt-context';
 import { DescentLayer, useDescent } from './crypt-descent';
 import { CryptRunView } from './crypt-run-view';
-import { useAfterRunSave } from './autopsy-context';
+import { useAfterRunSave, useAutopsyRoll } from './autopsy-context';
 import type { RenderAutopsy } from './autopsy-context';
 import { buildCryptForSample, sampleLengthFor } from './sample-sources';
 import type { RenderStart } from './crypt-start-context';
@@ -61,11 +61,11 @@ export interface CryptFlowProps {
   readonly renderStart?: RenderStart;
   readonly renderAutopsy?: RenderAutopsy;
   readonly onReturnToDesk?: () => void;
+  readonly onAutopsyClosed?: () => void;
   /** Reads the judge access code the host holds in memory. Used only when a job starts. */
   readonly judgeCode?: () => string;
 }
-
-function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, notesText, notesDigest, generate, onAnnounce, restoreDeps, renderStart, renderAutopsy, onReturnToDesk, judgeCode }: CryptFlowProps): ReactNode {
+function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, notesText, notesDigest, generate, onAnnounce, restoreDeps, renderStart, renderAutopsy, onReturnToDesk, onAutopsyClosed, judgeCode }: CryptFlowProps): ReactNode {
   const playRef = useRef<BuiltCrypt | null>(null);
   const playedSample = useRef<string | undefined>(undefined);
   const sampleSettings = useRef(() => RUN_SETTINGS);
@@ -116,7 +116,13 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     },
     [bindingDispatch],
   );
+  const finishRoll = useCallback(() => {
+    onAutopsyClosed?.();
+    if (onReturnToDesk === undefined) dispatch({ type: 'returnToStart' });
+  }, [dispatch, onAutopsyClosed, onReturnToDesk]);
+  const roll = useAutopsyRoll(onAutopsyClosed, finishRoll);
   const leave = onReturnToDesk ?? (() => dispatch({ type: 'returnToStart' }));
+  const rollUp = (): void => { if (!roll.rolling) afterSave(binding.saveEscaped, () => roll.start(leave)); };
   useEffect(() => {
     const step = announceStep(previous.current, state, notices, binding.assets?.content.concepts);
     previous.current = step.tracker;
@@ -224,28 +230,22 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
       escapeEvidenceDismissed={escapeEvidenceDismissed}
       onEscapeEvidenceDismissed={() => { completeEscape(); setEscapeEvidenceDismissed(true); }}
       announce={announceFromPanel}
-      sampleTitle={sampleTitleFor(playedSample.current)}
+      sampleTitle={sampleTitleFor(sampleIdForManifestId(state?.manifestId ?? '') ?? playedSample.current)}
       renderAutopsy={renderAutopsy}
-      onRollUp={() => afterSave(binding.saveEscaped, leave)}
-      onReplay={() => afterSave(binding.saveEscaped, () => dispatch({ type: 'playAgain', keepEscaped: true }))}
+      onRollUp={rollUp}
+      rolling={roll.rolling}
+      onReplay={() => { if (!roll.rolling) afterSave(binding.saveEscaped, () => dispatch({ type: 'playAgain', keepEscaped: true })); }}
     />
   );
 
-  const showLabel =
-    phase === 'running' &&
-    state !== null &&
-    binding.assets?.source !== 'notes' &&
+  const showLabel = phase === 'running' && state !== null && binding.assets?.source !== 'notes' &&
     (state.status === 'escaped' || state.atFinalDoor);
 
-  const endDescent = descent.end;
-  const descentVariant = descent.variant;
   useEffect(() => {
-    if (phase === 'start-failed' && descentVariant !== null) endDescent();
-  }, [phase, descentVariant, endDescent]);
+    if (phase === 'start-failed' && descent.variant !== null) descent.end();
+  }, [phase, descent.variant, descent.end]);
 
-  // Another tab owns the run: show it read-only. cquiring (first grant pending) shows the normal screen.
-  const lockState = binding.lockState;
-  if ((lockState === 'waiting' || lockState === 'lost') && binding.runId !== undefined) {
+  if ((binding.lockState === 'waiting' || binding.lockState === 'lost') && binding.runId !== undefined) {
     const readOnly = <ReadOnlyScreenContainer deps={deps} runId={binding.runId} onTakeOver={onTakeOver} />;
     return renderStart === undefined ? readOnly : <main className="screen">{readOnly}</main>;
   }
@@ -267,7 +267,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
       />
       <LockAnnounceContext.Provider value={announceFromPanel}>
         <PlayMenuSlot.Provider value={renderStart !== undefined && phase === 'running'
-          ? <RunPlayMenu binding={binding} onReturn={() => afterSave(binding.saveProgress, leave)} /> : null}>
+          ? <RunPlayMenu binding={binding} onReturn={autopsyRequested ? rollUp : () => afterSave(binding.saveProgress, leave)} /> : null}>
           <HauntChapter.Provider value={hosted ? chapterRun === (binding.runId ?? state?.manifestId) : null}>{view}</HauntChapter.Provider>
         </PlayMenuSlot.Provider>
       </LockAnnounceContext.Provider>

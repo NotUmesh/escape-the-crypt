@@ -35,9 +35,9 @@ describe('selectAutopsy', () => {
     const state = stateWith('escaped');
     const view = selectAutopsy(state);
     if (!view.available) throw new Error('expected available');
-    expect(view.entries.map((e) => e.outcome)).toEqual(['first-try-correct', 'assisted', 'challenged', 'retried']);
+    expect(view.entries.map((e) => e.outcome)).toEqual(['first-try-correct', 'assisted', 'retried', 'challenged']);
     for (const e of view.entries) expect(e.label).toBe(AUTOPSY_LABELS[e.outcome]);
-    expect(view.entries.map((e) => e.conceptId)).toEqual(state.concepts.map((c) => c.conceptId));
+    expect(view.entries.map((e) => e.conceptId)).toEqual([0, 1, 3, 2].map((i) => state.concepts[i]?.conceptId));
     expect(view.counts).toEqual({
       'first-try-correct': 1,
       assisted: 1,
@@ -54,5 +54,33 @@ describe('selectAutopsy', () => {
     const view = selectAutopsy(state);
     expect(JSON.parse(JSON.stringify(view))).toEqual(view);
     expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it('counts replaced and reserved questions and keeps door seals out of room tallies', () => {
+    const state = stateWith('escaped');
+    const [room] = state.rooms;
+    const [spec] = state.manifest.finalDoor.slots;
+    const review = state.manifest.rooms[1]?.lockSlots[1];
+    if (!room || !spec || !review) throw new Error('fixture');
+    const view = selectAutopsy({
+      ...state,
+      rooms: [{ ...room, published: true, lockSlots: room.lockSlots.map((slot) => ({ ...slot, status: 'solved' })) }],
+      concepts: state.concepts.map((record) => record.conceptId === review.conceptId
+        ? { ...record, firstQuestionResult: 'challenged', alternateUsed: true, alternateResult: 'wrong', return1Result: 'challenged' }
+        : record),
+      finalDoor: { ...state.finalDoor, slots: [{
+        slotId: spec.slotId, origin: 'reserved', conceptId: spec.conceptId, currentQuestionId: spec.question.questionId,
+        currentQuestionType: spec.question.lockType, returnNumber: null, label: null, status: 'challenged',
+        appliedHint: null, candleLit: false, evidencePanelOpen: false,
+      }] },
+    });
+    if (!view.available) throw new Error('expected available');
+    expect(view.rooms).toEqual([{ roomId: room.roomId, counts: { open: 0, solved: 2, settled: 0, challenged: 0 } }]);
+    expect(view.finalDoor).toEqual({ open: 0, solved: 0, settled: 0, challenged: 1 });
+    expect(view.counts.challenged).toBe(1);
+    expect(view.challengedQuestions).toBe(4);
+    expect(view.reviewPassages).toEqual([{
+      conceptId: review.conceptId, questionId: review.primaryQuestion.questionId, evidenceRefs: review.primaryQuestion.evidenceRefs,
+    }]);
   });
 });

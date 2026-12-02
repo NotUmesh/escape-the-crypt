@@ -100,6 +100,7 @@ export { initial } from './runtime/initial';
 export { apply } from './runtime/apply';
 export { isEvent } from './runtime/event-guard';
 export { selectFinalDoor, selectAutopsy } from './runtime/selectors';
+export { AUTOPSY_OUTCOME_ORDER } from './runtime/autopsy-selector';
 export type { AutopsyCounts } from './runtime/selectors';
 export type { CryptContent } from './mapper/crypt-content';
 export { parseCryptBundle } from './mapper/crypt-bundle-parse';

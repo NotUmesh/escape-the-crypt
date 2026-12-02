@@ -42,6 +42,8 @@ export interface FrontOfHouseStartProps {
   readonly homeHref: string;
   readonly ingestHref: string;
   readonly deskHeadingRef?: Ref<HTMLHeadingElement>;
+  readonly focusStack?: boolean;
+  readonly onStackFocused?: () => void;
   readonly store: NotesStore;
   readonly createClient?: IngestFlowProps['createClient'];
   /** Set once the notes are confirmed; null before, and again after the run starts. */
@@ -69,6 +71,8 @@ export function FrontOfHouseStart({
   homeHref,
   ingestHref,
   deskHeadingRef,
+  focusStack,
+  onStackFocused,
   store,
   createClient,
   notes,
@@ -129,7 +133,7 @@ export function FrontOfHouseStart({
     entry.runId === null ? null : (
       <>
         {entry.status === 'escaped' ? (
-          <SavedAutopsy key={entry.runId} runId={entry.runId} deps={deps} announce={announce} />
+          <SavedAutopsy key={entry.runId} runId={entry.runId} deps={deps} announce={announce} onReplay={onStartAgain} />
         ) : <ResumeEntry
           key={entry.runId}
           runId={entry.runId}
@@ -138,7 +142,7 @@ export function FrontOfHouseStart({
           onStartAgain={onStartAgain}
           announce={announce}
         />}
-        <BookExport runId={entry.runId} deps={deps} onStatus={announce} />
+        {entry.status !== 'escaped' && <BookExport runId={entry.runId} deps={deps} onStatus={announce} />}
       </>
     );
 
@@ -147,6 +151,8 @@ export function FrontOfHouseStart({
       {screen === 'hub' ? (
         <DeskHub
           headingRef={deskHeadingRef}
+          focusStack={focusStack}
+          onStackFocused={onStackFocused}
           shelf={shelf}
           samples={samples}
           bringHref={ingestHref}

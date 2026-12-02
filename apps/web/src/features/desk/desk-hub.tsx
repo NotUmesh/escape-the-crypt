@@ -32,9 +32,11 @@ export interface DeskHubProps {
   readonly announcer?: ReactNode;
   readonly viewport?: Size;
   readonly headingRef?: Ref<HTMLHeadingElement>;
+  readonly focusStack?: boolean;
+  readonly onStackFocused?: () => void;
 }
 
-export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, renderBookActions, importSlot, selectKey, announcer, viewport, headingRef }: DeskHubProps): ReactNode {
+export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, renderBookActions, importSlot, selectKey, announcer, viewport, headingRef, focusStack, onStackFocused }: DeskHubProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY.hub;
   const top = useArtSet('desk-top') ?? getLoadedDesk();
   const sound = useOptionalSound();
@@ -53,6 +55,7 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
   const [entryNotice, setEntryNotice] = useState<string | undefined>();
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const hub = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const selected = shelf.find((entry) => shelfKey(entry) === picked) ?? shelf[0];
@@ -64,6 +67,13 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
   const letter = panel === 'import' ? desktop?.letterPage : undefined;
   const scrolls = panel === 'samples' && samples.length === 3 ? desktop?.sampleScrolls : undefined;
   const panelArt = letter ? 'letter-open' : scrolls ? 'chest-open' : null;
+
+  useLayoutEffect(() => {
+    if (!focusStack) return;
+    const stack = hub.current?.querySelector<HTMLButtonElement>('[data-prop="crypt-stack"]');
+    stack?.focus();
+    if (stack !== undefined && stack !== null) onStackFocused?.();
+  }, [focusStack, onStackFocused]);
 
   useLayoutEffect(() => {
     if (panel === null) return;
@@ -111,7 +121,7 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
 
   return (
     <DeskScene variant="hub" viewport={viewport} litProps={panel === null ? [hovered, focused] : undefined}>
-      {(placement, stage) => <main className={`desk-hub${desktop ? ' desk-hub--top' : ''}`}>
+      {(placement, stage) => <main ref={hub} className={`desk-hub${desktop ? ' desk-hub--top' : ''}`}>
         <header className="fh-panel desk-hub__intro">
           <h1 className="fh-title" ref={headingRef} tabIndex={-1}>{copy.title}</h1>
           <p>{copy.lede}</p>

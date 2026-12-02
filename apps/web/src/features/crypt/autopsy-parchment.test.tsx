@@ -8,8 +8,7 @@ import type { HumanHeartQuestionsFile, SampleCryptResult, State } from '@escape-
 import { useRoomBinding } from '../../state/room-binding';
 import type { RoomBinding } from '../../state/room-binding';
 import { useMount } from '../../test-support/flow-dom';
-import { AutopsyView } from './autopsy-view';
-import { auditCss } from './motion-css-audit';
+import { AutopsyScroll } from '../desk/autopsy-scroll';
 
 type Rgb = readonly [number, number, number];
 const CRYPT_DIR = join(process.cwd(), 'src', 'features', 'crypt');
@@ -50,11 +49,6 @@ describe('Autopsy parchment CSS', () => {
     expect(PARCHMENT.length).toBeGreaterThan(200);
     expect(CSS.split('\n').length).toBeLessThan(300);
   });
-  it('fades only under no-preference and stops when focus is inside', () => {
-    expect(PARCHMENT).toMatch(/prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*\.autopsy-view\s*\{[^}]*animation:\s*autopsy-open 600ms/);
-    expect(PARCHMENT).toMatch(/\.autopsy-view:focus-within\s*\{\s*animation:\s*none/);
-    expect(auditCss(CSS)).toEqual([]);
-  });
   it('gives every button a 44 px floor and the ink focus ring', () => {
     expect(PARCHMENT).toMatch(/\.autopsy-view button\s*\{[^}]*min-width:\s*44px[^}]*min-height:\s*44px/);
     expect(PARCHMENT).toMatch(/\.autopsy-view button:focus-visible\s*\{[^}]*var\(--focus-ring-on-light\)/);
@@ -79,7 +73,7 @@ describe('AutopsyView in the DOM', () => {
     binding = useRoomBinding(() => ({ ok: true, value: crypt }));
     if (binding.state === null) return null;
     const state: State = { ...binding.state, status: 'escaped' };
-    return createElement(AutopsyView, { state, assets: binding.assets, dispatch: vi.fn() });
+    return createElement(AutopsyScroll, { state, assets: binding.assets, onReplay: vi.fn() });
   }
   const mount = useMount();
   it('keeps the heading, the counts, the entries and Play again', () => {

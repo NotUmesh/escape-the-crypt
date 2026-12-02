@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FrontOfHouse } from './features/desk/front-of-house';
+import { AUTOPSY_STACK_HASH, FrontOfHouse } from './features/desk/front-of-house';
 import type { FrontOfHouseProps } from './features/desk/front-of-house';
 import { createIdbStore } from './features/ingest/notes-store-idb';
 import { createMemoryStore } from './features/ingest/notes-store-memory';
@@ -35,7 +35,7 @@ export function IngestScreen({ store: notesStore, createClient, useBinding, gene
 export function App(): React.JSX.Element {
   const baseUrl = import.meta.env.BASE_URL;
   const route = routeFor(globalThis.location.pathname, baseUrl);
-  const [intro, setIntro] = useState(() => route === 'home' && !hasSeenIntro());
+  const [intro, setIntro] = useState(() => route === 'home' && globalThis.location.hash !== AUTOPSY_STACK_HASH && !hasSeenIntro());
   const [arriving, setArriving] = useState(false);
   const focusDesk = useRef(false);
   const finishIntro = useCallback((fade = false) => {

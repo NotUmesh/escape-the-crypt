@@ -100,7 +100,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       expect(sawRest).toBe(true);
     });
 
-    test('autopsy-opens: the page fades in only when motion is allowed, and every count and entry is there', async ({ page }) => {
+    test('autopsy-opens: the scroll unrolls only when motion is allowed, and every count and entry is there', async ({ page }) => {
       await enterCrypt(page);
       for (let guard = 0; guard < 8; guard += 1) {
         const open = page.locator('.room-screen__lock-button[data-status="open"]');
@@ -119,16 +119,11 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       }
       await skipEndgameClip(page);
       await page.getByRole('button', { name: ROOM_PLAY_LABELS.openAutopsy, exact: true }).click();
-      const view = page.getByTestId('autopsy-view');
-      await view.waitFor();
-      const name = await view.evaluate((el) => getComputedStyle(el).animationName);
-      // The fade ends the moment focus is inside the page, so a focused heading reads "none" too.
-      if (!moving) expect(name).toBe('none');
-      else expect(['autopsy-open', 'none']).toContain(name);
+      const scroll = page.getByTestId('autopsy-scroll');
+      await expect(scroll).toHaveCSS('animation-name', moving ? 'autopsy-unroll' : 'none');
       await expect(page.locator('[data-testid^="autopsy-count-"]')).toHaveCount(5);
       await expect(page.locator('.autopsy-entry').first()).toBeVisible();
-      // The fade ends within its 600 ms; the page is then fully drawn.
-      await expect.poll(() => view.evaluate((el) => getComputedStyle(el).opacity), { timeout: 3000 }).toBe('1');
+      if (moving) await expect(scroll).toHaveCSS('clip-path', 'none');
     });
   });
 }

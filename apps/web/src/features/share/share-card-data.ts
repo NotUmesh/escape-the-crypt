@@ -1,8 +1,10 @@
 import { AUTOPSY_LABELS } from '@escape-the-crypt/core';
-import type { ConceptOutcome, selectAutopsy } from '@escape-the-crypt/core';
+import type { AutopsyCounts, ConceptOutcome } from '@escape-the-crypt/core';
 
-/** What `selectAutopsy` returns. */
-export type AutopsyViewLike = ReturnType<typeof selectAutopsy>;
+/** The share card accepts only the public summary of the Autopsy. */
+export type AutopsyViewLike =
+  | { readonly available: false; readonly counts: null }
+  | { readonly available: true; readonly counts: AutopsyCounts };
 
 /**
  * What the card may say about the crypt. A bundled sample crypt has a public title. A crypt made from
