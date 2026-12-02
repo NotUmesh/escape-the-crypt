@@ -1,4 +1,6 @@
-# Art asset contract (v2.3, Nov 30)
+# Art asset contract (v2.4, Dec 2)
+
+**v2.4 (Dec 2):** section 15: room dressing layers (`dressing-back`, `dressing-front`), the archway figure (`ghosts/figure.webp` plus `figureSpots`), optional station label anchors (`labels`), moving parts for the Séance Board and the Vault Dial, and the `descent` (and optional `room-to-room`) clips re-rendered with the dressing. Everything stays optional. See `docs/briefs/final-steps-dec2.md`.
 
 **v2.3 (Nov 30):** title-specific window layers in `art/title/desktop/`: `window-lightning.webp` (additive, plus-lighter) and `window-ghost.webp` (alpha, drawn on top of the lightning), 1920×1080, measured from the first frame of `motion/title` (the frame `to-desk-top` starts from). The title loop drifts a few pixels, so the layers fit exactly at that frame and within a few pixels elsewhere. **Fallback:** the `art/desk/desktop/` window layers.
 
@@ -303,3 +305,49 @@ art/final-door/
 ## 14. Sound
 
 Moved to `docs/briefs/sound-contract.md` (owned by Person B).
+
+---
+
+## 15. v2.4 additions (Dec 2): dressing, figure, labels, moving parts
+
+All of these are optional to the code. **No relighting:** room backgrounds keep their lighting, and every new layer is rendered with the same camera, lights and colour management as that room's existing layers.
+
+**Dressing** (per room, `rooms/<room>/desktop/`):
+```
+dressing-back.webp    1920×1080 (+@2x), alpha: drawn between background and stations
+dressing-front.webp   1920×1080 (+@2x), alpha: drawn in front of stations; must not cover any hotspot polygon
+```
+Content: the remains of the scholars who came before. Pick from:
+- a skeleton slumped against a sealed station, still holding papers;
+- one near the door;
+- tally marks scratched into a pillar;
+- dried brown handprints sliding down the door;
+- torn notes on the floor;
+- cobwebs over sealed stations;
+- pooled wax from dead candles.
+
+Old and dried (brown, never red), no gore. Each room gets different dressing. Contact shadows go inside the dressing layer. Check over pure black and pure white for halos or see-through patches. **Darken colour only, never alpha, and no hashed transparency.**
+
+**The archway figure:**
+```
+ghosts/figure.webp    400×900 (+@2x), alpha: a tall, thin, hooded silhouette, nearly black with a faint cold rim, no face
+```
+New optional `scene.json` field per room: `"figureSpots": [{ "x": 0.12, "y": 0.40, "scale": 0.8 }]`, one or two dark archways or doorways where the figure can stand (x and y are the feet position, as frame fractions). It must not overlap a hotspot.
+
+**Station label anchors** (optional `scene.json` field per room): `"labels": { "<lockType>": { "x": 0.18, "y": 0.72 } }`, the centre of the tag for each of the six stations, on empty floor just below the station. Without it, the code uses the bottom centre of each hotspot.
+
+**Moving parts for two close-ups** (`locks/<type>/`):
+```
+seance-board/closed-board.webp   same frame as closed.webp, WITHOUT the planchette
+seance-board/planchette.webp     same frame, ONLY the planchette (alpha), at its rest position
+seance-board/scene.json          { "options": [{ "x": 0.30, "y": 0.42 }, … up to 6 ], "rest": { "x": 0.5, "y": 0.6 } }  (where the planchette's centre sits for option A, B, C… and at rest)
+combination-dial/closed-body.webp  same frame as closed.webp, WITHOUT the dial face
+combination-dial/dial-face.webp    same frame, ONLY the dial face (alpha)
+combination-dial/scene.json        { "pivot": { "x": 0.41, "y": 0.47 }, "stepDegrees": 36 }
+```
+Fallback: the existing single close-up, with nothing moving.
+
+**Clips re-rendered with the dressing** (`motion/`):
+- `descent.webm|mp4` + poster: same path, length and timing as now. Its **last frame must match the burial chamber background plus its dressing layers exactly**, so there's no jump when the room takes over.
+- (optional) `room-to-room.*`: the same rule for the next room.
+

@@ -1,5 +1,7 @@
 # Master change list (Nov 29)
 
+> **Dec 2:** the open items here are superseded by `docs/briefs/final-steps-dec2.md` (the screen-by-screen steps and decisions D12–D21).
+
 What we're building from now to submission. Agreed vision: **"The crypt remembers what you forget."** Each item is tagged with the chunk that builds it. **Person A** (all code + art, D11): `F*`, `R*`, `S1`, `W*`. **Person B** (sound, playtesting, video): `SND*`, `P1`, `V1`. Who and when are in `plan-nov29.md`; names and fields are in `asset-contract.md` (art) and `sound-contract.md` (sound).
 
 Every art and sound item has a code fallback, so the code side ships without waiting for it.
