@@ -60,10 +60,22 @@ describe('generationReducer', () => {
     }
   });
 
-  it('cancel moves starting and polling to cancelled and is ignored elsewhere', () => {
+  it('cancel moves starting, polling and an unentered ready crypt to cancelled, and is ignored elsewhere', () => {
     expect(run(STARTING, { type: 'cancel' })).toEqual(CANCELLED);
     expect(run(POLLING, { type: 'cancel' })).toEqual(CANCELLED);
-    for (const from of [INITIAL_GENERATION, READY, FAILED, CANCELLED]) expect(run(from, { type: 'cancel' })).toBe(from);
+    expect(run(READY, { type: 'cancel' })).toEqual(CANCELLED);
+    for (const from of [INITIAL_GENERATION, FAILED, CANCELLED]) expect(run(from, { type: 'cancel' })).toBe(from);
+  });
+  it('keeps the stage counts a running poll sends, merges later ones, and carries them to ready', () => {
+    const first = run(POLLING, { type: 'polled', job: { kind: 'running', progress: { stage: 'generating', done: 0, total: 3, counts: { conceptsFound: 3 } } } });
+    expect(first).toEqual({ ...POLLING, counts: { conceptsFound: 3 } });
+    const second = run(first, { type: 'polled', job: { kind: 'running', progress: { stage: 'reviewing', counts: { questionsDrafted: 6 } } } });
+    expect(second).toEqual({ ...POLLING, counts: { conceptsFound: 3, questionsDrafted: 6 } });
+    // An older worker (no counts) leaves what is shown alone.
+    expect(run(second, { type: 'polled', job: { kind: 'running', progress: { stage: 'reviewing' } } })).toBe(second);
+    expect(run(second, { type: 'polled', job: { kind: 'running' } })).toBe(second);
+    expect(run(second, { type: 'polled', job: { kind: 'completed', bundle: SAMPLE_BUNDLE } }))
+      .toEqual({ status: 'ready', bundle: SAMPLE_BUNDLE, counts: { conceptsFound: 3, questionsDrafted: 6 } });
   });
 
   it('a late result after cancel changes nothing', () => {

@@ -34,7 +34,8 @@ async function pointerReaches(page: Page, selector: string): Promise<{ checked: 
 /**
  * Tabs through the page and compares each stop with the DOM order of the tabbable elements. The first
  * Tab may land anywhere after the last click, so the stops must follow the list from there, in order.
- * Every stop must show focus: an outline or a shadow, and `:focus-visible` must apply.
+ * Every stop must show focus: an outline or a shadow (on the station's tag marker or the prop's tag
+ * for objects drawn in the art), and `:focus-visible` must apply.
  */
 async function expectTabOrder(page: Page, label: string): Promise<void> {
   const expected = await page.evaluate(() => {
@@ -56,7 +57,10 @@ async function expectTabOrder(page: Page, label: string): Promise<void> {
       await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;
         if (el === null || el === document.body) return { index: -1, boundary: true, visible: true, ring: true, name: 'boundary' };
-        const style = getComputedStyle(el);
+        // A station or desk prop shows its ring on its tag, not around the object: check that stand-in.
+        const marker = el.nextElementSibling?.matches('.room-hotspot__marker') === true ? el.nextElementSibling : null;
+        const ringed = (marker ?? el.querySelector('.desk-top__tag') ?? el) as HTMLElement;
+        const style = getComputedStyle(ringed);
         const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
         return {
           index: el.hasAttribute('data-tabi') ? Number(el.getAttribute('data-tabi')) : -1,

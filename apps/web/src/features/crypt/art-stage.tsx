@@ -214,7 +214,6 @@ export function ArtStage({
           <HotspotButton
             key={lock.slot.slotId}
             lock={lock}
-            showContour={fullBleed}
             zIndex={layout.stacked.indexOf(lock) + 1}
             onActivate={(opener) => onActivate(lock.slot, opener)}
             onHoverChange={(on) => setHovering((prev) => toggled(prev, lock.lockType, on))}

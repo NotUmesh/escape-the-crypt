@@ -25,6 +25,7 @@ import type { RenderStart } from './crypt-start-context';
 import { RunConflictNotice } from './conflict-notice';
 import { useGeneratedNotices } from './use-generated-notices';
 import { useEndgameClips } from './use-endgame-clips';
+import { useGeneratedStart } from './use-generated-start';
 import { LiveRegion } from './live-region';
 import { OverlayStatusHost } from './lock-overlay-context';
 import { LockAnnounceContext } from './lock-panel-payload';
@@ -149,15 +150,12 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const generationState = generation.state;
   const readyCrypt = generation.crypt;
   const heldNotices = useGeneratedNotices(generationState.status, readyCrypt);
-  // A finished job starts room 1 of the generated crypt through the same binding as the sample.
-  useEffect(() => {
-    if (generationState.status !== 'ready') return;
-    const crypt = readyCrypt();
-    if (crypt === null) return;
+  const startGenerated = useCallback((crypt: BuiltCrypt): void => {
     playRef.current = crypt;
     beginDescent('clips');
     bindingDispatch({ type: 'startRun' });
-  }, [generationState, readyCrypt, bindingDispatch, beginDescent]);
+  }, [bindingDispatch, beginDescent]);
+  const generated = useGeneratedStart(generationState, readyCrypt, renderStart !== undefined, startGenerated);
   // The stopped message is read through the host's announcer, not a region here. The progress line is
   // read by the host's dig screen, once, so it is not sent from here as well.
   const generationStatus = generationState.status;
@@ -167,7 +165,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     if (generationStatus === 'cancelled') onAnnounce(GENERATION_COPY.cancelled);
     else if (!hosted && (generationStatus === 'starting' || generationStatus === 'polling')) {
       onAnnounce(GENERATION_COPY.progress);
-    } else if (hosted && generationStatus === 'idle') {
+    } else if (hosted && (generationStatus === 'idle' || generationStatus === 'ready')) {
       // Nothing to say, and a message from the notes book must not be cleared.
     } else if (generationStatus !== 'starting' && generationStatus !== 'polling') onAnnounce('');
   }, [generationStatus, onAnnounce, hosted]);
@@ -193,6 +191,8 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const startView = renderStart !== undefined ? (
     renderStart({
       generation: generationState,
+      generatedWaiting: generated.waiting,
+      onDescend: generated.descend,
       canGenerate,
       choice,
       onGenerate,

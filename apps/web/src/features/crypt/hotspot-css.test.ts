@@ -64,11 +64,14 @@ describe('art hotspot beats the plain-list button regardless of CSS order', () =
     expect(decl.has('min-width')).toBe(false);
   });
 
-  it('keeps the plain-list rule styled and the focus ring on hotspots', () => {
+  it('keeps the plain-list rule styled, traces no outline on a hotspot, and rings its tag marker on focus', () => {
     const base = declared(plain, '.room-screen__lock-button');
     expect(base.get('background')).toBe('var(--stone-800)');
     expect(base.get('border')).toBe('1px solid var(--stone-300)');
-    expect(declared(art, `${HOTSPOT}:focus-visible`).get('outline')).toBe('var(--focus-ring)');
+    expect(declared(art, `${HOTSPOT}:focus-visible`).get('outline')).toBe('none');
+    expect(declared(art, '.room-hotspot:focus-visible + .room-hotspot__marker').get('outline')).toBe('var(--focus-ring)');
+    expect(art).not.toContain('room-hotspot__contour');
+    expect(art).not.toMatch(/\.room-hotspot:[^{]*hover/);
   });
 });
 

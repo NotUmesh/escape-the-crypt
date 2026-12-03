@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { IDBFactory, IDBKeyRange as FakeIDBKeyRange } from 'fake-indexeddb';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { GENERATION_COPY } from '@escape-the-crypt/core';
+import { FRONT_OF_HOUSE_COPY, GENERATION_COPY } from '@escape-the-crypt/core';
 import { IngestScreen } from '../../app';
 import { createMemoryStore } from '../ingest/notes-store-memory';
 import { usePersistedRoom } from '../../state/persisted-room';
@@ -42,6 +42,10 @@ describe('a generated crypt carries documentDigest through to restore', () => {
     typeNotes(mount.container, SAMPLE_NOTES_TEXT);
     await clickButton(mount.container, 'Confirm notes');
     await clickButton(mount.container, GENERATION_COPY.generateButton);
+    // The finished crypt waits on the dig screen until the learner presses Descend.
+    await vi.waitFor(() => expect(mount.container.querySelector('[data-testid="generation-ready"]')).not.toBeNull());
+    expect(mount.container.querySelector('.room-screen')).toBeNull();
+    await clickButton(mount.container, FRONT_OF_HOUSE_COPY.dig.descend);
     await vi.waitFor(() => expect(mount.container.querySelector('.room-screen')).not.toBeNull());
     // Ingest trims the trailing newline; the confirmed text is what the worker receives.
     expect(worker.startTexts).toEqual([SAMPLE_NOTES_TEXT.trimEnd()]);

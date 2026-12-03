@@ -1,12 +1,17 @@
-import type { CryptBundle, GenerationFailureKind } from '@escape-the-crypt/core';
+import type { CryptBundle, GenerationFailureKind, JobProgress } from '@escape-the-crypt/core';
 import type { JobState } from './worker-client';
 
-/** The generation flow as the learner sees it. Holds no notes text and no job body. */
+/** Stage counts the worker has sent so far (numbers only; see `PipelineStageCounts` in core). */
+export type JobStageCounts = NonNullable<JobProgress['counts']>;
+/**
+ * The generation flow as the learner sees it. Holds no notes text and no job body. `counts` are the
+ * latest stage counts the worker reported; a later poll without them keeps the ones already shown.
+ */
 export type GenerationState =
   | { readonly status: 'idle' }
   | { readonly status: 'starting'; readonly key: string }
-  | { readonly status: 'polling'; readonly key: string; readonly jobId: string }
-  | { readonly status: 'ready'; readonly bundle: CryptBundle }
+  | { readonly status: 'polling'; readonly key: string; readonly jobId: string; readonly counts?: JobStageCounts }
+  | { readonly status: 'ready'; readonly bundle: CryptBundle; readonly counts?: JobStageCounts }
   | { readonly status: 'failed'; readonly kind: GenerationFailureKind }
   | { readonly status: 'cancelled' };
 
@@ -49,10 +54,15 @@ function failed(kind: GenerationFailureKind): GenerationState {
 function afterPoll(state: Extract<GenerationState, { status: 'polling' }>, job: JobState): GenerationState {
   switch (job.kind) {
     case 'queued':
-    case 'running':
       return state;
+    case 'running': {
+      const counts = job.progress?.counts;
+      if (counts === undefined) return state;
+      // Counts only grow as stages finish; merge so a count once shown never disappears.
+      return { ...state, counts: { ...state.counts, ...counts } };
+    }
     case 'completed':
-      return { status: 'ready', bundle: job.bundle };
+      return state.counts === undefined ? { status: 'ready', bundle: job.bundle } : { status: 'ready', bundle: job.bundle, counts: state.counts };
     case 'failed':
       return failed(job.failure);
     case 'expired':
@@ -81,7 +91,8 @@ export function generationReducer(state: GenerationState, event: GenerationEvent
     case 'bundleRejected':
       return state.status === 'polling' ? failed('generation-failed') : state;
     case 'cancel':
-      // The job ID is dropped with the state. No request is made.
-      return isGenerating(state) ? { status: 'cancelled' } : state;
+      // The job ID is dropped with the state. No request is made. A ready crypt that was never
+      // entered can be cancelled too: the learner is back at the notes book.
+      return isGenerating(state) || state.status === 'ready' ? { status: 'cancelled' } : state;
   }
 }

@@ -52,4 +52,9 @@ describe('screenFor', () => {
       { numRuns: 200 },
     );
   });
+  it('keeps the dig up while a finished crypt waits for Descend, and only then', () => {
+    expect(screenFor({ route: 'ingest', generation: 'ready', phase: 'not-started', descending: false, awaitingDescent: true })).toBe('dig');
+    expect(screenFor({ route: 'ingest', generation: 'ready', phase: 'not-started', descending: false })).toBe('bring');
+    expect(screenFor({ route: 'ingest', generation: 'idle', phase: 'not-started', descending: false, awaitingDescent: true })).toBe('bring');
+  });
 });

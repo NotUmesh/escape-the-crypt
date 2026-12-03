@@ -91,6 +91,26 @@ export async function skipDescent(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
 }
 
+/** The computed colour of --spectre-300, read from the page so no colour literal lives in a test. */
+export async function spectreColour(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--spectre-300)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+}
+/**
+ * Waits on the dig screen until the generated crypt is ready, then presses Descend in the stations
+ * guide. The finished crypt waits there for the learner; it never starts on its own.
+ */
+export async function descendFromDig(page: Page): Promise<void> {
+  const descend = page.getByTestId('dig-screen').getByRole('button', { name: FRONT_OF_HOUSE_COPY.dig.descend, exact: true });
+  await descend.waitFor({ timeout: 30_000 });
+  await descend.click();
+}
 /** Presses Begin when the stations guide comes before the descent. The tick may already skip it. */
 export async function passGuide(page: Page): Promise<void> {
   await page.locator('.room-screen, [data-testid="descent-gate"], [data-testid="stations-guide"]').first().waitFor();

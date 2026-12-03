@@ -11,6 +11,10 @@ import type { useRunChoice } from '../desk/use-run-choice';
  */
 export interface CryptStartContext {
   readonly generation: GenerationState;
+  /** True while a finished crypt waits on the dig screen for "Descend". */
+  readonly generatedWaiting: boolean;
+  /** Starts the finished crypt with the descent clips. */
+  readonly onDescend: () => void;
   /** True when a worker origin is set and notes are confirmed. */
   readonly canGenerate: boolean;
   readonly choice: ReturnType<typeof useRunChoice>;

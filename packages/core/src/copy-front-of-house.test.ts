@@ -50,6 +50,16 @@ describe('copy', () => {
     expect(FRONT_OF_HOUSE_COPY.book.rooms(1)).toBe('1 room');
   });
 
+  it('labels the dig counts exactly as the brief does', () => {
+    expect(FRONT_OF_HOUSE_COPY.dig.counts).toEqual({
+      conceptsFound: 'Concepts found',
+      questionsDrafted: 'Questions drafted',
+      rejectedNotInNotes: 'Rejected: answer not in your notes',
+      setAsideByReview: 'Set aside by blind review',
+      locksPlaced: 'Locks placed',
+    });
+    expect(FRONT_OF_HOUSE_COPY.dig.descend).toBe('Descend');
+  });
   it('never uses the words the product does not claim', () => {
     for (const text of strings(FRONT_OF_HOUSE_COPY)) expect(text).not.toMatch(FORBIDDEN);
   });

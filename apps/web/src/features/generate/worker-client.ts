@@ -172,9 +172,9 @@ export function createWorkerClient(options: WorkerClientOptions): WorkerClient {
     },
     getJob(jobId) {
       return request(
-        // ?progress=1 asks for the stage and counts, ?notices=1 for what was left out and why; a worker
-        // that predates either ignores it.
-        `/jobs/${encodeURIComponent(jobId)}?progress=1&notices=1`,
+        // ?progress=1 asks for the stage, ?counts=1 for the stage counts inside it, ?notices=1 for what
+        // was left out and why; a worker that predates any of them ignores it.
+        `/jobs/${encodeURIComponent(jobId)}?progress=1&counts=1&notices=1`,
         { method: 'GET', headers: { 'X-Session-Token': sessionToken } },
         (json) => {
           const parsed = JobStatusResponseSchema.safeParse(json);

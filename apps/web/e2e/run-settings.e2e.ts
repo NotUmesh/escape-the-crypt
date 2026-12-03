@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { GENERATION_COPY, ROOM_PLAY_LABELS, RUN_SETUP_COPY } from '@escape-the-crypt/core';
 import { installFakeWorker, SAMPLE_NOTES } from './fake-worker';
+import { descendFromDig } from './crypt-helpers';
 
 // The length and difficulty choice before a crypt is made: no axe violations, rows of at least
 // 44 px, chosen by keyboard alone, and the choice reaches the worker and the run.
@@ -53,6 +54,7 @@ test('run settings: axe clean, 44 px rows, keyboard only, and the choice reaches
   expect(await checkedLabel(page, RUN_SETUP_COPY.difficultyLegend)).toBe('Lich');
 
   await page.getByRole('button', { name: GENERATION_COPY.generateButton }).click();
+  await descendFromDig(page);
   await page.locator('.room-screen').waitFor({ timeout: 30_000 });
   const post = fake.seen.find((request) => request.method === 'POST');
   expect((JSON.parse(post?.body ?? '{}') as { runLength?: string }).runLength).toBe('standard');

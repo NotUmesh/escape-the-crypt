@@ -1,7 +1,7 @@
 ﻿import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { BRING_NOTES_COPY, FINAL_DOOR_BUTTON_TEXT, GENERATION_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
-import { answerSlot, buildSampleCrypt, correctAnswerFor, roomOneSlots, skipDescent, skipEndgameClip, submitAnswer } from './crypt-helpers';
+import { answerSlot, buildSampleCrypt, correctAnswerFor, roomOneSlots, skipDescent, skipEndgameClip, submitAnswer, descendFromDig } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import type { FakeStep } from './fake-worker';
 
@@ -34,6 +34,7 @@ test('generated crypt: progress, polls, play to the escape view with notes citat
   const appOrigin = new URL(page.url()).origin;
   await expect(page.getByTestId('generation-progress').getByText(GENERATION_COPY.progress, { exact: true })).toBeVisible();
   await expect(page.locator('[aria-live]')).toHaveCount(1);
+  await descendFromDig(page);
   await page.locator('.room-screen').waitFor({ timeout: 30_000 });
   await page.locator('.room-screen__lock-button').first().waitFor();
 

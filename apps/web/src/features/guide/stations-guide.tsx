@@ -16,6 +16,14 @@ export interface StationsGuideProps {
   readonly onBegin?: () => void;
   readonly onBack?: () => void;
   readonly beginLabel?: string;
+  /** False keeps focus where it is (the dig screen puts focus on its own progress line). Default true. */
+  readonly autoFocus?: boolean;
+  /** Replaces the before-descent note, for example while the crypt is still being dug. */
+  readonly note?: string;
+  /** While true, Begin stays focusable but does nothing, and is described by the note. */
+  readonly beginUnavailable?: boolean;
+  /** Moves focus to Begin once, for example when a crypt that was being dug is ready. */
+  readonly focusBegin?: boolean;
 }
 
 function StationArt({ type }: { readonly type: LockType }): ReactNode {
@@ -30,22 +38,29 @@ function StationArt({ type }: { readonly type: LockType }): ReactNode {
  * so the difference never rests on dimming alone. Focus starts on the heading in the two modes that
  * open on their own; in the letter the letter's own title takes it.
  */
-export function StationsGuide({ mode, usedTypes, cardLine, onBegin, onBack, beginLabel }: StationsGuideProps): ReactNode {
+export function StationsGuide({
+  mode, usedTypes, cardLine, onBegin, onBack, beginLabel, autoFocus = true, note, beginUnavailable = false, focusBegin = false,
+}: StationsGuideProps): ReactNode {
   const copy = STATIONS_GUIDE_COPY;
   const heading = useRef<HTMLHeadingElement>(null);
+  const begin = useRef<HTMLButtonElement>(null);
   const headingId = useId();
+  const noteId = useId();
   const [skip, setSkip] = useState(() => readFlag(SKIP_GUIDE_KEY));
   const descending = mode === 'before-descent';
   useEffect(() => {
-    if (mode !== 'letter') heading.current?.focus();
-  }, [mode]);
+    if (mode !== 'letter' && autoFocus) heading.current?.focus();
+  }, [mode, autoFocus]);
+  useEffect(() => {
+    if (focusBegin) begin.current?.focus();
+  }, [focusBegin]);
   return (
     <section className={`stations-guide stations-guide--${mode}`} aria-labelledby={headingId} data-testid="stations-guide">
       <h2 id={headingId} className="stations-guide__heading" ref={heading} tabIndex={-1}>
         {descending ? copy.beforeDescent : copy.heading}
       </h2>
       {cardLine === undefined ? null : <p className="stations-guide__card">{cardLine}</p>}
-      {descending ? <p className="stations-guide__note">{copy.beforeDescentNote}</p> : null}
+      {descending ? <p className="stations-guide__note" id={noteId}>{note ?? copy.beforeDescentNote}</p> : null}
       <ul className="stations-guide__grid" aria-label={copy.gridLabel}>
         {STATION_ORDER.map((type) => {
           const dim = descending && usedTypes !== undefined && !usedTypes.includes(type);
@@ -67,7 +82,10 @@ export function StationsGuide({ mode, usedTypes, cardLine, onBegin, onBack, begi
             <input type="checkbox" checked={skip} onChange={(event) => { setSkip(event.target.checked); writeFlag(SKIP_GUIDE_KEY, event.target.checked); }} />
             {copy.skipTick}
           </label>
-          <button type="button" className="fh-button costume-seal" onClick={onBegin}>{beginLabel ?? copy.begin}</button>
+          <button type="button" ref={begin} className="fh-button costume-seal" aria-disabled={beginUnavailable || undefined}
+            aria-describedby={beginUnavailable ? noteId : undefined} onClick={beginUnavailable ? undefined : onBegin}>
+            {beginLabel ?? copy.begin}
+          </button>
           {onBack === undefined ? null : <button type="button" className="fh-button" onClick={onBack}>{copy.back}</button>}
         </div>
       ) : null}

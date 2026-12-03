@@ -68,6 +68,19 @@ export const FRONT_OF_HOUSE_COPY = {
     stillWorking: (minutes: number): string => `Still working. ${plural(minutes, 'minute', 'minutes')} so far.`,
     stageNow: (name: string, count: string | null): string =>
       count === null ? `${name}.` : `${name}, ${count}.`,
+    /** The stone bar of stage counts. Each row shows its number once the worker sends it. */
+    countsLabel: 'What the dig has found so far',
+    counts: {
+      conceptsFound: 'Concepts found',
+      questionsDrafted: 'Questions drafted',
+      rejectedNotInNotes: 'Rejected: answer not in your notes',
+      setAsideByReview: 'Set aside by blind review',
+      locksPlaced: 'Locks placed',
+    },
+    /** Read once when the crypt is ready, and shown above the Descend seal. */
+    ready: 'Your crypt is ready. Descend when you are.',
+    waiting: 'Your crypt is still being dug. Read the stations while you wait.',
+    descend: 'Descend',
   },
   descent: {
     label: 'Descending into the crypt',

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { GENERATION_COPY, JUDGE_ACCESS_COPY } from '@escape-the-crypt/core';
-import { skipDescent } from './crypt-helpers';
+import { skipDescent, descendFromDig } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 
 // The "Judge access" disclosure on the notes book. The worker is answered by page.route; the code
@@ -97,6 +97,7 @@ test.describe('judge access disclosure', () => {
     await openDisclosure(page);
     await field(page).fill(CODE);
     await page.getByRole('button', { name: GENERATION_COPY.generateButton }).click();
+    await descendFromDig(page);
     await page.getByTestId('descent-gate').waitFor({ timeout: 30_000 });
     await skipDescent(page);
 

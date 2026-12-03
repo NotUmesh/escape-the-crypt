@@ -70,16 +70,11 @@
   pointer-events: none;
 }
 
+/* The traced outline is only a click area: it is never drawn. Focus rings the tag button itself. */
 .desk-menu__outline polygon {
   fill: transparent;
   pointer-events: fill;
-  stroke: transparent;
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.desk-menu__prop:is(:hover, :focus-visible) polygon {
-  stroke: var(--spectre-300);
+  stroke: none;
 }
 
 .desk-hub .desk-hub__dialog {
@@ -193,9 +188,6 @@
     color: CanvasText;
   }
 
-  .desk-menu__prop:is(:hover, :focus-visible) polygon {
-    stroke: Highlight;
-  }
 }
 
 .desk-hub__menu { position: absolute; top: 1rem; right: 1rem; z-index: 6; }

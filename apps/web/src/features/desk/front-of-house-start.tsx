@@ -87,7 +87,9 @@ export function FrontOfHouseStart({
   judgeCode,
   onJudgeCode,
 }: FrontOfHouseStartProps): ReactNode {
-  const screen = screenFor({ route, generation: context.generation.status, phase: 'not-started', descending: false });
+  const screen = screenFor({
+    route, generation: context.generation.status, phase: 'not-started', descending: false, awaitingDescent: context.generatedWaiting,
+  });
   useSceneAmbience(screen === 'hub' ? null : screen === 'dig' ? 'amb-stairs' : 'amb-desk');
   const play = useOptionalSound()?.play;
   // The shelf reloads when `shelfVersion` changes: after an import, the new book is read from storage.
@@ -218,6 +220,7 @@ export function FrontOfHouseStart({
         <DigScreen
           state={context.generation}
           onCancel={context.onCancelGeneration}
+          onDescend={context.onDescend}
           notes={notes.stats}
           stages={digStagesFromGeneration(context.generation)}
           announce={announce}

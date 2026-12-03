@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Browser, Page, TestInfo } from '@playwright/test';
 import { FRONT_OF_HOUSE_COPY, GENERATION_COPY, IMPORT_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, renderError } from '@escape-the-crypt/core';
-import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots, skipDescent } from './crypt-helpers';
+import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots, skipDescent, descendFromDig } from './crypt-helpers';
 import { gotoDesk } from './desk-nav';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import { buildSample, skipLock, startSample } from './sample-nav';
@@ -154,6 +154,7 @@ test.describe('import a crypt', () => {
     await page.locator('.ingest-paste textarea').fill(SAMPLE_NOTES);
     await page.getByRole('button', { name: 'Confirm notes' }).click();
     await page.getByRole('button', { name: GENERATION_COPY.generateButton }).click();
+    await descendFromDig(page);
     await page.getByTestId('descent-gate').waitFor({ timeout: 30_000 });
     await skipDescent(page);
     await page.locator('.room-screen__lock-button').first().waitFor();

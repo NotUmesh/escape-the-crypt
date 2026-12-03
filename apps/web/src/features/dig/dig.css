@@ -139,3 +139,67 @@
   fill: var(--stone-800);
   opacity: 0.7;
 }
+.dig__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.dig__head > h1 { margin: 0; }
+.dig__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+.dig__facts > * { margin: 0; }
+/* The stage counts: one row of five on a desktop window. The label is lighter, the number bold. */
+.dig-counts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, auto));
+  justify-content: start;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--stone-300);
+  list-style: none;
+}
+.dig-count__label { color: var(--stone-300); }
+.dig-count__value { font-weight: 700; color: var(--bone-50); }
+@media (max-width: 70rem) {
+  .dig-counts { grid-template-columns: repeat(3, minmax(0, auto)); }
+}
+
+/*
+ * With the guide (the hosted flow): the stone bar runs across the top and the stations guide fills
+ * the rest of the window. At 1280x720 and up nothing scrolls; smaller windows scroll the page.
+ */
+.dig--guided .dig__content {
+  justify-items: stretch;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.75rem clamp(0.75rem, 2vw, 2rem);
+}
+.dig--guided.dig--stairs .dig__content { justify-items: stretch; }
+.dig--guided .dig__panel {
+  width: auto;
+  margin-top: 0;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+}
+.dig--guided .dig .crypt-generation,
+.dig--guided .crypt-generation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.dig--guided .stations-guide {
+  max-width: 120rem;
+}
+@media (min-width: 70rem) {
+  .dig--guided .stations-guide__grid,
+  .dig--guided .stations-guide--before-descent .stations-guide__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

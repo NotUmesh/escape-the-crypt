@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import type { Page, Route } from '@playwright/test';
 import { buildHumanHeartSampleCrypt, chunkDocument } from '@escape-the-crypt/core';
 import { FAKE_WORKER_ORIGIN } from '../playwright.config';
-import type { HumanHeartQuestionsFile, JobBundle, JobErrorResponse, JobFailureKindName } from '@escape-the-crypt/core';
-import { ackBody, completedBody as completedStatusBody, failureBody, plainBody } from '../src/test-support/worker-bodies';
+import type { HumanHeartQuestionsFile, JobBundle, JobErrorResponse, JobFailureKindName, JobProgress } from '@escape-the-crypt/core';
+import { ackBody, checkedStatus, completedBody as completedStatusBody, failureBody, plainBody } from '../src/test-support/worker-bodies';
 
 /** The origin playwright.config.ts gives the e2e build as VITE_WORKER_URL. Nothing listens there. */
 export const WORKER_ORIGIN = FAKE_WORKER_ORIGIN;
@@ -16,7 +16,12 @@ export const SAMPLE_NOTES = readFileSync(`${SAMPLES}human-heart.txt`, 'utf8');
 
 /** What the fake answers to one `GET /jobs/:id`. */
 export type FakeStep =
-  | { readonly status: 'queued' | 'running' | 'cancelling' | 'expired' }
+  | { readonly status: 'queued' | 'cancelling' | 'expired' }
+  /**
+   * `progress`: the stage, sent only to a client that asks with `?progress=1`; its `counts` only to
+   * one that also asks with `?counts=1`, like the real worker.
+   */
+  | { readonly status: 'running'; readonly progress?: JobProgress }
   /** `leftOut`: the title of a concept the worker says it left out. Sent only to a client that asks with `?notices=1`. */
   | { readonly status: 'completed'; readonly leftOut?: string }
   | { readonly status: 'failed' | 'cancelled'; readonly failure: JobFailureKindName };
@@ -133,6 +138,12 @@ export async function installFakeWorker(
         await json(route, 200, completedBody(postedNotes, asked ? step.leftOut : undefined));
       } else if (step.status === 'failed' || step.status === 'cancelled') {
         await json(route, 200, JSON.stringify(failureBody(step.status, step.failure)));
+      } else if (step.status === 'running' && step.progress !== undefined) {
+        const query = new URL(request.url()).searchParams;
+        const { counts, ...stage } = step.progress;
+        const progress = query.get('counts') === '1' && counts !== undefined ? { ...stage, counts } : stage;
+        const body = query.get('progress') === '1' ? checkedStatus({ jobId: 'job-1', status: 'running', progress }) : plainBody('running');
+        await json(route, 200, JSON.stringify(body));
       } else {
         await json(route, 200, JSON.stringify(plainBody(step.status)));
       }

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { FINAL_DOOR_BUTTON_TEXT, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
-import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, roomOneSlots, waitForArtStage } from './crypt-helpers';
+import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, roomOneSlots, waitForArtStage, spectreColour } from './crypt-helpers';
 
 // Regression guard for the grey box over the lock art: the plain-list button rule and the hotspot rule once tied on
 // specificity, so the production bundle's CSS order decided. These checks run on the minified e2e build.
@@ -115,7 +115,7 @@ test('every lock hotspot is see-through and the lock art shows under it', async 
   }
 });
 
-test('a hotspot reached by keyboard shows its focus ring', async ({ page }) => {
+test('a hotspot reached by keyboard rings its tag marker, with no outline traced around the object', async ({ page }) => {
   await enterCrypt(page);
   await waitForArtStage(page);
   const target = page.locator('.room-hotspot').first();
@@ -126,13 +126,13 @@ test('a hotspot reached by keyboard shows its focus ring', async ({ page }) => {
     focused = await target.evaluate((el) => el === document.activeElement);
   }
   expect(focused).toBe(true);
-  await expect(target.locator('+ .room-hotspot__contour')).toHaveCSS('opacity', '1');
-  const ring = await target.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return { style: cs.outlineStyle, width: cs.outlineWidth, shadow: cs.boxShadow };
-  });
-  const visible = (ring.style !== 'none' && ring.width !== '0px') || ring.shadow !== 'none';
-  expect(visible, JSON.stringify(ring)).toBe(true);
+  await expect(page.locator('.room-hotspot__contour')).toHaveCount(0);
+  await expect(target).toHaveCSS('outline-style', 'none');
+  const marker = target.locator('+ .room-hotspot__marker');
+  await expect(marker).toBeVisible();
+  await expect(marker).toHaveCSS('outline-style', 'solid');
+  await expect(marker).toHaveCSS('outline-width', '2px');
+  await expect(marker).toHaveCSS('outline-color', await spectreColour(page));
   // The focus rule must not bring back a painted background.
   expect(TRANSPARENT.has((await paintOf(target)).background)).toBe(true);
 });

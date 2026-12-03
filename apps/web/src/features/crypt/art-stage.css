@@ -116,32 +116,36 @@
   font-family: var(--font-body);
 }
 
+/*
+ * No outline is traced around a station, on hover or on focus. Keyboard focus shows as the standard
+ * ring on the station's tag position: a small marker at the bottom centre of the hotspot (Step 4 puts
+ * the station's parchment tag there). Mouse hover shows nothing.
+ */
 .room-screen__lock-button.room-hotspot:focus-visible {
+  outline: none;
+}
+
+.room-hotspot__marker {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  translate: -50% -100%;
+  border-radius: 50%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.room-hotspot:focus-visible + .room-hotspot__marker {
+  visibility: visible;
+  background: var(--stone-950);
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
 
-.room-hotspot__contour {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  opacity: 0;
-  fill: none;
-  stroke: var(--spectre-300);
-  stroke-width: 2px;
-  filter: drop-shadow(0 0 1px var(--stone-950));
-}
-
-.room-hotspot:is(:hover, :focus) + .room-hotspot__contour {
-  opacity: 1;
-}
-
 @media (forced-colors: active) {
-  .room-hotspot__contour {
-    stroke: Highlight;
-    filter: none;
+  .room-hotspot:focus-visible + .room-hotspot__marker {
+    background: Canvas;
+    outline-color: Highlight;
   }
 }
 

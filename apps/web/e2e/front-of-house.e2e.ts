@@ -3,8 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { BRING_NOTES_COPY, ENTER_CRYPT_LABEL, FRONT_OF_HOUSE_COPY, GENERATION_COPY, ROOM_PLAY_LABELS, SHARE_COPY } from '@escape-the-crypt/core';
 import {
-  NOTES_TEXT, answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots, skipDescent, submitAnswer,
-} from './crypt-helpers';
+  NOTES_TEXT, answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, passGuide, roomOneSlots, skipDescent, submitAnswer, descendFromDig } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES, WORKER_ORIGIN } from './fake-worker';
 import { gotoDesk } from './desk-nav';
 import { tabTo } from './keyboard-answers';
@@ -256,7 +255,8 @@ test('paste, generate, descend, play, escape, then the share card', async ({ pag
   await page.getByRole('button', { name: GENERATION_COPY.generateButton }).click();
   await page.getByTestId('dig-screen').waitFor();
   expect(await regionCount(page)).toBe(1);
-  // The job finishes; the descent plays over the new crypt.
+  // The job finishes; Descend in the guide plays the descent over the new crypt.
+  await descendFromDig(page);
   await page.getByTestId('descent-gate').waitFor({ timeout: 30_000 });
   await skipDescent(page);
   await page.locator('.room-screen__lock-button').first().waitFor();

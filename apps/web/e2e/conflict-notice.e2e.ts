@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { CONFLICT_NOTICE_COPY, ENTER_CRYPT_LABEL, GENERATION_COPY, chunkDocument, conflictLeftOut, conflictNext } from '@escape-the-crypt/core';
-import { skipDescent } from './crypt-helpers';
+import { skipDescent, descendFromDig } from './crypt-helpers';
 import { installFakeWorker, SAMPLE_NOTES } from './fake-worker';
 
 // The notice on a generated crypt that left a topic out. The worker is answered by page.route and
@@ -19,6 +19,7 @@ async function generateToDescent(page: Page): Promise<void> {
   await page.locator('.ingest-paste textarea').fill(SAMPLE_NOTES);
   await page.getByRole('button', { name: 'Confirm notes' }).click();
   await page.getByRole('button', { name: GENERATION_COPY.generateButton }).click();
+  await descendFromDig(page);
   await page.getByTestId('descent-gate').waitFor({ timeout: 30_000 });
 }
 
