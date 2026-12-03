@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import {
   LOCK_OBJECT_NAMES,
@@ -19,7 +19,7 @@ import type { Viewport } from './crop-mapping';
 import type { Box } from './hotspot-geometry';
 import { drawnGhosts } from './drawn-ghosts';
 import { GhostList } from './ghost-list';
-import { HauntChapter } from './haunt-context';
+import { HAUNT_COPY } from './haunt-copy';
 import { focusAfterReturn, hauntReturnName, originStation, visibleGhosts } from './room-haunt';
 import { useHauntBeats } from './use-haunt-beats';
 import { useHauntReturns } from './use-haunt-returns';
@@ -29,6 +29,7 @@ import { SealGraphic } from './seal-graphic';
 import { sealedSceneStations } from './scene-layout';
 import { useOptionalSound } from '../sound';
 import { useRoomArt } from './use-room-art';
+import { useStationZoom } from './use-station-zoom';
 import type { SceneLoader } from './use-scene';
 import './room-screen.css';
 
@@ -66,7 +67,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
   const [hasOpenedLock, setHasOpenedLock] = useState(false);
   const [enteredRoomId, setEnteredRoomId] = useState<string | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-
+  const zoom = useStationZoom();
   const room = state.rooms.find((r) => r.roomId === state.currentRoomId);
   const roomIndex = state.rooms.findIndex((r) => r.roomId === state.currentRoomId);
   const slots = room?.lockSlots ?? [];
@@ -101,13 +102,13 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
     const opener = openerRef.current;
     openerRef.current = null;
     if (openSlotId !== null) setOpenSlotId(null);
-    if (opener.isConnected) opener.focus();
-    else focusAfterReturn(titleRef.current);
-  }, [openSlot, openSlotId]);
+    zoom.release();
+    const lastLock = opener.matches('.room-hotspot') && slots.every((s) => s.status !== 'open') && returnSlots.some((s) => s.status === 'open');
+    if (opener.isConnected && !lastLock) opener.focus();
+    else focusAfterReturn(titleRef.current); // the last lock, and a ghost waits: focus goes to the ghost
+  }, [openSlot, openSlotId, slots, returnSlots, zoom]);
 
-  function close(): void {
-    setOpenSlotId(null);
-  }
+  const close = (): void => setOpenSlotId(null);
 
   function activate(slot: LockSlotState | ReturnSlotState, opener: HTMLElement): void {
     if (slot.status !== 'open') {
@@ -117,14 +118,15 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
     setStatusText('');
     setHasOpenedLock(true);
     openerRef.current = opener;
+    zoom.zoomTo(opener);
     dispatch({ type: 'openLock', slotId: slot.slotId });
     setOpenSlotId(slot.slotId);
   }
 
   const scene = sceneState.status === 'ready' ? sceneState.scene : null;
   const hasStage = scene !== null && artRoom !== null;
-  const chapterDone = useContext(HauntChapter);
-  const beats = useHauntBeats(state.currentRoomId, hauntNotices, openSlot !== undefined || chapterDone === false,
+  // The ghost bursts out as soon as the evidence closes; the "Something followed you" card follows it.
+  const beats = useHauntBeats(state.currentRoomId, hauntNotices, openSlot !== undefined,
     conceptTitle !== undefined, hasStage);
   const paintedGhosts = ghosts.filter((ghost) => ghost.conceptId !== beats.hidden);
   const spirits = (room?.spiritCandles ?? []).filter(({ returnSlotId }) => returnSlotId !== openSlot?.slotId);
@@ -158,6 +160,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
           ghostRises={conceptTitle === undefined && openSlot.evidencePanelOpen && notices.some((notice) => notice.kind === 'ghostSpawned' && notice.conceptId === concept)}
           hints={state.settings.hintAllowance > 0 ? state.remainingHints : null}
           log={log}
+          zoomed={zoom.at !== null}
           onClose={close}
         >
           {content}
@@ -214,6 +217,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
         {shortened && roomIndex === 0 ? <p className="room-screen__shortened" data-testid="crypt-shortened">
           {ROOM_PLAY_LABELS.cryptShortened(rooms, requested)}
         </p> : null}
+        {returnSlots.some((s) => s.status === 'open') && haunt !== undefined ? <p className="room-screen__ghost-waits" data-testid="ghost-waits">{HAUNT_COPY.waits}</p> : null}
         {showEntranceHint ? <p className="room-screen__entrance-hint visually-hidden">{ROOM_PLAY_LABELS.chooseLock}</p> : null}
         {sealedCount > 0 ? <p id="room-sealed-description" className="visually-hidden">{ROOM_CHAPTER_COPY.sealed(sealedCount)}</p> : null}
       </>}
@@ -235,7 +239,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
             ghosts={ghosts}
             haunt={haunt}
             spiritCandleCount={spiritCandleCount}
-            viewport={viewport} questionOpen={openSlot !== undefined} fullBleed
+            viewport={viewport} questionOpen={openSlot !== undefined} zoomAt={zoom.at} fullBleed
             exit={({ box }) => exits(box)}
           />
         ) : null}
@@ -284,11 +288,9 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
           </ul>
         ) : null}
         {hasStage ? null : exits()}
-        <GhostList ghosts={haunt === undefined && conceptTitle !== undefined ? visibleGhosts(paintedGhosts) : ghosts}
+        <GhostList visuallyHidden={hasStage} ghosts={haunt === undefined && conceptTitle !== undefined ? visibleGhosts(paintedGhosts) : ghosts}
           spiritCandleCount={spiritCandleCount} conceptTitle={hasStage ? undefined : conceptTitle} />
-        <p className="room-screen__status" data-testid="slot-status">
-          {statusText}
-        </p>
+        <p className="room-screen__status" data-testid="slot-status">{statusText}</p>
       </div>
       <div className="room-screen__panel-slot" data-testid="panel-slot">
         {panel}

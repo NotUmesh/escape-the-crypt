@@ -38,6 +38,7 @@ export function HotspotButton({ lock, zIndex, tag, glint, onActivate, onHoverCha
         data-status={slot.status}
         data-lock={slot.stationType}
         data-glint={glint === undefined ? undefined : 'true'}
+        data-result={slot.judgedResult ?? undefined}
         aria-label={name}
         style={{
           left: box.x, top: box.y, width: box.width, height: box.height, zIndex,
@@ -49,7 +50,8 @@ export function HotspotButton({ lock, zIndex, tag, glint, onActivate, onHoverCha
         onFocus={() => onFocusChange(true)}
         onBlur={() => onFocusChange(false)}
       >
-        {slot.status === 'settled' ? <SealGraphic broken className="room-screen__broken-seal" /> : null}
+        {/* Skipped: a broken seal. Wrong: no seal; its cold tint and the ghost say so. */}
+        {slot.status === 'settled' && slot.judgedResult !== 'wrong' ? <SealGraphic broken className="room-screen__broken-seal" /> : null}
       </button>
       {tag === undefined ? null : (
         <span className="station-tag" data-testid="station-tag" data-station={tag.type} data-live="true"

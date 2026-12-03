@@ -30,7 +30,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await expectAnnounced(page, ROOM_ANNOUNCEMENT_COPY.notice.candleLit);
     });
 
-    test('ghost-rises: evidence and the chapter precede a sweep or still ghost', async ({ page }) => {
+    test('ghost-rises: the evidence comes first, then the ghost bursts out, then the chapter card', async ({ page }) => {
       await enterCrypt(page);
       await waitForArtStage(page);
       await openFirstLock(page);
@@ -39,17 +39,18 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await expect(continueButton(page)).toBeVisible();
       await expect(ghost).toHaveCount(0);
       await continueButton(page).click();
-      const chapter = page.getByTestId('chapter-card').filter({ hasText: ROOM_CHAPTER_COPY.wrong });
-      await expect(chapter).toBeVisible();
-      await expect(ghost).toHaveCount(0);
-      await chapter.getByRole('button', { name: ROOM_CHAPTER_COPY.dismiss }).click();
       if (moving) await expect(page.locator('.haunt-shimmer')).toHaveCount(1);
       await expect(ghost).toHaveCount(1);
+      if (moving) {
+        await expect(page.getByTestId('art-stage')).toHaveAttribute('data-haunt', 'gutter');
+        expect(await animationName(page, '[data-ghost]')).toBe('haunt-burst');
+      }
+      const chapter = page.getByTestId('chapter-card').filter({ hasText: ROOM_CHAPTER_COPY.wrong });
+      await expect(chapter).toBeVisible();
+      await chapter.getByRole('button', { name: ROOM_CHAPTER_COPY.dismiss }).click();
       await expect(ghost).toHaveAttribute('data-return', /^[12]$/);
       await expect(ghost.getByRole('button', { name: /returns later/ })).toBeVisible();
       if (moving) {
-        await expect(page.getByTestId('art-stage')).toHaveAttribute('data-haunt', 'gutter');
-        expect(await animationName(page, '[data-ghost]')).toBe('haunt-sweep');
         await expect(ghost).toHaveAttribute('data-state', 'present');
         const drift = await ghost.locator('.haunt-ghost--drift').evaluate((element) =>
           element.getAnimations().flatMap((animation) => animation.effect instanceof KeyframeEffect

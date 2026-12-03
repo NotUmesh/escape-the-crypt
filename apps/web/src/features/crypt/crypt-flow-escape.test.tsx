@@ -151,7 +151,7 @@ describe('CryptFlow escape evidence', () => {
     expect(panel).not.toBeNull();
     expect(video()).toBeNull();
     expect(inert()).toBe(false);
-    expect(panel?.querySelector('.evidence-panel__excerpt blockquote')?.textContent?.length).toBeGreaterThan(0);
+    expect(panel?.querySelector('.evidence-panel__proof blockquote')?.textContent?.length).toBeGreaterThan(0);
     expect(panel?.querySelector('.evidence-panel__citation')?.textContent).toMatch(/^Paragraph \d+ of the sample notes$/);
     expect(mount.container.querySelector('[data-testid="escape-view"]')).toBeNull();
     expect(document.activeElement).toBe(panel);

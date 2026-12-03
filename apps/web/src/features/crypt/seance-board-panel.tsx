@@ -4,6 +4,7 @@ import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { useLockPanelContext } from './lock-panel-context';
 import type { LockPanelProps } from './lock-panel-registry';
 import { LockSubmit } from './lock-submit';
+import { useCloseUpMotion } from './close-up-motion';
 
 const GROUP_LABEL = ROOM_PLAY_LABELS.seanceGroupLabel;
 const REMOVED_LABEL = ROOM_PLAY_LABELS.removedByHint;
@@ -20,6 +21,7 @@ export function SeanceBoardPanel({ slotId, questionId }: LockPanelProps): ReactN
   const [showMessage, setShowMessage] = useState(false);
   const refs = useRef(new Map<string, HTMLInputElement>());
   const formId = useId();
+  const move = useCloseUpMotion();
 
   const entry = env?.content.questions[questionId];
   if (env === null || entry === undefined) {
@@ -36,6 +38,8 @@ export function SeanceBoardPanel({ slotId, questionId }: LockPanelProps): ReactN
   const groupId = `seance-group-${slotId}`;
 
   function select(id: string): void {
+    // The planchette slides toward the chosen option's place on the board.
+    move({ kind: 'planchette', option: options.findIndex(([optionId]) => optionId === id) });
     setChoice(id);
     setShowMessage(false);
   }

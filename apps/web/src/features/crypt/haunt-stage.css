@@ -36,8 +36,8 @@
   position: absolute;
   display: grid;
   place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
+  inline-size: var(--ghost-size, 88px);
+  block-size: var(--ghost-size, 88px);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -48,8 +48,19 @@
   isolation: isolate;
 }
 
-.haunt-stage .haunt-ghost[data-possession='true'] {
-  box-shadow: 0 0 1rem 0.25rem var(--spectre-300);
+/* A due ghost that has taken over a sealed station fills it, cold and slowly pulsing. */
+.haunt-stage .haunt-ghost.haunt-ghost[data-possession='true'] {
+  inline-size: max(var(--possess-w, 150px), 44px);
+  block-size: max(var(--possess-h, 150px), 44px);
+  border-radius: 1.25rem;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--spectre-300) 28%, transparent), transparent);
+  box-shadow: 0 0 1.5rem 0.4rem color-mix(in srgb, var(--spectre-300) 55%, transparent);
+  animation: haunt-possess 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes haunt-possess {
+  from { filter: brightness(0.9); }
+  to { filter: brightness(1.25); }
 }
 
 .haunt-ghost:focus-visible {
@@ -84,17 +95,67 @@
 
 .haunt-dissolve {
   position: absolute;
-  width: 2rem;
+  width: 4rem;
   transform: translate(-50%, -50%);
-  animation: haunt-dissolve 600ms ease-out forwards;
+  animation: haunt-dissolve 900ms ease-out forwards;
 }
 
 .haunt-dissolve .ghost-art__body {
   animation: none;
 }
 
+/* Banished: the ghost rises and thins away above its spirit candle. */
 @keyframes haunt-dissolve {
-  to { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  0% { opacity: 0.9; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 4rem)) scale(0.7); }
+}
+
+/* A wrong answer: a brief darkening with a cold tint while the ghost bursts out. */
+.haunt-chill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--spectre-300) 18%, transparent), color-mix(in srgb, var(--stone-950) 70%, transparent));
+  animation: haunt-chill 800ms ease-out both;
+}
+
+@keyframes haunt-chill {
+  0%, 100% { opacity: 0; }
+  25% { opacity: 0.6; }
+}
+
+/* The burst: full size at the station's centre, then it shrinks into its drift spot. Never takes input. */
+.haunt-position--burst {
+  transform-origin: 0 0;
+  animation: haunt-burst 900ms ease-out;
+}
+
+.haunt-position--burst .haunt-ghost.haunt-ghost {
+  pointer-events: none;
+}
+
+.haunt-position--burst .haunt-body {
+  opacity: 0.85;
+}
+
+@keyframes haunt-burst {
+  0% { opacity: 0; transform: translate(var(--sweep-x), var(--sweep-y)) scale(1); }
+  20% { opacity: 1; transform: translate(var(--sweep-x), var(--sweep-y)) scale(var(--burst-scale, 3)); }
+  50% { opacity: 1; transform: translate(var(--sweep-x), var(--sweep-y)) scale(var(--burst-scale, 3)); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+/* "Banished: ..." above the spirit candle. */
+.haunt-stage .haunt-banished {
+  inset-block-end: 2.25rem;
+  inset-inline-start: 0;
+  translate: -50% 0;
+  animation: haunt-banished-in 400ms ease-out both;
+}
+
+@keyframes haunt-banished-in {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
 }
 
 .haunt-sprite {
@@ -169,6 +230,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .haunt-chill {
+    animation: none;
+    opacity: 0.2;
+  }
+  .haunt-position--burst,
+  .haunt-stage .haunt-ghost.haunt-ghost[data-possession='true'],
+  .haunt-stage .haunt-banished {
+    animation: none;
+  }
   .haunt-position--sweep,
   .haunt-ghost--drift,
   .haunt-shimmer,

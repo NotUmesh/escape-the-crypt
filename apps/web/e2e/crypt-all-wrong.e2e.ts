@@ -105,7 +105,7 @@ test('all answers wrong: ghosts appear, return at the final door, and the escape
     // Every judged answer opens an Evidence_Panel, including the one that settles the last seal and ends the run.
     await expect(continueButton(page)).toBeVisible();
     await expect(page.locator('.evidence-panel__citation').first()).toBeVisible();
-    await expect(page.locator('.evidence-panel__excerpt blockquote').first()).not.toBeEmpty();
+    await expect(page.locator('.evidence-panel__proof blockquote').first()).not.toBeEmpty();
     // The escape view waits for that panel: it is not shown while the panel is open.
     await expect(escape).toHaveCount(0);
     await continueButton(page).click();

@@ -55,6 +55,15 @@
   line-height: 1.5;
 }
 
+/* "A ghost waits: answer it to open the way", in the top bar while a returning question is due. */
+.room-screen__ghost-waits {
+  margin: 0;
+  color: var(--spectre-300);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-style: italic;
+}
 .room-screen__exits {
   display: flex;
   flex-wrap: wrap;

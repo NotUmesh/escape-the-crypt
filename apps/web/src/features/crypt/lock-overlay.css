@@ -164,3 +164,54 @@
     border-color: CanvasText;
   }
 }
+
+/*
+ * Entering a station: the room zooms in (art-stage.css), then the close-up fades in over it. Under
+ * reduced motion it is a plain crossfade, at once.
+ */
+.lock-overlay[open][data-zoomed='true'],
+.lock-overlay[open][data-zoomed='true']::backdrop {
+  animation: lock-overlay-in 250ms ease-out 450ms both;
+}
+@keyframes lock-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* A correct answer: the close-up holds, the lock opens with a warm light, then the evidence slides in. */
+.lock-overlay__body[data-revealing='true'] .lock-overlay__art[data-visible='true'] + .lock-overlay__art {
+  transition: opacity 600ms ease 250ms;
+}
+.lock-overlay__bloom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 45% 45% at 50% 48%, color-mix(in srgb, var(--candle-400) 55%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+  animation: lock-overlay-bloom 900ms ease-in-out both;
+}
+@keyframes lock-overlay-bloom {
+  0%, 100% { opacity: 0; }
+  55% { opacity: 0.6; }
+}
+.lock-overlay__paper[data-hold='true'] {
+  opacity: 0;
+  transform: translateX(1.5rem);
+}
+.lock-overlay__paper {
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+/* The planchette slides and the dial face turns. */
+.lock-overlay__moving {
+  transition: translate 400ms ease-in-out, rotate 300ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-overlay[open][data-zoomed='true'],
+  .lock-overlay[open][data-zoomed='true']::backdrop,
+  .lock-overlay__bloom { animation: none; }
+  .lock-overlay__paper,
+  .lock-overlay__moving,
+  .lock-overlay__body[data-revealing='true'] .lock-overlay__art[data-visible='true'] + .lock-overlay__art { transition: none; }
+}

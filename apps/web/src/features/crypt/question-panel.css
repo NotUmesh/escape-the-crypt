@@ -141,3 +141,27 @@
   font-family: var(--font-body);
   font-size: 1.125rem;
 }
+.evidence-panel__proof { margin: 0.5rem 0; }
+.evidence-panel__proof-heading { font-weight: 700; }
+.evidence-panel__proof blockquote { margin: 0.25rem 0; }
+.evidence-panel__proving {
+  background: color-mix(in srgb, var(--candle-400) 40%, var(--parchment-100));
+  color: var(--ink-900);
+  padding-inline: 0.1em;
+}
+.evidence-panel__more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+}
+/* Continue never scrolls out of view on a long page. */
+.evidence-panel__continue {
+  position: sticky;
+  bottom: 0.5rem;
+  margin-top: 0.5rem;
+}
+@media (forced-colors: active) {
+  .evidence-panel__proving { background: Mark; color: MarkText; }
+}

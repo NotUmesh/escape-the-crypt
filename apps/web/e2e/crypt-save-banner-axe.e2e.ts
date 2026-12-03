@@ -77,7 +77,7 @@ test('save banner: no axe violations and no overlap with the question or evidenc
   await submitAnswer(page, correctAnswerFor(crypt, slot.primaryQuestion));
   await expect(page.locator('.evidence-panel')).toBeVisible();
   await expect(banner).toContainText("isn't being saved");
-  await expect(page.locator('.evidence-panel__excerpt blockquote').first()).not.toBeEmpty();
+  await expect(page.locator('.evidence-panel__proof blockquote').first()).not.toBeEmpty();
   expect(await page.locator('.evidence-panel').count()).toBeGreaterThan(0);
   await checkLayout('.evidence-panel');
   const results = await new AxeBuilder({ page })

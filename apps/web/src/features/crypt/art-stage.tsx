@@ -23,6 +23,8 @@ import type { SceneLayout } from './scene-layout';
 import type { SceneFile } from './scene-types';
 import { useParallax } from './use-parallax';
 import { ArchwayFigure, DressingLayer, MistLayer, SealedTags } from './room-atmosphere';
+import { hauntedStations } from './haunt-placement';
+import { HAUNT_COPY } from './haunt-copy';
 import { useElementSize, useWindowViewport } from './use-stage-size';
 import './art-stage.css';
 
@@ -54,6 +56,8 @@ oomCleared notices. */
   readonly viewport?: Viewport;
   /** True while a question is open: the archway figure never shows then. */
   readonly questionOpen?: boolean;
+  /** Where the camera moves in while a station is open, in stage px. */
+  readonly zoomAt?: { readonly x: number; readonly y: number } | null;
 }
 
 const NO_NOTICES: readonly Outcome_Notice[] = [];
@@ -89,6 +93,7 @@ export function ArtStage({
   exit,
   viewport,
   questionOpen = false,
+  zoomAt = null,
 }: ArtStageProps): ReactNode {
   const windowSize = useWindowViewport(viewport);
   const block = scene.desktop;
@@ -113,6 +118,8 @@ export function ArtStage({
     [log],
   );
   const ctx: ArtContext = { artRoom, directory: layout.directory, frame: layout.frame, failed, onFail };
+  const haunted = haunt === undefined ? undefined : new Map([...hauntedStations(haunt.returns, layout, stage)]
+    .map(([type, concept]) => [type, HAUNT_COPY.due(haunt.title(concept))] as const));
   const effects = artEffectsFrom(notices);
   // Which moments are playing, for tests and styles to read. Derived from the notices and what is drawn.
   const moments = momentsForStage(notices, {
@@ -143,6 +150,7 @@ export function ArtStage({
     '--parallax-locks': String(block.parallax.locks),
     '--parallax-door': String(block.parallax.door ?? block.parallax.locks),
     '--parallax-foreground': String(block.parallax.foreground),
+    ...(zoomAt === null ? {} : { '--zoom-x': `${zoomAt.x}px`, '--zoom-y': `${zoomAt.y}px` }),
   } as CSSProperties;
   const base = `/art/rooms/${artRoom}/desktop/background`;
   // Only the desktop set has an @2x background.
@@ -158,6 +166,7 @@ export function ArtStage({
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       data-moment={moments.length === 0 ? undefined : moments.map((m) => m.kind).join(' ')}
       data-haunt={haunt?.sweep ? 'gutter' : (haunt?.ghosts.length ?? 0) >= 2 ? 'uneasy' : undefined}
+      data-zoom={zoomAt === null ? undefined : 'in'}
       style={stageStyle}
     >
       <ArtImage ctx={ctx} layer="background" file="background.webp" srcSet={backgroundSrcSet} />
@@ -220,7 +229,7 @@ export function ArtStage({
       />}
       <div className="art-stage__controls">
         {overlay?.(layout)}
-        {roomId === undefined || onActivate === undefined ? null : <SealedTags tags={layout.tags} />}
+        {roomId === undefined || onActivate === undefined ? null : <SealedTags tags={layout.tags} haunted={haunted} />}
         {onActivate === undefined ? null : layout.locks.map((lock, index) => (
           <HotspotButton
             key={lock.slot.slotId}

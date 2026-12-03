@@ -5,8 +5,7 @@ import { JUDGE_ACCESS_DENIED_COPY } from './copy-judge';
 
 /** Strings for playing a crypt. Re-exported from `copy.ts`. Every string here is covered by the banned-words test. */
 /** Requirement 1.3: shown beside "Enter the crypt". */
-export const SAMPLE_CRYPT_LINE =
-  'Want to try one first? A ready-made sample crypt needs no notes.';
+export const SAMPLE_CRYPT_LINE = 'Want to try one first? A ready-made sample crypt needs no notes.';
 
 /** Requirement 1.6: always visible while a run is on screen. */
 export const SAMPLE_CRYPT_LABEL = 'Sample crypt';
@@ -160,14 +159,15 @@ export const ROOM_PLAY_LABELS = {
   evidenceChosenOption: 'Your answer',
   evidenceKeyOption: 'The answer your notes support',
   evidenceExcerptsHeading: 'From your notes',
+  evidenceProofHeading: 'The passage that proves it',
+  evidenceAllOptions: "Show all options' evidence",
   challengedLabel: 'Challenged: excluded from score',
   ghostReturnsLater: 'This ghost returns later.',
   spiritCandleLit: 'Spirit candle lit',
   /** Text for the lit Spirit_Candles; the singular form is `spiritCandleLit`. */
   spiritCandlesLit: (n: number): string => (n === 1 ? 'Spirit candle lit' : `Spirit candles lit: ${n}`),
   ghostName: (n: number): string => `Ghost ${n}: returns later`,
-  returnSlotName: (isReview: boolean): string =>
-    isReview ? 'Returning question: Review' : 'Returning question',
+  returnSlotName: (isReview: boolean): string => (isReview ? 'Returning question: Review' : 'Returning question'),
   unplayableType: "This kind of question can't be played in this version. You can skip it.",
   autopsyHeading: 'The Autopsy',
   autopsyCountsHeading: 'Outcomes',

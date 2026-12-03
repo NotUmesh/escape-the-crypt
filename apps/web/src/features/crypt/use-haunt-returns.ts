@@ -18,6 +18,8 @@ export function useHauntReturns(returns: readonly ReturnSlotState[], spirits: St
     }
     for (const { returnSlotId } of recalling) {
       lit.current.add(returnSlotId);
+      // The ghost is banished (it dissolves upward), and its spirit candle lights.
+      play?.('ghost-return');
       play?.('spirit-candle');
     }
     if (arriving.length > 0) setArrivals(arriving);

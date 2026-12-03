@@ -81,7 +81,6 @@
   gap: 0.2rem;
   margin-block: 0.75rem;
 }
-
 .rune-cipher-panel__carving > span {
   display: grid;
   place-items: center;
@@ -293,4 +292,9 @@
   .bound-threads-panel__strings {
     stroke: CanvasText;
   }
+}
+.rune-cipher-panel__carving > span[data-filled='true'] {
+  color: var(--bone-50);
+  font: 700 1.05rem / 1 var(--font-title);
+  text-transform: uppercase;
 }

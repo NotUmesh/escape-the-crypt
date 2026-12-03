@@ -38,6 +38,9 @@ export function RuneCipherPanel({ slotId, questionId }: LockPanelProps): ReactNo
   // Apprentice and Gravedigger see the letter count from the start; a used hint says it too.
   const letterCount = context.showAnswerLength === true ? (context.answerLengthFor?.(questionId) ?? null) : null;
   const slots = hint?.length ?? letterCount;
+  // Each typed letter fills its box. Without a known count, one box per letter typed so far.
+  const letters = [...draft.replace(/\s+/g, '')];
+  const boxes = slots ?? letters.length;
 
   function submit(): void {
     if (context === null) return;
@@ -73,9 +76,12 @@ export function RuneCipherPanel({ slotId, questionId }: LockPanelProps): ReactNo
           {ROOM_PLAY_LABELS.runeHint(hint.firstLetter, hint.length)}
         </p>
       )}
-      {slots === null ? null : (
-        <div className="rune-cipher-panel__carving" aria-hidden="true">
-          {Array.from({ length: slots }, (_, index) => <span key={index}>{index === 0 ? hint?.firstLetter : null}</span>)}
+      {boxes === 0 ? null : (
+        <div className="rune-cipher-panel__carving" aria-hidden="true" data-testid="rune-carving">
+          {Array.from({ length: boxes }, (_, index) => {
+            const letter = letters[index] ?? (index === 0 ? hint?.firstLetter : undefined);
+            return <span key={index} data-filled={letters[index] === undefined ? undefined : 'true'}>{letter ?? null}</span>;
+          })}
         </div>
       )}
       <label htmlFor={inputId}>Your answer</label>

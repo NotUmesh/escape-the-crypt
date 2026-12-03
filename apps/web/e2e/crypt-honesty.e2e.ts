@@ -25,7 +25,7 @@ test('a full run shows no review labels, only sample-notes citations, and stays 
 
   const collectEvidenceCitations = async (): Promise<void> => {
     await page.locator('.evidence-panel').waitFor();
-    const texts = await page.locator('.evidence-panel__citation').allInnerTexts();
+    const texts = await page.locator('.evidence-panel__citation').allTextContents();
     citations.push(...texts.map((text) => text.trim()));
   };
 

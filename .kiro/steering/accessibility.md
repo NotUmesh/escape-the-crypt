@@ -20,7 +20,7 @@ Keep text and controls readable at all times. Follow `prefers-reduced-motion` au
 - Opening a lock moves focus into it; closing returns focus to the object that opened it.
 
 ## Screen readers
-- Every lock object has an accessible name ("Coffin lock: rune cipher, unsolved").
+- Every lock object has an accessible name ("The Rune Tablet: rune cipher, unsolved").
 - State changes (solved, settled, ghost summoned, candle lit) are announced via a polite live region.
 - Evidence panels are real text, not images.
 

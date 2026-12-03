@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { frameStyle } from './art-image';
 import type { CropFrame } from './crop-mapping';
+import type { LockType } from '@escape-the-crypt/core';
 import type { StationTag } from './station-tags';
 import './room-atmosphere.css';
 
@@ -90,12 +91,22 @@ export function ArchwayFigure({ spots, frame, paused, reducedMotion, random = Ma
   );
 }
 
-/** The tags of sealed stations: dim, "Sealed in this crypt", no control of their own. */
-export function SealedTags({ tags }: { readonly tags: readonly StationTag[] }): ReactNode {
-  return tags.filter((tag) => !tag.live).map((tag) => (
-    <span key={tag.type} className="station-tag station-tag--sealed" data-testid="station-tag" data-station={tag.type}
-      data-live="false" aria-hidden="true" style={{ left: tag.x, top: tag.y }}>
-      {tag.text}
-    </span>
-  ));
+/**
+ * The tags of sealed stations: dim, "Sealed in this crypt", no control of their own. A sealed station
+ * a waiting ghost has taken over reads "Haunted: …" instead (the ghost is the control).
+ */
+export function SealedTags({ tags, haunted }: {
+  readonly tags: readonly StationTag[];
+  readonly haunted?: ReadonlyMap<LockType, string>;
+}): ReactNode {
+  return tags.filter((tag) => !tag.live).map((tag) => {
+    const concept = haunted?.get(tag.type);
+    return (
+      <span key={tag.type} className={`station-tag ${concept === undefined ? 'station-tag--sealed' : 'station-tag--haunted'}`}
+        data-testid="station-tag" data-station={tag.type} data-live="false" data-haunted={concept === undefined ? undefined : 'true'}
+        aria-hidden="true" style={{ left: tag.x, top: tag.y }}>
+        {concept === undefined ? tag.text : concept}
+      </span>
+    );
+  });
 }

@@ -129,22 +129,29 @@ describe('EvidencePanel', () => {
   it('labels only matched excerpts and shows the explanation', () => {
     const text = show(lockSlot('correct', 'solved'));
     expect(text.split(ROOM_PLAY_LABELS.excerptMatched)).toHaveLength(3);
-    const items = Array.from(mount.container.querySelectorAll('.evidence-panel__excerpt'));
-    expect(items).toHaveLength(3);
-    expect(items.map((i) => i.textContent?.includes(ROOM_PLAY_LABELS.excerptMatched))).toEqual([true, true, false]);
-    expect(text).toContain('The aorta leaves the heart.');
+    // Without a key, the proof is the first excerpt tied to no option; the rest are folded away.
+    const proof = mount.container.querySelector('[data-testid="evidence-proof"]');
+    expect(proof?.textContent).toContain(ROOM_PLAY_LABELS.excerptMatched);
+    expect(proof?.querySelector('mark')?.textContent).toBe('Valves stop blood flowing backwards.');
+    const items = Array.from(mount.container.querySelectorAll('details .evidence-panel__excerpt'));
+    expect(items.map((i) => i.textContent?.includes(ROOM_PLAY_LABELS.excerptMatched))).toEqual([true, false]);
+    expect(mount.container.querySelector('details > summary')?.textContent).toBe(ROOM_PLAY_LABELS.evidenceAllOptions);
+    expect(mount.container.querySelector('details')?.open).toBe(false);
+    expect(mount.container.querySelector('[data-testid="evidence-why"]')?.textContent).toBe('The aorta leaves the heart.');
   });
 
-  it('shows chosen and key option texts, the chosen taken from the event log, chosen excerpt first', () => {
+  it('shows chosen and key option texts, the key passage first, then the chosen option folded first', () => {
     const text = show(lockSlot('wrong', 'settled'), { eventLog: [submitted('s1', 'b')], keyOptionId: 'a' });
     expect(text).toContain(`${ROOM_PLAY_LABELS.evidenceChosenOption}: The vena cava`);
     expect(text).toContain(`${ROOM_PLAY_LABELS.evidenceKeyOption}: The aorta`);
     const quotes = Array.from(mount.container.querySelectorAll('blockquote')).map((q) => q.textContent);
     expect(quotes).toEqual([
-      'This quote is not in the chunk',
       'The aorta carries blood from the heart.',
+      'This quote is not in the chunk',
       'Valves stop blood flowing backwards.',
     ]);
+    expect(mount.container.querySelector('[data-testid="evidence-proof"] mark')?.textContent)
+      .toBe('The aorta carries blood from the heart.');
   });
 
   it('shows no chosen option when the log has no submission for the slot', () => {

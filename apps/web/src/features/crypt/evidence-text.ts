@@ -47,6 +47,55 @@ export function resolveExcerpt(
 }
 
 /**
+ * The excerpt that proves the right answer: the key option's on a séance question, else the first
+ * excerpt that belongs to no option (the answer's own evidence), else the first. Returns its index.
+ */
+export function provingExcerptIndex(excerpts: readonly Excerpt[], keyOptionId?: string): number {
+  if (excerpts.length === 0) return -1;
+  const key = keyOptionId === undefined ? -1 : excerpts.findIndex((e) => e.optionId === keyOptionId);
+  if (key >= 0) return key;
+  const own = excerpts.findIndex((e) => e.optionId === undefined);
+  return own >= 0 ? own : 0;
+}
+
+/** A passage around the proving line: the line itself, with a sentence of context on each side. */
+export interface ProofPassage {
+  readonly before: string;
+  readonly line: string;
+  readonly after: string;
+}
+
+const CONTEXT_CHARS = 220;
+
+/**
+ * Finds the quote in its chunk (the same resolution as the matched label) and returns it with up to
+ * one sentence before and after, cut at sentence ends and at about 220 characters each side. When the
+ * quote does not resolve, the quote alone is the passage.
+ */
+export function proofPassage(assets: Pick<RoomAssets, 'chunks'>, excerpt: Excerpt): ProofPassage {
+  const chunk = assets.chunks.get(excerpt.chunkId);
+  const found = chunk === undefined ? null : resolveQuote(assets.chunks, excerpt.chunkId, excerpt.quote);
+  if (chunk === undefined || found === null || !found.ok) return { before: '', line: excerpt.quote, after: '' };
+  const text = chunk.text;
+  const { start, end } = found.value;
+  const fromStart = start <= CONTEXT_CHARS;
+  const head = text.slice(Math.max(0, start - CONTEXT_CHARS), start);
+  // Sentence ends inside the head: one full sentence of context, plus the start of the quote's own.
+  const ends = [...head.matchAll(/[.!?]\s+/g)].map((m) => (m.index ?? 0) + m[0].length);
+  const cut = ends.length >= 2 ? ends[ends.length - 2] : ends.length === 1 && !fromStart ? ends[0] : fromStart ? 0 : null;
+  const before = cut === null || cut === undefined ? '' : head.slice(cut);
+  const tail = text.slice(end, end + CONTEXT_CHARS);
+  const stop = tail.search(/[.!?](\s|$)/);
+  const after = stop < 0 ? (end + CONTEXT_CHARS >= text.length ? tail : '') : tail.slice(0, stop + 1);
+  return { before, line: text.slice(start, end), after };
+}
+/** One line on why: the explanation's first sentence. A full stop inside a number (TLS 1.2) ends nothing. */
+export function whyLine(explanation: string): string {
+  const match = /^.*?[.!?](?=\s|$)/s.exec(explanation.trim());
+  return (match?.[0] ?? explanation).trim();
+}
+
+/**
  * Orders excerpts by index so each appears once: the chosen Option_Excerpt, then the key
  * Option_Excerpt, then the rest in stored order. A missing or repeated option id adds nothing extra.
  */

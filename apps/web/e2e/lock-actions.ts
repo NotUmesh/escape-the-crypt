@@ -149,7 +149,9 @@ export async function expectEvidence(page: Page, question: Question, content: Cr
   const entry = content.questions[question.questionId];
   await expect(page.locator('.evidence-panel__result[data-result="correct"]')).toBeVisible();
   await expect(page.locator('.evidence-panel__citation').first()).toBeVisible();
-  await expect(page.locator('.evidence-panel__excerpt blockquote').first()).not.toBeEmpty();
+  // Only the proving passage shows, its proving line marked; one line on why (the first sentence).
+  await expect(page.locator('.evidence-panel__proof blockquote mark')).not.toBeEmpty();
   await expect(page.locator('.evidence-panel__matched').first()).toHaveText(ROOM_PLAY_LABELS.excerptMatched);
-  await expect(page.locator('.evidence-panel__explanation')).toHaveText(entry?.explanation ?? '');
+  const why = /^.*?[.!?](?=\s|$)/s.exec((entry?.explanation ?? '').trim())?.[0] ?? (entry?.explanation ?? '');
+  await expect(page.locator('.evidence-panel__explanation')).toHaveText(why.trim());
 }

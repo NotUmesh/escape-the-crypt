@@ -201,3 +201,17 @@
     opacity: 0;
   }
 }
+
+/*
+ * Opening a station: the camera moves in on it, about 2.2x over 450 ms, toward the hotspot's centre,
+ * and back out on close. Under reduced motion the room stays still and the close-up crossfades.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .art-stage.art-stage--full-bleed {
+    transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+    transition: transform 450ms ease-in-out;
+  }
+  .art-stage.art-stage--full-bleed[data-zoom='in'] {
+    transform: scale(2.2);
+  }
+}

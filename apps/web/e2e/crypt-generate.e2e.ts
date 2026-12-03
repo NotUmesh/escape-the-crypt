@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { BRING_NOTES_COPY, FINAL_DOOR_BUTTON_TEXT, GENERATION_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import { answerSlot, buildSampleCrypt, correctAnswerFor, roomOneSlots, skipDescent, skipEndgameClip, submitAnswer, descendFromDig } from './crypt-helpers';
@@ -60,7 +60,7 @@ test('generated crypt: progress, polls, play to the escape view with notes citat
   const citations: string[] = [];
   const collect = async (): Promise<void> => {
     await page.locator('.evidence-panel').waitFor();
-    citations.push(...(await page.locator('.evidence-panel__citation').allInnerTexts()).map((t) => t.trim()));
+    citations.push(...(await page.locator('.evidence-panel__citation').allTextContents()).map((t) => t.trim()));
     const text = await page.evaluate(() => document.body.innerText);
     expect(text).toContain('Blind model review passed');
     expect(text).not.toContain('Sample crypt');

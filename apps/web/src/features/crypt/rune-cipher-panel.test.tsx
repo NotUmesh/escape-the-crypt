@@ -110,6 +110,23 @@ describe('RuneCipherPanel', () => {
     expect(mount.container.textContent).not.toContain('starts with');
   });
 
+  it('fills one carved box per typed letter, and keeps empty boxes for a known length', () => {
+    const boxes = (): (string | null)[] =>
+      Array.from(mount.container.querySelectorAll('[data-testid="rune-carving"] > span')).map((s) => s.textContent);
+    mount.render(panel());
+    expect(mount.container.querySelector('[data-testid="rune-carving"]')).toBeNull();
+    type(input(), 'he art');
+    expect(boxes()).toEqual(['h', 'e', 'a', 'r', 't']);
+    const effect = { kind: 'reveal-first-letter', firstLetter: 'h', length: 5 } as const;
+    mount.render(panel({ hint: { questionId: 'q1', effect } }));
+    type(input(), '');
+    expect(boxes()).toEqual(['h', '', '', '', '']);
+    expect(mount.container.querySelectorAll('[data-filled="true"]')).toHaveLength(0);
+    type(input(), 'he');
+    expect(boxes()).toEqual(['h', 'e', '', '', '']);
+    expect(mount.container.querySelectorAll('[data-filled="true"]')).toHaveLength(2);
+    expect(mount.container.querySelector('[data-testid="rune-carving"]')?.getAttribute('aria-hidden')).toBe('true');
+  });
   it('renders nothing without a panel context', () => {
     mount.render(createElement(RuneCipherPanel, { slotId: 's1', questionId: 'q1', questionType: 'rune-cipher' }));
     expect(mount.container.textContent).toBe('');

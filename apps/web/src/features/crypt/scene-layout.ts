@@ -35,6 +35,8 @@ export interface SceneLayout {
     readonly type: LockType;
     readonly depth: number;
     readonly anchor: ViewportPoint;
+    /** The sealed station's hotspot box: a ghost that takes it over makes it clickable. */
+    readonly box: Box;
   }[];
   readonly ambientCandles: readonly { readonly x: number; readonly y: number; readonly scale: number }[];
   readonly ghostAnchors: readonly ViewportPoint[];
@@ -149,7 +151,7 @@ export function layoutScene(
     locks: tabOrder(drawn),
     stacked: stackOrder(drawn),
     sealed: sealed.map(({ type, entry }) =>
-      ({ type, depth: entry.depth, anchor: map(entry.candle) })),
+      ({ type, depth: entry.depth, anchor: map(entry.candle), box: fitBoxInside(hotspotBox(toPoints(entry.hotspot).map(visible)), stage) })),
     ambientCandles: block.ambientCandles.map((c) => ({ ...map(c), scale: c.scale })),
     ghostAnchors: block.ghostAnchors.map(map),
     hauntLane: (block.hauntLane ?? []).map(([x, y]) => map({ x, y })),

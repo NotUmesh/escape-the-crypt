@@ -2,7 +2,7 @@ import type { ReactNode, Ref } from 'react';
 import { ROOM_ANNOUNCEMENT_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import type { Chunk, CryptContent, Event, FinalDoorSlotState, LockSlotState, ReturnSlotState } from '@escape-the-crypt/core';
 import { chosenOptionFor } from '../../state/room-selectors';
-import { evidenceResult, orderExcerpts, resolveExcerpt } from './evidence-text';
+import { evidenceResult, orderExcerpts, proofPassage, provingExcerptIndex, resolveExcerpt, whyLine } from './evidence-text';
 import './question-panel.css';
 
 export interface EvidencePanelProps {
@@ -43,7 +43,11 @@ function ResultIcon({ result }: { readonly result: 'correct' | 'wrong' }): React
   );
 }
 
-/** The evidence shown after a judged answer: the result, the learner's notes and Continue. */
+/**
+ * The evidence shown after a judged answer: the result, then only the passage that proves the right
+ * answer (its proving line marked), one line on why, and Continue. The other options' evidence is
+ * folded away behind a disclosure. Continue stays in view (it sticks to the bottom of the page).
+ */
 export function EvidencePanel({
   slot,
   content,
@@ -61,13 +65,15 @@ export function EvidencePanel({
   const chosenId = options === undefined ? undefined : chosenOptionFor(eventLog, slot.slotId);
   const chosenText = chosenId === undefined ? undefined : options?.[chosenId];
   const keyText = keyOptionId === undefined ? undefined : options?.[keyOptionId];
-  const excerpts =
-    entry === undefined
-      ? []
-      : orderExcerpts(entry.excerpts, chosenId, keyOptionId).map((excerpt) =>
-          resolveExcerpt({ chunks }, excerpt, source),
-        );
-
+  const all = entry?.excerpts ?? [];
+  const provingIndex = provingExcerptIndex(all, keyOptionId);
+  const proving = all[provingIndex];
+  const proof = proving === undefined ? null : { passage: proofPassage({ chunks }, proving), resolved: resolveExcerpt({ chunks }, proving, source) };
+  // Every other excerpt is folded away behind "Show all options' evidence".
+  const others = entry === undefined ? []
+    : orderExcerpts(all.filter((_excerpt, index) => index !== provingIndex), chosenId, keyOptionId)
+      .map((excerpt) => resolveExcerpt({ chunks }, excerpt, source));
+  const why = entry === undefined || entry.explanation === '' ? '' : whyLine(entry.explanation);
   return (
     <section className="evidence-panel" tabIndex={-1} ref={panelRef}>
       {result !== null ? (
@@ -88,19 +94,32 @@ export function EvidencePanel({
           <strong>{ROOM_PLAY_LABELS.evidenceKeyOption}:</strong> <span>{keyText}</span>
         </p>
       ) : null}
-      {excerpts.length > 0 ? (
-        <ul className="evidence-panel__excerpts" aria-label={ROOM_PLAY_LABELS.evidenceExcerptsHeading}>
-          {excerpts.map((excerpt, index) => (
-            <li key={index} className="evidence-panel__excerpt">
-              <blockquote>{excerpt.quote}</blockquote>
-              {excerpt.citationLabel !== '' ? <p className="evidence-panel__citation">{excerpt.citationLabel}</p> : null}
-              {excerpt.matched ? <p className="evidence-panel__matched">{ROOM_PLAY_LABELS.excerptMatched}</p> : null}
-            </li>
-          ))}
-        </ul>
+      {proof === null ? null : (
+        <figure className="evidence-panel__proof" data-testid="evidence-proof">
+          <figcaption className="evidence-panel__proof-heading">{ROOM_PLAY_LABELS.evidenceProofHeading}</figcaption>
+          <blockquote>
+            {proof.passage.before}<mark className="evidence-panel__proving">{proof.passage.line}</mark>{proof.passage.after}
+          </blockquote>
+          {proof.resolved.citationLabel !== '' ? <p className="evidence-panel__citation">{proof.resolved.citationLabel}</p> : null}
+          {proof.resolved.matched ? <p className="evidence-panel__matched">{ROOM_PLAY_LABELS.excerptMatched}</p> : null}
+        </figure>
+      )}
+      {why === '' ? null : <p className="evidence-panel__explanation" data-testid="evidence-why">{why}</p>}
+      {others.length > 0 ? (
+        <details className="evidence-panel__more">
+          <summary>{ROOM_PLAY_LABELS.evidenceAllOptions}</summary>
+          <ul className="evidence-panel__excerpts" aria-label={ROOM_PLAY_LABELS.evidenceExcerptsHeading}>
+            {others.map((excerpt, index) => (
+              <li key={index} className="evidence-panel__excerpt">
+                <blockquote>{excerpt.quote}</blockquote>
+                {excerpt.citationLabel !== '' ? <p className="evidence-panel__citation">{excerpt.citationLabel}</p> : null}
+                {excerpt.matched ? <p className="evidence-panel__matched">{ROOM_PLAY_LABELS.excerptMatched}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
-      {entry !== undefined && entry.explanation !== '' ? <p className="evidence-panel__explanation">{entry.explanation}</p> : null}
-      <button type="button" className="costume-seal" onClick={onContinue}>
+      <button type="button" className="costume-seal evidence-panel__continue" onClick={onContinue}>
         {ROOM_PLAY_LABELS.continue}
       </button>
     </section>

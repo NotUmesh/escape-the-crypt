@@ -14,6 +14,7 @@ import type { LockPanelContextValue } from './lock-panel-context';
 import { rejectedInvalid, useLockAnnounce, useLockPanelContext, useLockPayload } from './lock-panel-payload';
 import type { LockPanelProps } from './lock-panel-registry';
 import { LockSubmit } from './lock-submit';
+import { useCloseUpMotion } from './close-up-motion';
 import './lock-panels.css';
 
 /**
@@ -38,6 +39,9 @@ function CombinationDialBody({ slotId, questionId, env, payload }: BodyProps): R
   const [draft, setDraft] = useState(() => initCombinationDialDraft(payload));
   const [askForNumber, setAskForNumber] = useState(false);
   const digits = useRef(new Map<number, HTMLElement>());
+  // Every + turns the dial face one step clockwise and every − one step back.
+  const turns = useRef(0);
+  const move = useCloseUpMotion();
   const wheels = wheelsOf(draft);
   const showInvalid = rejectedInvalid(env, slotId);
   const showMessage = askForNumber || showInvalid;
@@ -45,6 +49,8 @@ function CombinationDialBody({ slotId, questionId, env, payload }: BodyProps): R
 
   function step(index: number, direction: WheelDirection): void {
     const next = stepWheel(draft, index, direction);
+    turns.current += direction === 'up' ? 1 : -1;
+    move({ kind: 'dial', turns: turns.current });
     setDraft(next);
     setAskForNumber(false);
     const wheel = wheelsOf(next)[index];

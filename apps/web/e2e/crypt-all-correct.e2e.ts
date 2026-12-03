@@ -22,7 +22,7 @@ test('all answers correct: every evidence panel, the final door and the Autopsy'
     await submitAnswer(page, correctAnswerFor(crypt, doorSlot.question));
     // Every answer shows its Evidence_Panel, including the last one, which escapes the run.
     await expect(page.locator('.evidence-panel__citation').first()).toBeVisible();
-    await expect(page.locator('.evidence-panel__excerpt blockquote').first()).not.toBeEmpty();
+    await expect(page.locator('.evidence-panel__proof blockquote').first()).not.toBeEmpty();
     if (index === doorSlots.length - 1) {
       // The escape view waits until this panel is dismissed; its Continue only closes the panel.
       await expect(page.getByTestId('escape-view')).toHaveCount(0);

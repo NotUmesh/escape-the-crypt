@@ -10,7 +10,7 @@ import { button, buildSample, enterDoor, skipLock, startSample } from './sample-
 
 async function continueEvidence(page: Page): Promise<void> {
   await expect(page.locator('.evidence-panel__result[data-result="correct"]')).toBeVisible();
-  await expect(page.locator('.evidence-panel__excerpt blockquote').first()).not.toBeEmpty();
+  await expect(page.locator('.evidence-panel__proof blockquote').first()).not.toBeEmpty();
   await tabTo(page, button(page, ROOM_PLAY_LABELS.continue));
   await page.keyboard.press('Enter');
 }

@@ -102,7 +102,37 @@
   outline-offset: var(--focus-offset);
 }
 
+/*
+ * Station results, drawn under the object (its candle and its words say the same thing):
+ * solved glows warm, wrong is tinted cold (its ghost is out), skipped shows the broken seal.
+ * A settled or solved station traces no outline; focus still rings its tag.
+ */
+.room-hotspot:is([data-status='solved'], [data-result='wrong'])::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  animation: room-station-result 600ms ease-out both;
+}
+.room-hotspot[data-status='solved']::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--candle-400) 34%, transparent), transparent);
+}
+.room-hotspot[data-result='wrong']:not([data-status='solved'])::before {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--spectre-300) 30%, transparent), transparent);
+  mix-blend-mode: normal;
+}
+@keyframes room-station-result {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+.room-screen__lock-button.room-hotspot:is([data-status='solved'], [data-status='settled'], [data-status='challenged']) {
+  outline: none;
+  box-shadow: none;
+}
 @media (prefers-reduced-motion: reduce) {
+  .room-hotspot:is([data-status='solved'], [data-result='wrong'])::before { animation: none; }
   .art-stage__mist,
   .art-stage .art-layer--light,
   .room-hotspot[data-glint='true']::after { animation: none; opacity: 0; }
