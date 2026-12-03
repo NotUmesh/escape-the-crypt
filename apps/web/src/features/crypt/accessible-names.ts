@@ -3,13 +3,17 @@ import {
   LOCK_OBJECT_NAMES,
   ROOM_PLAY_LABELS,
   SLOT_STATUS_WORDS,
+  STATION_COPY,
 } from '@escape-the-crypt/core';
 import type { LockType, SlotStatus } from '@escape-the-crypt/core';
 
-/** "Rune tablet: rune cipher, unsolved" (Requirements 10.3, 21.6). */
+/**
+ * "The Rune Tablet: rune cipher, unsolved" (Requirements 10.3, 21.6). It starts with the station's
+ * name, the same name its tag shows.
+ */
 export function lockName(lockType: LockType, status: SlotStatus): string {
-  const { object, kind } = LOCK_OBJECT_NAMES[lockType];
-  return `${object}: ${kind}, ${SLOT_STATUS_WORDS[status]}`;
+  const { kind } = LOCK_OBJECT_NAMES[lockType];
+  return `${STATION_COPY[lockType].name}: ${kind}, ${SLOT_STATUS_WORDS[status]}`;
 }
 
 /** A pending ghost, named by its return number (Requirements 18.3, 21.6). */

@@ -46,6 +46,10 @@ const SceneBlockSchema = z.object({
   ghostAnchors: z.array(anchorSchema),
   hauntLane: polygonSchema.optional(),
   door: z.object({ hotspot: polygonSchema }),
+  // Asset contract v2.4 section 15, both optional: where each station's tag sits (its centre), and
+  // the dark archways where the figure can stand (its feet).
+  labels: z.partialRecord(z.enum(SCENE_LOCK_TYPES), anchorSchema).optional(),
+  figureSpots: z.array(candleSchema).optional(),
 });
 
 export const SceneFileSchema = z.object({

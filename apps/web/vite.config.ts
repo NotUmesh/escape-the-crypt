@@ -37,7 +37,9 @@ export default defineConfig(({ mode }) => {
   const workerUrl = loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "VITE_").VITE_WORKER_URL;
   const motionFiles = ["title.webm", "title.mp4", "to-desk-top.webm", "to-desk-top.mp4",
     "desk-top-tilt.webm", "desk-top-tilt.mp4", "descent-desk.webm", "descent-desk.mp4",
-    "stairs-loop.webm", "stairs-loop.mp4", "stairs-loop-poster.webp"]
+    "stairs-loop.webm", "stairs-loop.mp4", "stairs-loop-poster.webp",
+    // The doors between rooms (asset contract v2.4 section 15), picked by destination.
+    "room-to-room-library.webm", "room-to-room-library.mp4", "room-to-room-chapel.webm", "room-to-room-chapel.mp4"]
     .filter((file) => existsSync(new URL(`./public/art/motion/${file}`, import.meta.url)));
   return {
   plugins: [react(), workerOriginHeaders(workerUrl, mode === "e2e" ? "dist-e2e" : "dist")],

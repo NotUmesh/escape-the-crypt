@@ -281,7 +281,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
         <DescentLayer variant={phase === 'running' ? descent.variant : null} onDone={descent.end} announce={announceFromPanel} landmark={phase !== 'not-started'}>
           {body}
           {phase === 'running' && state !== null && !autopsyRequested && <ChapterCards
-            key={binding.runId ?? state.manifestId} state={state} announce={announceChapter} onWrongDismissed={finishWrongChapter}
+            key={binding.runId ?? state.manifestId} state={state} events={binding.eventLog} announce={announceChapter} onWrongDismissed={finishWrongChapter}
             intro={binding.assets?.source !== 'notes' && binding.eventLog.at(-1)?.kind === 'RoomEntered' &&
               descent.variant !== 'fade' && (descent.variant !== 'desk-top' || descent.fresh)}
             paused={descent.variant !== null || overlayStatus !== null ||

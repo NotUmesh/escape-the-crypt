@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { usePrefersReducedMotion } from '../use-prefers-reduced-motion';
 import { FRONT_OF_HOUSE_COPY } from '@escape-the-crypt/core';
-import { DESCENT_CLIPS, DESK_TOP_DESCENT, endgameClips } from './clip-sources';
+import { DESCENT_CLIPS, DESK_TOP_DESCENT, endgameClips, isRoomClip } from './clip-sources';
 import { motionSources } from '../motion-art';
 import { useOptionalSound } from '../sound';
 import type { DescentClip, EndgameClip } from './clip-sources';
@@ -16,7 +16,7 @@ export interface DescentGateProps {
    * `desk-top` resumes through the desk camera move, `fade` resumes without clips,
    * and `final-door` and `escape` each play a single clip.
    */
-  readonly variant: 'clips' | 'desk-top' | 'fade' | EndgameClip;
+  readonly variant: 'clips' | 'desk-top' | 'fade' | 'room-fade' | EndgameClip;
   /** Called once when the descent is over. The host then lifts `inert` and moves focus into the room. */
   readonly onDone: (reason: DescentEnd) => void;
   /** Sends text to the one live region on screen. */
@@ -91,6 +91,8 @@ function Fade({ onDone }: Pick<DescentGateProps, 'onDone'>): ReactNode {
  */
 export function DescentGate({ variant, onDone, announce, clips }: DescentGateProps): ReactNode {
   const reduced = usePrefersReducedMotion();
+  // A door clip that fails falls back to the short fade, so the room change is never a hard cut.
+  const [clipFailed, setClipFailed] = useState(false);
   const play = useOptionalSound()?.play;
   const entering = variant === 'desk-top';
   useEffect(() => {
@@ -103,8 +105,13 @@ export function DescentGate({ variant, onDone, announce, clips }: DescentGatePro
   useEffect(() => {
     if (!reduced) return;
     if (variant === 'clips' || variant === 'desk-top') announced.current?.(FRONT_OF_HOUSE_COPY.descent.announce);
-    doneRef.current('reduced-motion');
+    // Under reduced motion a room change fades instead (the fade has no movement).
+    if (variant !== 'room-fade' && !isRoomClip(variant)) doneRef.current('reduced-motion');
   }, [reduced, variant]);
+  const roomChange = variant === 'room-fade' || isRoomClip(variant);
+  if (roomChange && (reduced || clipFailed || variant === 'room-fade' || motionSources(variant).length === 0)) {
+    return <Fade onDone={onDone} />;
+  }
   if (reduced) return null;
   const deskClips = entering ? clips ?? DESK_TOP_DESCENT.filter((clip) => {
     const name = clip.webm.split('/').pop()?.replace(/\.webm$/, '');
@@ -113,10 +120,10 @@ export function DescentGate({ variant, onDone, announce, clips }: DescentGatePro
   if (variant === 'fade' || (entering && deskClips.length === 0)) return <Fade onDone={onDone} />;
   const copy = FRONT_OF_HOUSE_COPY.descent;
   const arrival = variant === 'clips' || entering;
-  const label = arrival ? copy.label : variant === 'final-door' ? copy.finalDoor : copy.escape;
+  const label = arrival ? copy.label : roomChange ? copy.nextRoom : variant === 'final-door' ? copy.finalDoor : copy.escape;
   return (
     <Clips
-      onDone={onDone}
+      onDone={roomChange ? (reason) => (reason === 'error' ? setClipFailed(true) : onDone(reason)) : onDone}
       announce={arrival ? announce : undefined}
       clips={clips ?? (variant === 'desk-top' ? deskClips : variant === 'clips' ? DESCENT_CLIPS : endgameClips(variant))}
       label={label}

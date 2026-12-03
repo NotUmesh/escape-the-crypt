@@ -1,0 +1,115 @@
+/*
+ * Room atmosphere drawn in code (D19): candle flicker, mist, the archway figure, the entry glint,
+ * and the station tags. Nothing here relights the room art. Every animation stops under reduced motion.
+ */
+
+/* Mist: between the dressing and the stations, under every control and every panel. */
+.art-stage__mist {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.32;
+  background:
+    radial-gradient(ellipse 38% 9% at 22% 86%, color-mix(in srgb, var(--spectre-300) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 10% at 70% 90%, color-mix(in srgb, var(--stone-300) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 30% 7% at 48% 80%, color-mix(in srgb, var(--spectre-300) 14%, transparent), transparent 70%);
+  background-size: 140% 100%;
+  animation: room-mist-drift 48s ease-in-out infinite alternate;
+}
+@keyframes room-mist-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 0%; }
+}
+
+/* Candle flicker: small, uneven brightness changes on the candle light passes. */
+.art-stage .art-layer--light {
+  animation: room-candle-flicker 3.3s steps(1, end) infinite;
+}
+.art-stage .art-layer--light:nth-of-type(2n) { animation-duration: 4.1s; animation-delay: -1.3s; }
+.art-stage .art-layer--light:nth-of-type(3n) { animation-duration: 2.7s; animation-delay: -0.6s; }
+@keyframes room-candle-flicker {
+  0%, 100% { filter: brightness(1); }
+  13% { filter: brightness(0.94); }
+  21% { filter: brightness(1.03); }
+  38% { filter: brightness(0.97); }
+  52% { filter: brightness(1.05); }
+  67% { filter: brightness(0.93); }
+  81% { filter: brightness(1.01); }
+}
+
+/* The archway figure: a half-second glimpse, faded in and out. */
+.art-stage__figure {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  max-width: none;
+  opacity: 0;
+}
+.art-stage__figure[data-shown='true'] {
+  animation: room-figure-glimpse 500ms ease-in-out both;
+}
+@keyframes room-figure-glimpse {
+  0%, 100% { opacity: 0; }
+  30%, 70% { opacity: 0.85; }
+}
+
+/* Entry glint: once per live station, about 1 s, one after another. */
+.room-hotspot[data-glint='true']::after {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--parchment-100) 45%, transparent), transparent);
+  mix-blend-mode: screen;
+  /* Invisible before and after: the animation fills both ends with its 0% and 100% frames. */
+  animation: room-station-glint 1s ease-in-out var(--glint-delay, 0ms) 1 both;
+}
+@keyframes room-station-glint {
+  0%, 100% { opacity: 0; transform: scale(0.8); }
+  45% { opacity: 1; transform: scale(1); }
+}
+
+/* Station tags: a small parchment tag at each station's base. Live: bright, with the station name. */
+.station-tag {
+  position: absolute;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--parchment-100);
+  color: var(--ink-900);
+  border: 1px solid var(--paper-edge);
+  border-radius: 0.2rem;
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--stone-950) 60%, transparent);
+  font: 600 0.95rem / 1.3 var(--font-body);
+}
+/* Sealed: dim, and it says so in words. */
+.station-tag--sealed {
+  background: var(--stone-800);
+  color: var(--stone-300);
+  border-color: var(--stone-300);
+  font-weight: 400;
+  font-style: italic;
+}
+/* Keyboard focus rings the tag, not the object. */
+.room-hotspot:focus-visible + .station-tag {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.room-hotspot:focus-visible:not(:has(+ .station-tag)) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-stage__mist,
+  .art-stage .art-layer--light,
+  .room-hotspot[data-glint='true']::after { animation: none; opacity: 0; }
+  .art-stage__figure[data-shown='true'] { animation: none; }
+  .art-stage__figure { display: none; }
+}
+@media (forced-colors: active) {
+  .station-tag { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .room-hotspot:focus-visible + .station-tag { outline-color: Highlight; }
+}

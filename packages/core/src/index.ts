@@ -238,6 +238,7 @@ export type { CursedObjectDraft } from './locks/interaction/cursed-object-intera
 export { DIG_STAGE_IDS, FRONT_OF_HOUSE_COPY, formatElapsed, formatShelfDate } from './copy-front-of-house';
 export type { DigStageId } from './copy-front-of-house';
 export { LANDING_COPY } from './copy-landing';
+export { CRYPT_KEEPER_COPY, FIRST_CHAPTER_TAG_LINE, roomEntryMoment, type CryptKeeperMoment } from './copy-crypt-keeper';
 export {
   BRING_NOTES_COPY,
   EXAMPLE_NOTES,
@@ -245,6 +246,7 @@ export {
   STATIONS_GUIDE_COPY,
   STATION_COPY,
   STATION_ORDER,
+  STATION_TAG_COPY,
   sampleCardLine,
   sampleScrollTag,
   type StationCopy,

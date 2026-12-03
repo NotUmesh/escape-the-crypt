@@ -1,4 +1,5 @@
 import { parseCryptBundle } from '@escape-the-crypt/core';
+import type { RunSettings } from '@escape-the-crypt/core';
 import { openDb, STORES } from './db';
 import { parseCryptRecord } from './records';
 import type { CryptRecord } from './records';
@@ -11,6 +12,8 @@ export interface SaveCryptInput {
   readonly source: 'sample' | 'generated';
   /** Digest of the notes a generated crypt was made from. */
   readonly documentDigest?: string;
+  /** The length and difficulty chosen before the crypt was made; kept on the record. */
+  readonly settings?: RunSettings;
 }
 
 /** JSON with object keys sorted, so equal content serialises equally. */
@@ -25,6 +28,14 @@ export function canonicalJson(value: unknown): string {
   });
 }
 
+/** A record without its chosen settings, for comparing two saves of the same crypt. */
+function identity(value: unknown): unknown {
+  if (value === null || typeof value !== 'object') return value;
+  const { length: _length, difficulty: _difficulty, ...rest } = value as Record<string, unknown>;
+  void _length;
+  void _difficulty;
+  return rest;
+}
 function isQuota(error: DOMException | null): boolean {
   return error?.name === 'QuotaExceededError';
 }
@@ -63,8 +74,10 @@ function runSave(db: IDBDatabase, record: CryptRecord): Promise<SaveOutcome> {
           store.add(record);
           return;
         }
+        // The chosen length and difficulty are not part of what the crypt is: a record saved without
+        // them (or with an earlier choice) is the same crypt, and the stored one is kept as it is.
         outcome =
-          canonicalJson(existing) === canonicalJson(record)
+          canonicalJson(identity(existing)) === canonicalJson(identity(record))
             ? { ok: true, value: { manifestId: record.manifestId } }
             : storageError('manifest-conflict');
       };
@@ -99,6 +112,7 @@ export async function saveCrypt(
       content,
       source: input.source,
       ...(input.documentDigest === undefined ? {} : { documentDigest: input.documentDigest }),
+      ...(input.settings === undefined ? {} : { length: input.settings.length, difficulty: input.settings.difficulty }),
     };
     const opened = await openDb(factory);
     if (!opened.ok) return opened;

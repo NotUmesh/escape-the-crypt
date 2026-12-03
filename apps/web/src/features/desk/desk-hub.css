@@ -194,3 +194,7 @@
 .desk-hub__sheet-actions { padding: 0 1.25rem 1rem; background: var(--parchment-100); }
 .desk-hub__import-plaque { justify-self: start; }
 .desk-hub { position: relative; }
+.delete-crypt { display: grid; gap: 0.5rem; justify-items: start; }
+.delete-crypt__confirm { display: grid; gap: 0.5rem; }
+.delete-crypt__confirm p { margin: 0; font-weight: 600; color: var(--ink-900); }
+.delete-crypt__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }

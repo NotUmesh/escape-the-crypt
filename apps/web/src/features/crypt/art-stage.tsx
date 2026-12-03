@@ -22,6 +22,7 @@ import { layoutScene } from './scene-layout';
 import type { SceneLayout } from './scene-layout';
 import type { SceneFile } from './scene-types';
 import { useParallax } from './use-parallax';
+import { ArchwayFigure, DressingLayer, MistLayer, SealedTags } from './room-atmosphere';
 import { useElementSize, useWindowViewport } from './use-stage-size';
 import './art-stage.css';
 
@@ -51,6 +52,8 @@ oomCleared notices. */
   readonly exit?: (door: SceneLayout['door']) => ReactNode;
   /** Window size; the real window when omitted. Tests pass one. */
   readonly viewport?: Viewport;
+  /** True while a question is open: the archway figure never shows then. */
+  readonly questionOpen?: boolean;
 }
 
 const NO_NOTICES: readonly Outcome_Notice[] = [];
@@ -85,6 +88,7 @@ export function ArtStage({
   overlay,
   exit,
   viewport,
+  questionOpen = false,
 }: ArtStageProps): ReactNode {
   const windowSize = useWindowViewport(viewport);
   const block = scene.desktop;
@@ -157,6 +161,11 @@ export function ArtStage({
       style={stageStyle}
     >
       <ArtImage ctx={ctx} layer="background" file="background.webp" srcSet={backgroundSrcSet} />
+      {roomId === undefined ? null : <>
+        <DressingLayer artRoom={artRoom} frame={layout.frame} which="back" />
+        <MistLayer frame={layout.frame} />
+        <ArchwayFigure spots={layout.figureSpots} frame={layout.frame} paused={questionOpen} reducedMotion={reducedMotion} />
+      </>}
       {stations.map(({ node }) => node)}
       {layout.stacked.map((lock) =>
         shouldDrawFlame(lock.slot.status, lock.slot.candleLit) ? (
@@ -199,6 +208,7 @@ export function ArtStage({
           ) : null,
         )}
       </div>
+      {roomId === undefined ? null : <DressingLayer artRoom={artRoom} frame={layout.frame} which="front" />}
       <ArtImage ctx={ctx} layer="foreground" file="foreground.webp" />
       {haunt === undefined && <GhostLayer
         anchors={layout.ghostAnchors}
@@ -210,11 +220,14 @@ export function ArtStage({
       />}
       <div className="art-stage__controls">
         {overlay?.(layout)}
-        {onActivate === undefined ? null : layout.locks.map((lock) => (
+        {roomId === undefined || onActivate === undefined ? null : <SealedTags tags={layout.tags} />}
+        {onActivate === undefined ? null : layout.locks.map((lock, index) => (
           <HotspotButton
             key={lock.slot.slotId}
             lock={lock}
             zIndex={layout.stacked.indexOf(lock) + 1}
+            tag={roomId === undefined ? undefined : layout.tags.find((tag) => tag.live && tag.type === lock.lockType)}
+            glint={reducedMotion ? undefined : index}
             onActivate={(opener) => onActivate(lock.slot, opener)}
             onHoverChange={(on) => setHovering((prev) => toggled(prev, lock.lockType, on))}
             onFocusChange={(on) => setFocused((prev) => toggled(prev, lock.lockType, on))}

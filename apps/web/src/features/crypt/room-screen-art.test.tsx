@@ -63,9 +63,11 @@ describe('RoomScreen with art', () => {
     const stage = mount.container.querySelector('[data-testid="art-stage"]');
     const layers = Array.from(stage?.querySelectorAll('img.art-layer') ?? []).map((i) => i.getAttribute('data-layer'));
     expect(layers[0]).toBe('background');
-    expect(layers.at(-2)).toBe('door');
+    expect(layers[1]).toBe('dressing-back');
+    expect(layers.at(-3)).toBe('door');
+    expect(layers.at(-2)).toBe('dressing-front');
     expect(layers.at(-1)).toBe('foreground');
-    const order = ['background', 'lock', 'light', 'door', 'foreground'];
+    const order = ['background', 'dressing-back', 'lock', 'light', 'door', 'dressing-front', 'foreground'];
     const indexes = layers.map((l) => order.indexOf(l ?? ''));
     expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
     expect(layers).toContain('lock');

@@ -6,6 +6,7 @@ import {
   LETTER_COPY,
   STATIONS_GUIDE_COPY,
   STATION_COPY,
+  STATION_TAG_COPY,
   STATION_ORDER,
   sampleCardLine,
   sampleScrollTag,
@@ -46,7 +47,7 @@ describe('station copy', () => {
   it('uses none of the words the product does not claim', () => {
     const all = [
       ...strings(STATION_COPY), ...strings(STATIONS_GUIDE_COPY), ...strings(LETTER_COPY),
-      ...strings(BRING_NOTES_COPY), EXAMPLE_NOTES,
+      ...strings(BRING_NOTES_COPY), ...strings(STATION_TAG_COPY), EXAMPLE_NOTES,
     ];
     for (const text of all) {
       const lower = text.toLowerCase();

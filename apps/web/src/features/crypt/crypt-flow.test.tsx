@@ -245,7 +245,7 @@ describe('CryptFlow question panel', () => {
     if (answer === undefined) throw new Error('no answer in the sample file');
 
     const opener = Array.from(mount.container.querySelectorAll<HTMLButtonElement>('.room-screen__lock-button')).find(
-      (b) => b.getAttribute('aria-label')?.startsWith('Rune tablet'),
+      (b) => b.getAttribute('aria-label')?.startsWith('The Rune Tablet'),
     );
     if (opener === undefined) throw new Error('no rune tablet button');
     await act(async () => opener.click());

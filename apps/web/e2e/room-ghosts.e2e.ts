@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ROOM_CHAPTER_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
-import { correctAnswerFor, submitAnswer } from './crypt-helpers';
+import { correctAnswerFor, submitAnswer, passRoomDoor } from './crypt-helpers';
 import { answerOpenPanel, continueButton, expectAnnounced } from './haunting-flows';
 import { buildSample, startSample } from './sample-nav';
 
@@ -32,6 +32,7 @@ test('a ghost follows the player and its return uses the same evidence panel', a
   await answerOpenPanel(page, true);
   await continueButton(page).click();
   await room.getByRole('button', { name: ROOM_PLAY_LABELS.nextRoom }).click();
+  await passRoomDoor(page);
   await expect(room.getByRole('button', { name: ghostName })).toBeVisible();
   const crypt = buildSample('human-heart');
   const secondRoom = crypt.manifest.rooms[1];

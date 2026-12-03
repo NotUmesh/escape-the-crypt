@@ -118,35 +118,10 @@
 
 /*
  * No outline is traced around a station, on hover or on focus. Keyboard focus shows as the standard
- * ring on the station's tag position: a small marker at the bottom centre of the hotspot (Step 4 puts
- * the station's parchment tag there). Mouse hover shows nothing.
+ * ring on the station's parchment tag (room-atmosphere.css). Mouse hover shows nothing.
  */
 .room-screen__lock-button.room-hotspot:focus-visible {
   outline: none;
-}
-
-.room-hotspot__marker {
-  position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
-  translate: -50% -100%;
-  border-radius: 50%;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.room-hotspot:focus-visible + .room-hotspot__marker {
-  visibility: visible;
-  background: var(--stone-950);
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-@media (forced-colors: active) {
-  .room-hotspot:focus-visible + .room-hotspot__marker {
-    background: Canvas;
-    outline-color: Highlight;
-  }
 }
 
 /* Fresh candle and door changes fade over about 600 ms (Requirements 8.5, 9.3, 18.11). */

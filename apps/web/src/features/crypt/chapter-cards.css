@@ -17,6 +17,7 @@
   font-weight: 700;
 }
 
+.chapter-card .chapter-card__tags,
 .chapter-card .chapter-card__scratches {
   font: 1.125rem / 1.5 var(--font-body);
 }

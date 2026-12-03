@@ -22,7 +22,19 @@ export const DESCENT_CLIPS: readonly DescentClip[] = [
   },
 ];
 
-export type EndgameClip = 'final-door' | 'escape';
+/**
+ * Single clips played over a running crypt: the door into the next room (asset contract v2.4
+ * section 15, picked by destination), the final door, and the escape.
+ */
+export type EndgameClip = 'final-door' | 'escape' | RoomClip;
+export type RoomClip = 'room-to-room-library' | 'room-to-room-chapel';
+/** The clip into a room, by its 1-based position, or null where none was made (rooms 1 and 4 on). */
+export function roomClipFor(position: number): RoomClip | null {
+  return position === 2 ? 'room-to-room-library' : position === 3 ? 'room-to-room-chapel' : null;
+}
+export function isRoomClip(clip: string): clip is RoomClip {
+  return clip === 'room-to-room-library' || clip === 'room-to-room-chapel';
+}
 
 function motionClip(clip: string): DescentClip {
   const path = `/art/motion/${clip}`;

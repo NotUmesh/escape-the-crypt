@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { runSettingsFor } from '@escape-the-crypt/core';
 import type { BuiltCrypt } from '../../state/room-binding';
 import { loadCrypt } from '../../state/storage/crypt-repository';
 import { notesChunks } from '../../state/storage/notes-chunks';
@@ -16,8 +17,8 @@ export function freshFailureText(kind: StorageErrorKind): string {
 
 /**
  * Loads a saved generated crypt that has no run yet (it was ready but never entered) and rebuilds its
- * citations from the notes on this device. Reads only. The crypt plays with the default settings,
- * because the choice made before generating is kept on a run, and this crypt has none.
+ * citations from the notes on this device. Reads only. It plays with the length and difficulty kept
+ * on the record; an older record without them plays at the defaults (Apprentice).
  */
 export async function loadFreshCrypt(deps: RestoreDeps, manifestId: string): Promise<{ ok: true; value: BuiltCrypt } | { ok: false; kind: StorageErrorKind }> {
   const record = await loadCrypt(deps.factory, manifestId);
@@ -32,6 +33,9 @@ export async function loadFreshCrypt(deps: RestoreDeps, manifestId: string): Pro
       chunks: chunks.value,
       source: 'notes',
       ...(record.value.documentDigest === undefined ? {} : { documentDigest: record.value.documentDigest }),
+      ...(record.value.difficulty === undefined && record.value.length === undefined ? {} : {
+        settings: runSettingsFor(record.value.length ?? 'short', record.value.difficulty ?? 'apprentice'),
+      }),
     },
   };
 }

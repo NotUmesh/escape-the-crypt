@@ -207,15 +207,15 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
         </p>
         <p>{ROOM_SHELL_COPY.locks(slots.filter((slot) => slot.status !== 'open').length, slots.length)}</p>
         <p>{ROOM_SHELL_COPY.returning(new Set(ghosts.map((ghost) => ghost.conceptId)).size)}</p>
+        {showSampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}
       </>}
       hints={{ total: state.settings.hintAllowance, remaining: state.remainingHints }}
       notes={<>
         {shortened && roomIndex === 0 ? <p className="room-screen__shortened" data-testid="crypt-shortened">
           {ROOM_PLAY_LABELS.cryptShortened(rooms, requested)}
         </p> : null}
-        {showSampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}
-        {showEntranceHint ? <p className="room-screen__entrance-hint">{ROOM_PLAY_LABELS.chooseLock}</p> : null}
-        {sealedCount > 0 ? <p id="room-sealed-description">{ROOM_CHAPTER_COPY.sealed(sealedCount)}</p> : null}
+        {showEntranceHint ? <p className="room-screen__entrance-hint visually-hidden">{ROOM_PLAY_LABELS.chooseLock}</p> : null}
+        {sealedCount > 0 ? <p id="room-sealed-description" className="visually-hidden">{ROOM_CHAPTER_COPY.sealed(sealedCount)}</p> : null}
       </>}
     >
       <div className={`room-screen__scene${hasStage ? ' room-screen__scene--full-bleed' : ''}`}
@@ -235,8 +235,7 @@ export function RoomScreen({ state, dispatch, notices = NO_NOTICES, clearedNow, 
             ghosts={ghosts}
             haunt={haunt}
             spiritCandleCount={spiritCandleCount}
-            viewport={viewport}
-            fullBleed
+            viewport={viewport} questionOpen={openSlot !== undefined} fullBleed
             exit={({ box }) => exits(box)}
           />
         ) : null}

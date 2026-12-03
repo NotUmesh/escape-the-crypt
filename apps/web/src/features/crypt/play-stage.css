@@ -45,3 +45,53 @@
   content: '\00b7';
   padding-inline-end: 0.75rem;
 }
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.play-stage__notes:not(:has(> :not(.visually-hidden))) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/*
+ * A room fills the window: the stage is the full window height and the HUD sits over its top edge
+ * on its own solid stone, in one line: room name, position, locks, returning concepts, hint candles
+ * and the Menu.
+ */
+.room-screen.play-stage {
+  position: relative;
+}
+.room-screen > .play-stage__hud {
+  position: absolute;
+  inset: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 0.25rem 1.25rem;
+  padding: 0.45rem clamp(0.75rem, 2vw, 1.5rem);
+}
+.room-screen > .play-stage__hud .play-stage__progress {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  font-size: 1rem;
+  gap: 0.15rem 0.75rem;
+}
+.room-screen > .play-stage__hud .room-screen__title { font-size: 1.35rem; white-space: nowrap; }
+.room-screen > .play-stage__hud > .play-stage__notes:has(> :not(.visually-hidden)) {
+  position: absolute;
+  top: 100%;
+  left: clamp(0.75rem, 2vw, 1.5rem);
+  padding: 0.25rem 0.75rem;
+  background: var(--stone-950);
+}
+.room-screen .room-screen__scene--full-bleed {
+  min-height: 100svh;
+}

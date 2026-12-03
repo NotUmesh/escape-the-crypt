@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ROOM_CHAPTER_COPY as copy } from '@escape-the-crypt/core';
-import type { State } from '@escape-the-crypt/core';
+import { FIRST_CHAPTER_TAG_LINE, ROOM_CHAPTER_COPY as copy } from '@escape-the-crypt/core';
+import type { Event, State } from '@escape-the-crypt/core';
+import { CryptKeeperStrip, useKeeperQueue } from './crypt-keeper';
 import { useOptionalSound } from '../sound';
 import './chapter-cards.css';
 
@@ -11,7 +12,10 @@ interface Props {
   readonly paused: boolean;
   readonly announce: (message: string) => void;
   readonly onWrongDismissed?: () => void;
+  /** The run's event log, for the Crypt Keeper's captions. Without it no caption is shown. */
+  readonly events?: readonly Event[];
 }
+const NO_EVENTS: readonly Event[] = [];
 
 function hasWrongAnswer(state: State): boolean {
   return state.concepts.some((concept) => [
@@ -19,7 +23,8 @@ function hasWrongAnswer(state: State): boolean {
   ].includes('wrong'));
 }
 
-export function ChapterCards({ state, intro, paused, announce, onWrongDismissed }: Props): ReactNode {
+export function ChapterCards({ state, intro, paused, announce, onWrongDismissed, events }: Props): ReactNode {
+  const keeper = useKeeperQueue(state, events ?? NO_EVENTS);
   const [shown, setShown] = useState('');
   const [withIntro] = useState(intro);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() =>
@@ -55,11 +60,17 @@ export function ChapterCards({ state, intro, paused, announce, onWrongDismissed 
     return () => clearTimeout(timer);
   }, [announce, paused, pending, play, shown]);
 
-  if (paused || shown === '' || shown !== pending) return null;
-  return (
+  // The caption waits while a chapter card is up, so the two are never on screen together.
+  const strip = events === undefined ? null : (
+    <CryptKeeperStrip text={keeper.current} paused={paused || pending !== ''} announce={announce} onDone={keeper.next} />
+  );
+  if (paused || shown === '' || shown !== pending) return strip;
+  return (<>
+    {strip}
     <aside className="chapter-card costume-paper" data-testid="chapter-card">
       <div>
         <p>{shown}</p>
+        {shown === copy.room(0) && <p className="chapter-card__tags">{FIRST_CHAPTER_TAG_LINE}</p>}
         {shown === copy.final && <p className="chapter-card__scratches">{copy.scratches}</p>}
       </div>
       <button ref={button} className="costume-plaque" type="button" aria-label={copy.dismiss}
@@ -74,5 +85,5 @@ export function ChapterCards({ state, intro, paused, announce, onWrongDismissed 
         <span aria-hidden="true">&times;</span>
       </button>
     </aside>
-  );
+  </>);
 }

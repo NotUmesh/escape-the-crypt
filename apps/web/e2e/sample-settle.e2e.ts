@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { FINAL_DOOR_BUTTON_TEXT, FINAL_DOOR_STATUS_LABELS, ROOM_PLAY_LABELS, SAMPLE_IDS } from '@escape-the-crypt/core';
-import { skipEndgameClip } from './crypt-helpers';
+import { skipEndgameClip, passRoomDoor } from './crypt-helpers';
 import { button, enterDoor, modeFor, panelButton, panelSlot, press, startSample } from './sample-nav';
 import type { InputMode } from './sample-nav';
 
@@ -58,6 +58,7 @@ for (const how of ['skip', 'challenge'] as const) {
         const next = button(page, ROOM_PLAY_LABELS.nextRoom);
         if ((await next.count()) > 0) {
           await press(page, next, mode);
+          await passRoomDoor(page);
           await page.locator('.room-screen__lock-button').first().waitFor();
           continue;
         }

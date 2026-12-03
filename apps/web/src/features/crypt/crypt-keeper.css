@@ -1,0 +1,20 @@
+﻿/* The Crypt Keeper's caption: a short line in a stone strip at the bottom centre. */
+.crypt-keeper {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(0.75rem, 3vh, 2rem);
+  z-index: 24;
+  translate: -50% 0;
+  box-sizing: border-box;
+  max-width: min(44rem, calc(100vw - 2rem));
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--stone-300);
+  pointer-events: none;
+  color: var(--bone-50);
+}
+.crypt-keeper__line {
+  margin: 0;
+  font: italic 1.125rem / 1.45 var(--font-body);
+  text-align: center;
+}
+.crypt-keeper__rest { visibility: hidden; }

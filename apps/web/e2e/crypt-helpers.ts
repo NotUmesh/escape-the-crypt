@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import {
   BRING_NOTES_COPY,
   STATIONS_GUIDE_COPY,
+  STATION_COPY,
   FRONT_OF_HOUSE_COPY,
   LOCK_OBJECT_NAMES,
   ROOM_PLAY_LABELS,
@@ -71,8 +72,8 @@ export function roomOneSlots(crypt: SampleCryptResult): readonly LockSlotSpec[] 
 
 /** The accessible name of an unsolved lock button, as the room screen draws it. */
 export function openLockName(stationType: LockType): string {
-  const { object, kind } = LOCK_OBJECT_NAMES[stationType];
-  return `${object}: ${kind}, ${SLOT_STATUS_WORDS.open}`;
+  const { kind } = LOCK_OBJECT_NAMES[stationType];
+  return `${STATION_COPY[stationType].name}: ${kind}, ${SLOT_STATUS_WORDS.open}`;
 }
 
 /**
@@ -116,6 +117,17 @@ export async function passGuide(page: Page): Promise<void> {
   await page.locator('.room-screen, [data-testid="descent-gate"], [data-testid="stations-guide"]').first().waitFor();
   const begin = page.getByRole('button', { name: STATIONS_GUIDE_COPY.begin, exact: true });
   if (await begin.isVisible()) await begin.click();
+}
+/**
+ * After "Next room": the door clip into the next room (or its short fade) plays over the room. Skip
+ * it with Escape, as a keyboard user would, and wait until the room takes input again.
+ */
+export async function passRoomDoor(page: Page): Promise<void> {
+  const cover = page.locator('[data-testid="descent-gate"], [data-testid="descent-fade"]');
+  await cover.first().waitFor({ timeout: 3_000 }).catch(() => undefined);
+  if ((await page.getByTestId('descent-gate').count()) > 0) await page.keyboard.press('Escape');
+  await expect(cover).toHaveCount(0, { timeout: 5_000 });
+  await expect(page.locator('.crypt-stage')).not.toHaveAttribute('inert', /.*/);
 }
 export async function skipEndgameClip(page: Page): Promise<void> {
   const gate = page.getByTestId('descent-gate');

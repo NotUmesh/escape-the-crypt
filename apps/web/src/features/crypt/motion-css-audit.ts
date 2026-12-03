@@ -14,6 +14,8 @@ const AMBIENT_LOOPS: ReadonlySet<string> = new Set([
   'flame-flicker',
   'ghost-drift',
   'haunt-drift',
+  'room-mist-drift',
+  'room-candle-flicker',
 ]);
 const ANIMATABLE: ReadonlySet<string> = new Set([
   'opacity',

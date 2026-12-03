@@ -4,6 +4,8 @@ import type { Bounds, CropFrame, ScenePoint, Viewport } from './crop-mapping';
 import { MIN_HIT_PX, hotspotBox, stackOrder, tabOrder } from './hotspot-geometry';
 import type { Box, ViewportPoint } from './hotspot-geometry';
 import type { SceneFile } from './scene-types';
+import { placeStationTags } from './station-tags';
+import type { StationTag } from './station-tags';
 
 export type ArtDirectory = 'desktop';
 
@@ -38,6 +40,10 @@ export interface SceneLayout {
   readonly ghostAnchors: readonly ViewportPoint[];
   readonly hauntLane: readonly ViewportPoint[];
   readonly door: { readonly polygon: readonly ViewportPoint[]; readonly box: Box };
+  /** A parchment tag for every station, live and sealed, placed off every other hotspot. */
+  readonly tags: readonly StationTag[];
+  /** Where the archway figure may stand: its feet in stage px, and its scale. */
+  readonly figureSpots: readonly { readonly x: number; readonly y: number; readonly scale: number }[];
 }
 
 export function sealedSceneStations(scene: SceneFile, slots: readonly LockSlotState[]) {
@@ -120,17 +126,35 @@ export function layoutScene(
     };
   });
   const doorPolygon = doorPoints.map(visible);
+  const doorBox = fitBoxInside(hotspotBox(doorPolygon), stage);
+  const sealed = sealedSceneStations(scene, drawnSlots);
+  const labelAt = (type: LockType): ViewportPoint | undefined => {
+    const anchor = block.labels?.[type];
+    return anchor === undefined ? undefined : map(anchor);
+  };
+  const tags = placeStationTags(
+    [
+      ...drawn.map((lock) => ({ type: lock.lockType, live: true, hotspot: lock.box, anchor: labelAt(lock.lockType) })),
+      ...sealed.map(({ type, entry }) => ({
+        type, live: false, hotspot: hotspotBox(toPoints(entry.hotspot).map(visible)), anchor: labelAt(type),
+      })),
+    ],
+    [...drawn.map((lock) => ({ type: lock.lockType, box: lock.box })), { type: 'door' as const, box: doorBox }],
+    stage,
+  );
   return {
     cropped: fullBleed,
     directory: 'desktop',
     frame,
     locks: tabOrder(drawn),
     stacked: stackOrder(drawn),
-    sealed: sealedSceneStations(scene, drawnSlots).map(({ type, entry }) =>
+    sealed: sealed.map(({ type, entry }) =>
       ({ type, depth: entry.depth, anchor: map(entry.candle) })),
     ambientCandles: block.ambientCandles.map((c) => ({ ...map(c), scale: c.scale })),
     ghostAnchors: block.ghostAnchors.map(map),
     hauntLane: (block.hauntLane ?? []).map(([x, y]) => map({ x, y })),
-    door: { polygon: doorPolygon, box: fitBoxInside(hotspotBox(doorPolygon), stage) },
+    door: { polygon: doorPolygon, box: doorBox },
+    tags,
+    figureSpots: (block.figureSpots ?? []).map((spot) => ({ ...map(spot), scale: spot.scale })),
   };
 }

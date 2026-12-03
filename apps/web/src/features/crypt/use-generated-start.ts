@@ -48,6 +48,7 @@ export function useGeneratedStart(
       bundle: { manifest: crypt.manifest, content: crypt.content },
       source: 'generated',
       ...(crypt.documentDigest === undefined ? {} : { documentDigest: crypt.documentDigest }),
+      ...(crypt.settings === undefined ? {} : { settings: crypt.settings }),
     });
   }, [hosted, bundle, readyCrypt, factory]);
   return { waiting: hosted && bundle !== null && started !== bundle && readyCrypt() !== null, descend };

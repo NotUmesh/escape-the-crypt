@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
-import { buildSampleCrypt, correctAnswerFor, skipEndgameClip } from './crypt-helpers';
+import { buildSampleCrypt, correctAnswerFor, skipEndgameClip, passRoomDoor } from './crypt-helpers';
 import type { CorrectAnswer } from './crypt-helpers';
 import { button, enterDoor, press } from './sample-nav';
 import type { InputMode } from './sample-nav';
@@ -81,6 +81,7 @@ export async function skipRooms(page: Page, mode: InputMode): Promise<void> {
     const next = button(page, ROOM_PLAY_LABELS.nextRoom);
     if ((await next.count()) > 0) {
       await press(page, next, mode);
+      await passRoomDoor(page);
       await page.locator('.room-screen__lock-button').first().waitFor();
       continue;
     }

@@ -49,6 +49,11 @@ export const STATION_COPY: Readonly<Record<LockType, StationCopy>> = {
   },
 };
 
+/** The parchment tag at each station's base in a room. A live station's tag shows its name. */
+export const STATION_TAG_COPY = {
+  sealed: 'Sealed in this crypt',
+} as const;
+
 /** The stations guide: one component, three places (the letter, before a descent, the Menu). */
 export const STATIONS_GUIDE_COPY = {
   heading: 'The stations',

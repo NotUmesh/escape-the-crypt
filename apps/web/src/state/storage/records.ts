@@ -1,5 +1,5 @@
 import { parseCryptBundle, z } from '@escape-the-crypt/core';
-import type { CryptContent, CryptManifest, Event, RunSettings } from '@escape-the-crypt/core';
+import type { CryptContent, CryptManifest, Difficulty, Event, RunLength, RunSettings } from '@escape-the-crypt/core';
 import type { EventGuard } from './event-guard';
 import { RunSettingsSchema } from './run-settings-schema';
 import { storageError } from './storage-error';
@@ -13,8 +13,14 @@ export interface CryptRecord {
   readonly source: 'sample' | 'generated';
   /** Present when `source` is `generated`. */
   readonly documentDigest?: string;
+  /**
+   * The length and difficulty chosen before the crypt was made, so a crypt that was saved but never
+   * entered starts its first run with them. Optional: older records have neither and use the
+   * defaults (Apprentice). Not part of the record's identity (see `saveCrypt`).
+   */
+  readonly length?: RunLength;
+  readonly difficulty?: Difficulty;
 }
-
 export interface RunRecord {
   readonly schemaVersion: 1;
   readonly runId: string;
@@ -40,6 +46,8 @@ const CryptEnvelopeSchema = z.object({
   content: z.unknown(),
   source: z.enum(['sample', 'generated']),
   documentDigest: z.string().min(1).optional(),
+  length: z.enum(['short', 'standard', 'long']).optional(),
+  difficulty: z.enum(['apprentice', 'gravedigger', 'lich']).optional(),
 });
 
 const RunRecordSchema = z.object({
@@ -65,7 +73,7 @@ const unreadable = (): { ok: false; error: { kind: 'record-unreadable' } } =>
 export function parseCryptRecord(raw: unknown): StorageResult<CryptRecord> {
   const envelope = CryptEnvelopeSchema.safeParse(raw);
   if (!envelope.success) return unreadable();
-  const { manifestId, manifest, content, source, documentDigest } = envelope.data;
+  const { manifestId, manifest, content, source, documentDigest, length, difficulty } = envelope.data;
   const bundle = parseCryptBundle({ manifest, content });
   if (!bundle.ok) return unreadable();
   if (bundle.value.manifest.manifestId !== manifestId) return unreadable();
@@ -76,6 +84,8 @@ export function parseCryptRecord(raw: unknown): StorageResult<CryptRecord> {
     content: bundle.value.content,
     source,
     ...(documentDigest === undefined ? {} : { documentDigest }),
+    ...(length === undefined ? {} : { length }),
+    ...(difficulty === undefined ? {} : { difficulty }),
   };
   return { ok: true, value: record };
 }

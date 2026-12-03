@@ -6,10 +6,10 @@ import { doorButtonName, ghostName, lockName, returnSlotName, sealName } from '.
 const STATUSES: readonly SlotStatus[] = ['open', 'solved', 'settled', 'challenged'];
 
 const LOCK_TABLE: ReadonlyArray<readonly [SlotStatus, string]> = [
-  ['open', 'Rune tablet: rune cipher, unsolved'],
-  ['solved', 'Rune tablet: rune cipher, solved'],
-  ['settled', 'Rune tablet: rune cipher, settled, not solved'],
-  ['challenged', 'Rune tablet: rune cipher, challenged, excluded from score'],
+  ['open', 'The Rune Tablet: rune cipher, unsolved'],
+  ['solved', 'The Rune Tablet: rune cipher, solved'],
+  ['settled', 'The Rune Tablet: rune cipher, settled, not solved'],
+  ['challenged', 'The Rune Tablet: rune cipher, challenged, excluded from score'],
 ];
 
 const SEAL_TABLE: ReadonlyArray<readonly [SlotStatus, string]> = [

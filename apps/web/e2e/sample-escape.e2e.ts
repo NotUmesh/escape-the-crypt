@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ROOM_PLAY_LABELS, ROOM_SHELL_COPY, SAMPLE_IDS } from '@escape-the-crypt/core';
-import { openLockName, skipEndgameClip } from './crypt-helpers';
+import { openLockName, skipEndgameClip, passRoomDoor } from './crypt-helpers';
 import { answerByKeyboard, tabTo } from './keyboard-answers';
 import { button, buildSample, enterDoor, skipLock, startSample } from './sample-nav';
 
@@ -47,6 +47,7 @@ for (const id of SAMPLE_IDS) {
         await expect(page.getByTestId('art-stage').getByRole('button', { name: ROOM_PLAY_LABELS.nextRoom, exact: true })).toBeVisible();
         await tabTo(page, nextRoom);
         await page.keyboard.press('Enter');
+        await passRoomDoor(page);
         const next = crypt.manifest.rooms[index + 1]?.lockSlots[0];
         if (next === undefined) throw new Error('next room has no lock');
         await expect(button(page, openLockName(next.stationType))).toBeVisible();
@@ -103,6 +104,7 @@ test('with reduced motion the next room has no reveal animation and its locks ar
   if (first === undefined || next === undefined) throw new Error('sample must have two rooms with locks');
   for (const slot of first.lockSlots) await skipLock(page, slot, 'click');
   await button(page, ROOM_PLAY_LABELS.nextRoom).click();
+  await passRoomDoor(page);
   await expect(page.locator('#room-screen-title')).toBeFocused();
   const lock = button(page, openLockName(next.stationType));
   await lock.waitFor();

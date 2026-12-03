@@ -16,6 +16,7 @@ import type { IngestFlowProps } from '../ingest/ingest-flow';
 import type { NotesStore } from '../ingest/notes-store';
 import { ResumeEntry, restoreFailureText } from '../start/resume-entry';
 import { FreshCryptEntry } from '../start/fresh-crypt-entry';
+import { DeleteCrypt } from './delete-crypt';
 import type { BuiltCrypt } from '../../state/room-binding';
 import { BookExport } from './book-export';
 import { JudgeAccess } from './judge-access';
@@ -145,7 +146,16 @@ export function FrontOfHouseStart({
   // A generated crypt saved when it was ready but never entered: Continue goes through the guide.
   const startFresh = (crypt: BuiltCrypt): void =>
     guarded(cardForSaved(crypt.manifest, 'generated'), () => onStartAgain(crypt));
-  const renderBookActions = (entry: ShelfEntry): ReactNode =>
+  const onDeleted = (focusShelf: () => void): void => {
+    setShelfVersion((version) => version + 1);
+    focusShelf();
+  };
+  const renderBookActions = (entry: ShelfEntry, focusShelf: () => void): ReactNode => <>
+    {bookPlay(entry)}
+    <DeleteCrypt key={`delete-${entry.manifestId}`} factory={factory} manifestId={entry.manifestId}
+      onDeleted={() => onDeleted(focusShelf)} announce={announce} />
+  </>;
+  const bookPlay = (entry: ShelfEntry): ReactNode =>
     entry.runId === null ? (entry.source === 'generated'
       ? <FreshCryptEntry key={entry.manifestId} deps={deps} manifestId={entry.manifestId} onStart={startFresh} announce={announce} />
       : null) : (

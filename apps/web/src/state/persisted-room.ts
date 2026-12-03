@@ -62,6 +62,7 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
         bundle,
         source: crypt.source === 'notes' ? 'generated' : 'sample',
         ...(crypt.documentDigest === undefined ? {} : { documentDigest: crypt.documentDigest }),
+        ...(crypt.source === 'notes' && crypt.settings !== undefined ? { settings: crypt.settings } : {}),
       });
       if (!saved.ok) return saved;
       const run = await createRun(factory, {
@@ -74,7 +75,6 @@ export function usePersistedRoom(buildCrypt: BuildCrypt, options: PersistedRoomO
     },
     [factory, now],
   );
-
   const makeWriter = useCallback(
     (runId: string, getSetup: () => Promise<StorageResult<true>>): EventWriter =>
       createEventWriter({

@@ -3,6 +3,7 @@ import type { Event, State } from '@escape-the-crypt/core';
 import type { DescentVariant } from './crypt-descent';
 import { useOptionalSound } from '../sound';
 import { runEventCue } from './run-event-cue';
+import { roomClipFor } from '../descent/clip-sources';
 
 export function useEndgameClips(
   state: State | null,
@@ -32,6 +33,11 @@ export function useEndgameClips(
     for (const event of log.slice(before.log.length)) {
       const cue = runEventCue(event, state);
       if (cue !== undefined) play?.(cue);
+      // Walking through the door into the next room: that room's clip, or a short fade without one.
+      if (event.kind === 'RoomEntered' && before.state?.currentRoomId !== null && before.state?.currentRoomId !== event.roomId) {
+        const position = (state?.rooms.findIndex((room) => room.roomId === event.roomId) ?? -1) + 1;
+        if (position > 1) begin(roomClipFor(position) ?? 'room-fade');
+      }
     }
     if (before.state?.atFinalDoor && state?.finalDoor.slots.some((slot) => slot.status !== 'open' &&
       before.state?.finalDoor.slots.some((prior) => prior.slotId === slot.slotId && prior.status === 'open'))) {

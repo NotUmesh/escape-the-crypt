@@ -115,7 +115,7 @@ test('every lock hotspot is see-through and the lock art shows under it', async 
   }
 });
 
-test('a hotspot reached by keyboard rings its tag marker, with no outline traced around the object', async ({ page }) => {
+test('a hotspot reached by keyboard rings its station tag, with no outline traced around the object', async ({ page }) => {
   await enterCrypt(page);
   await waitForArtStage(page);
   const target = page.locator('.room-hotspot').first();
@@ -128,7 +128,7 @@ test('a hotspot reached by keyboard rings its tag marker, with no outline traced
   expect(focused).toBe(true);
   await expect(page.locator('.room-hotspot__contour')).toHaveCount(0);
   await expect(target).toHaveCSS('outline-style', 'none');
-  const marker = target.locator('+ .room-hotspot__marker');
+  const marker = target.locator('+ .station-tag');
   await expect(marker).toBeVisible();
   await expect(marker).toHaveCSS('outline-style', 'solid');
   await expect(marker).toHaveCSS('outline-width', '2px');

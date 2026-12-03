@@ -43,25 +43,20 @@ test('desk props: hover draws nothing, keyboard focus rings the parchment tag', 
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
 });
 
-test('stations: hover draws nothing, keyboard focus rings the marker at the tag position', async ({ page }) => {
+test('stations: hover draws nothing, keyboard focus rings the station tag', async ({ page }) => {
   await enterCrypt(page);
   const station = page.locator('.room-hotspot').first();
   await station.waitFor();
-  const marker = station.locator('+ .room-hotspot__marker');
+  const tag = station.locator('+ .station-tag');
   await expect(page.locator('.room-hotspot__contour')).toHaveCount(0);
   await station.hover();
-  await expect(marker).toBeHidden();
+  await expect(tag).toHaveCSS('outline-style', 'none');
   await expect(station).toHaveCSS('outline-style', 'none');
   await page.mouse.move(0, 0);
   await tabUntil(page, station);
-  await expect(marker).toBeVisible();
-  await expect(marker).toHaveCSS('outline-style', 'solid');
-  await expect(marker).toHaveCSS('outline-width', '2px');
-  await expect(marker).toHaveCSS('outline-color', await spectreColour(page));
-  // The marker sits at the bottom centre of the hotspot, where Step 4's station tag will go.
-  const [box, mark] = await Promise.all([station.boundingBox(), marker.boundingBox()]);
-  if (box === null || mark === null) throw new Error('no layout box');
-  expect(Math.abs(mark.x + mark.width / 2 - (box.x + box.width / 2))).toBeLessThan(2);
-  expect(Math.abs(mark.y + mark.height - (box.y + box.height))).toBeLessThan(2);
+  await expect(tag).toBeVisible();
+  await expect(tag).toHaveCSS('outline-style', 'solid');
+  await expect(tag).toHaveCSS('outline-width', '2px');
+  await expect(tag).toHaveCSS('outline-color', await spectreColour(page));
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
 });

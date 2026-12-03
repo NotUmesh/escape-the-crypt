@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { DescentGate } from '../descent/descent-gate';
+import { isRoomClip } from '../descent/clip-sources';
 import type { EndgameClip } from '../descent/clip-sources';
 
-export type DescentVariant = 'clips' | 'desk-top' | 'fade' | EndgameClip;
+/** `room-fade`: into the next room where no clip was made (or it is missing). */
+export type DescentVariant = 'clips' | 'desk-top' | 'fade' | 'room-fade' | EndgameClip;
 
 const ROOM_TARGETS = '.room-hotspot, .room-screen__lock-button';
 const MAX_FRAMES = 30;
 
-function focusDestination(variant: DescentVariant): () => void {
+function focusDestination(variant: DescentVariant, next: boolean): () => void {
   const screen = variant === 'escape' ? '.final-door--escaped' : variant === 'final-door' ? '.final-door' : '.room-screen';
-  const selector = variant === 'escape' ? '.final-door__button' : variant === 'final-door' ? '.final-door__seal-button' : ROOM_TARGETS;
+  // After the door into the next room, focus starts at the new room's title, as on any room change.
+  const selector = variant === 'escape' ? '.final-door__button' : variant === 'final-door' ? '.final-door__seal-button'
+    : next ? '.room-screen__title' : ROOM_TARGETS;
   const focus = (): boolean => {
     const destination = document.querySelector(screen);
     if (destination?.contains(document.activeElement)) return true;
@@ -72,7 +76,7 @@ export function useDescent(enabled: boolean): Descent {
     const destination = focusAfter.current;
     if (variant !== null || destination === null) return;
     focusAfter.current = null;
-    return focusDestination(destination);
+    return focusDestination(destination, isRoomClip(destination) || destination === 'room-fade');
   }, [variant]);
   return { variant, begin, end, fresh: fresh.current };
 }

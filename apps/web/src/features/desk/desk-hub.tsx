@@ -31,7 +31,8 @@ export interface DeskHubProps {
   readonly onPlaySample: (id: string, fromTop: boolean) => void;
   /** Null means the saved run was handed to the game. */
   readonly onEnter?: (fromTop: boolean) => Promise<{ readonly panel: 'shelf' | 'samples'; readonly notice?: string } | null>;
-  readonly renderBookActions?: (entry: ShelfEntry) => ReactNode;
+  /** `focusShelf` puts focus on the Your crypts heading, for when a book goes away. */
+  readonly renderBookActions?: (entry: ShelfEntry, focusShelf: () => void) => ReactNode;
   readonly importSlot?: ReactNode;
   /** Select the book just imported when the player opens the shelf. */
   readonly selectKey?: string;
@@ -189,7 +190,7 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
                     {label.status}
                     {label.reviewDue === null ? null : ` · ${label.reviewDue}`}
                   </p>
-                  {renderBookActions?.(selected)}
+                  {renderBookActions?.(selected, () => heading.current?.focus())}
                 </section>
               )}
             </div> : null}

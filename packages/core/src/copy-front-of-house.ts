@@ -41,6 +41,13 @@ export const FRONT_OF_HOUSE_COPY = {
     },
     reviewDue: (n: number): string => `Review due: ${n}`,
     selected: 'selected',
+    /** Removing a saved crypt from Your crypts. Asked first; nothing leaves the device. */
+    delete: 'Delete this crypt',
+    deleteConfirm: 'Delete this crypt and its runs from this device?',
+    deleteYes: 'Delete',
+    deleteKeep: 'Keep it',
+    deleted: 'The crypt was deleted from this device.',
+    deleteFailed: 'This crypt could not be deleted. Try again.',
   },
   bring: {
     title: 'Bring your notes',
@@ -87,6 +94,7 @@ export const FRONT_OF_HOUSE_COPY = {
     announce: 'Descending into the crypt.',
     finalDoor: 'The final door opens',
     escape: 'Escaping the crypt',
+    nextRoom: 'Through the door to the next room',
     skip: 'Skip',
   },
 } as const;
