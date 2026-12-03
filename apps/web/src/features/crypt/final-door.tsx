@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ESCAPE_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, SAMPLE_CRYPT_LABEL, sealsActive, selectFinalDoor } from '@escape-the-crypt/core';
+import { CRYPT_KEEPER_COPY, ESCAPE_COPY, ROOM_CHAPTER_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, SAMPLE_CRYPT_LABEL, sealsActive, selectFinalDoor } from '@escape-the-crypt/core';
 import type { Event, Outcome_Notice, RecallState, State, Typed_Rejection } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomAssets } from '../../state/room-assets';
 import { doorButtonName, sealName } from './accessible-names';
 import type { Viewport } from './crop-mapping';
-import { DoorStage } from './door-stage';
 import { LockOverlay } from './lock-overlay';
 import { PlayStage } from './play-stage';
 import { drawnGhosts } from './drawn-ghosts';
@@ -19,6 +18,10 @@ import { UnplayablePanel } from './unplayable-panel';
 import { useRoomArt } from './use-room-art';
 import type { SceneLoader } from './use-scene';
 import './final-door.css';
+import './escape-view.css';
+
+/** The chapter text shown on the escape view ("YOU ESCAPED. WHAT STAYED WITH YOU?"). */
+const ROOM_CHAPTER_COPY_ESCAPED = ROOM_CHAPTER_COPY.escaped;
 
 /** Test and layout hooks shared by both door views. */
 export interface FinalDoorArtProps {
@@ -31,8 +34,6 @@ export interface FinalDoorArtProps {
 }
 export interface EscapedFinalDoorProps extends FinalDoorArtProps {
   readonly escaped: true;
-  /** The run's State, to draw the room art behind the escape message. Without it only the message shows. */
-  readonly state?: State;
   /** Asks the flow to show the Autopsy. */
   readonly onOpenAutopsy: () => void;
 }
@@ -66,8 +67,8 @@ export function FinalDoor(props: FinalDoorProps): ReactNode {
   return <PlayingDoor {...props} />;
 }
 
-/** The escape view: the escape message and one button. No slots, panel or help controls. */
-function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport, showSampleLabel = false }: EscapedFinalDoorProps): ReactNode {
+/** The escape view: dawn background, the escape card and one button. No room art, no silhouettes. */
+function EscapedDoor({ onOpenAutopsy, showSampleLabel = false }: EscapedFinalDoorProps): ReactNode {
   const buttonRef = useRef<HTMLButtonElement>(null);
   // The view replaces the door or the dismissed Evidence_Panel, so focus would otherwise be lost.
   useEffect(() => {
@@ -77,7 +78,13 @@ function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport, showSample
     <PlayStage className="final-door final-door--escaped" testId="escape-view"
       title={<h1 id="escape-title" className="room-screen__title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title"
       progress={sampleLabel(showSampleLabel)}>
-      {state === undefined ? null : <EscapeArt state={state} loadSceneImpl={loadSceneImpl} viewport={viewport} />}
+      <div className="final-door__escape-stage">
+        <EscapeDawnBackground />
+        <div className="final-door__escape-card" aria-hidden="true">
+          <p className="final-door__escape-heading">{ROOM_CHAPTER_COPY_ESCAPED}</p>
+          <p className="final-door__escape-caption">{CRYPT_KEEPER_COPY.escape}</p>
+        </div>
+      </div>
       <button ref={buttonRef} type="button" className="final-door__button costume-seal" onClick={onOpenAutopsy}>
         {ROOM_PLAY_LABELS.openAutopsy}
       </button>
@@ -85,10 +92,22 @@ function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport, showSample
   );
 }
 
-/** The open door with its light behind the escape message. */
-function EscapeArt({ state, loadSceneImpl, viewport }: { readonly state: State } & FinalDoorArtProps): ReactNode {
-  const art = useRoomArt(state, loadSceneImpl);
-  return <DoorStage art={art} state={state} viewport={viewport} />;
+/** The dawn background behind the escape card. Falls back to the stone background colour if the image is missing. */
+function EscapeDawnBackground(): ReactNode {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="final-door__escape-bg" aria-hidden="true">
+      {!failed && (
+        <img
+          alt=""
+          draggable={false}
+          className="final-door__escape-bg-img"
+          src="/art/desk-top/desktop/background-dawn.webp"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
 }
 
 function PlayingDoor({

@@ -98,7 +98,8 @@ test('intact seals break on answer, skip and challenge; the escape clip and chap
   const clip = page.getByTestId('descent-gate');
   await expect(clip.locator('source').first()).toHaveAttribute('src', /escape\.webm$/);
   await skipEndgameClip(page);
-  await expect(page.getByTestId('chapter-card').getByText(ROOM_CHAPTER_COPY.escaped, { exact: true })).toBeVisible();
+  // The escaped heading is now in the escape view itself, not a chapter card.
+  await expect(page.getByTestId('escape-view').getByText(ROOM_CHAPTER_COPY.escaped, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: ROOM_PLAY_LABELS.openAutopsy }).click();
   await expect(page.getByTestId('autopsy-view')).toBeVisible();
 });

@@ -32,7 +32,7 @@ function Harness(): ReactNode {
   binding = useRoomBinding(() => ({ ok: true, value: CRYPT }));
   if (binding.state === null) return null;
   return binding.state.status === 'escaped'
-    ? createElement(FinalDoor, { escaped: true, state: binding.state, onOpenAutopsy: () => undefined, loadSceneImpl: loader, viewport: VIEWPORT })
+    ? createElement(FinalDoor, { escaped: true, onOpenAutopsy: () => undefined, loadSceneImpl: loader, viewport: VIEWPORT })
     : createElement(FinalDoor, {
         state: binding.state,
         dispatch: binding.dispatch,
@@ -140,7 +140,7 @@ describe('FinalDoor with art', () => {
     }
   });
 
-  it('shows the open door with its light behind the escape message', async () => {
+  it('shows the dawn background behind the escape card, without room art or silhouettes', async () => {
     await atDoor();
     for (let guard = 0; guard < 20 && binding.state?.status === 'in progress'; guard += 1) {
       const open = binding.state.finalDoor.slots.find((s) => s.status === 'open');
@@ -152,10 +152,12 @@ describe('FinalDoor with art', () => {
     expect(binding.state?.status).toBe('escaped');
     const view = mount.container.querySelector('[data-testid="escape-view"]');
     expect(view).not.toBeNull();
-    const doorFiles = Array.from(view?.querySelectorAll('img[data-layer="door"]') ?? []).map((i) =>
-      i.getAttribute('data-file'),
-    );
-    expect(doorFiles).toEqual(['door-open.webp', 'light-door.webp']);
+    // No room art layers (no silhouettes of sealed stations).
+    expect(view?.querySelector('[data-testid="art-stage"]')).toBeNull();
+    expect(view?.querySelectorAll('img[data-layer="door"]')).toHaveLength(0);
+    // The escape card is present.
+    expect(view?.querySelector('.final-door__escape-heading')?.textContent?.length).toBeGreaterThan(0);
+    expect(view?.querySelector('.final-door__escape-caption')?.textContent?.length).toBeGreaterThan(0);
     expect(view?.querySelectorAll('button')).toHaveLength(1);
     expect(view?.querySelector('.final-door__seals')).toBeNull();
   });

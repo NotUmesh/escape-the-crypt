@@ -3,6 +3,10 @@
   font-family: var(--font-body);
 }
 
+/* The escaped view is a flex column; the stage grows to fill it. */
+.final-door--escaped {
+  position: relative;
+}
 .final-door--escaped > .final-door__button {
   align-self: center;
   margin: 0.75rem 1rem;

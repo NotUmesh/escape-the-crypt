@@ -97,7 +97,7 @@ export function CryptRunView({
         />
       );
     } else {
-      view = <FinalDoor escaped state={state} loadSceneImpl={loadSceneImpl} onOpenAutopsy={() => onOpenAutopsy()} showSampleLabel={sampleLabel} />;
+      view = <FinalDoor escaped loadSceneImpl={loadSceneImpl} onOpenAutopsy={() => onOpenAutopsy()} showSampleLabel={sampleLabel} />;
     }
   } else if (state.status === 'in progress') {
     view = state.atFinalDoor ? (

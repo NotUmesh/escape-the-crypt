@@ -1,0 +1,61 @@
+/*
+ * Escape_View: the full-screen dawn doorway shown after the last seal.
+ * Shared layout for the background stage, the escape card and its text.
+ */
+
+/* The stage that holds the dawn background and the escape card; grows to fill the section. */
+.final-door__escape-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 10rem;
+  overflow: hidden;
+}
+
+/* Dawn background fills the stage; falls back to stone if the image is missing or fails. */
+.final-door__escape-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--stone-950);
+  overflow: hidden;
+}
+.final-door__escape-bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * The escape card: centred over the background. aria-hidden; the HUD heading carries the
+ * accessible announcement. Solid backing on each line keeps contrast at all times (always-lit rule).
+ */
+.final-door__escape-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  pointer-events: none;
+}
+.final-door__escape-heading {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--bone-50);
+  background: var(--stone-950);
+  padding: 0.5rem 1.25rem;
+}
+.final-door__escape-caption {
+  margin: 0;
+  font: italic 1.125rem / 1.45 var(--font-body);
+  text-align: center;
+  color: var(--bone-50);
+  background: var(--stone-950);
+  padding: 0.25rem 1rem;
+}

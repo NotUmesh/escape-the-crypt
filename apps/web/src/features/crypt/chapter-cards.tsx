@@ -33,7 +33,7 @@ export function ChapterCards({ state, intro, paused, announce, onWrongDismissed,
   const button = useRef<HTMLButtonElement>(null);
   const priorFocus = useRef<HTMLElement | null>(null);
   const roomIndex = state.rooms.findIndex((room) => room.roomId === state.currentRoomId);
-  const chapter = state.status === 'escaped' ? copy.escaped : state.atFinalDoor ? copy.final
+  const chapter = state.status === 'escaped' ? '' : state.atFinalDoor ? copy.final
     : roomIndex < 0 ? '' : copy.room(roomIndex);
   const wantsIntro = withIntro && roomIndex === 0 && !state.atFinalDoor && state.status !== 'escaped';
   const pending = hasWrongAnswer(state) && !dismissed.has(copy.wrong) ? copy.wrong

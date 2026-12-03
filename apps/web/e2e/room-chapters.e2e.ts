@@ -32,7 +32,8 @@ test('sample and room chapters are polite, dismissible, and leave the room contr
   await enterDoor(page, 'click');
   await expect(card).toContainText(copy.final);
   await skipSealsToEscape(page, 'click');
-  await expect(card).toContainText(copy.escaped);
+  // The escaped heading is now in the escape view itself, not a chapter card.
+  await expect(page.getByTestId('escape-view')).toContainText(copy.escaped);
 });
 
 for (const mode of ['motion', 'reduced motion', 'missing chains'] as const) {
