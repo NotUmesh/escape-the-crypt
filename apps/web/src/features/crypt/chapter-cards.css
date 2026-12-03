@@ -27,3 +27,15 @@
   min-block-size: 44px;
   pointer-events: auto;
 }
+/* "SOMETHING FOLLOWED YOU" is centred in the room, large; the Crypt Keeper's caption waits for it. */
+.chapter-card[data-kind='wrong'] {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  max-inline-size: min(40rem, calc(100vw - 2rem));
+  padding: 1.25rem 1.5rem;
+}
+.chapter-card[data-kind='wrong'] p {
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  letter-spacing: 0.06em;
+  text-align: center;
+}

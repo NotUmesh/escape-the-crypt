@@ -67,7 +67,7 @@ export function ChapterCards({ state, intro, paused, announce, onWrongDismissed,
   if (paused || shown === '' || shown !== pending) return strip;
   return (<>
     {strip}
-    <aside className="chapter-card costume-paper" data-testid="chapter-card">
+    <aside className="chapter-card costume-paper" data-testid="chapter-card" data-kind={shown === copy.wrong ? 'wrong' : undefined}>
       <div>
         <p>{shown}</p>
         {shown === copy.room(0) && <p className="chapter-card__tags">{FIRST_CHAPTER_TAG_LINE}</p>}

@@ -55,7 +55,7 @@ export function HotspotButton({ lock, zIndex, tag, glint, onActivate, onHoverCha
       </button>
       {tag === undefined ? null : (
         <span className="station-tag" data-testid="station-tag" data-station={tag.type} data-live="true"
-          aria-hidden="true" style={{ left: tag.x, top: tag.y, zIndex }}>
+          aria-hidden="true" style={{ left: tag.x, top: tag.y, zIndex, fontSize: tag.fontSize }}>
           {tag.text}
         </span>
       )}

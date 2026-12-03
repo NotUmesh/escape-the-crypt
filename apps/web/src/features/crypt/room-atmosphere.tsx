@@ -104,7 +104,7 @@ export function SealedTags({ tags, haunted }: {
     return (
       <span key={tag.type} className={`station-tag ${concept === undefined ? 'station-tag--sealed' : 'station-tag--haunted'}`}
         data-testid="station-tag" data-station={tag.type} data-live="false" data-haunted={concept === undefined ? undefined : 'true'}
-        aria-hidden="true" style={{ left: tag.x, top: tag.y }}>
+        aria-hidden="true" style={{ left: tag.x, top: tag.y, fontSize: tag.fontSize }}>
         {concept === undefined ? tag.text : concept}
       </span>
     );

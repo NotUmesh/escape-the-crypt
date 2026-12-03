@@ -74,6 +74,11 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       }
       const chapter = page.getByTestId('chapter-card').filter({ hasText: ROOM_CHAPTER_COPY.wrong });
       await expect(chapter).toBeVisible();
+      // The card is centred in the room, and the Crypt Keeper's caption waits for it.
+      const card = await chapter.boundingBox();
+      expect(Math.abs((card?.x ?? 0) + (card?.width ?? 0) / 2 - 640)).toBeLessThan(4);
+      expect(Math.abs((card?.y ?? 0) + (card?.height ?? 0) / 2 - 360)).toBeLessThan(4);
+      await expect(page.getByTestId('crypt-keeper')).toHaveCount(0);
       await chapter.getByRole('button', { name: ROOM_CHAPTER_COPY.dismiss }).click();
       // Wrong: a cold tint and no broken seal (that is for a skip).
       const wrong = page.locator('.room-hotspot[data-result="wrong"]');

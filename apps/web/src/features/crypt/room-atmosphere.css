@@ -74,7 +74,8 @@
   position: absolute;
   translate: -50% -50%;
   box-sizing: border-box;
-  padding: 0.15rem 0.6rem;
+  /* In em, so the tag grows with its type, which grows with the room (station-tags.ts). */
+  padding: 0.15em 0.6em;
   white-space: nowrap;
   pointer-events: none;
   background: var(--parchment-100);
