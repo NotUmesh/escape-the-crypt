@@ -1,18 +1,20 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ESCAPE_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, selectFinalDoor } from '@escape-the-crypt/core';
-import type { Event, Outcome_Notice, State, Typed_Rejection } from '@escape-the-crypt/core';
+import { ESCAPE_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, SAMPLE_CRYPT_LABEL, sealsActive, selectFinalDoor } from '@escape-the-crypt/core';
+import type { Event, Outcome_Notice, RecallState, State, Typed_Rejection } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomAssets } from '../../state/room-assets';
 import { doorButtonName, sealName } from './accessible-names';
 import type { Viewport } from './crop-mapping';
 import { DoorStage } from './door-stage';
-import { LockCloseUp } from './lock-closeup';
+import { LockOverlay } from './lock-overlay';
 import { PlayStage } from './play-stage';
 import { drawnGhosts } from './drawn-ghosts';
 import { FinalDoorStage } from './final-door-stage';
 import { LOCK_PANELS } from './lock-panel-registry';
+import { RecallCard } from './recall-card';
 import { RoomPanel } from './room-panel';
+import { sealHaunts, useBanishedSeals } from './seal-haunt';
 import { UnplayablePanel } from './unplayable-panel';
 import { useRoomArt } from './use-room-art';
 import type { SceneLoader } from './use-scene';
@@ -20,6 +22,8 @@ import './final-door.css';
 
 /** Test and layout hooks shared by both door views. */
 export interface FinalDoorArtProps {
+  /** Shows "Sample crypt" in the header (the sample and imported sample crypts). */
+  readonly showSampleLabel?: boolean;
   /** Loads the Scene_File. Tests inject one. */
   readonly loadSceneImpl?: SceneLoader;
   /** Test viewport; the real stage is measured in the browser. */
@@ -46,11 +50,14 @@ export interface PlayingFinalDoorProps extends FinalDoorArtProps {
    * That Continue is local: it dispatches no Event, because the runtime rejects Events after the escape.
    */
   readonly onEscapeEvidenceDismissed?: () => void;
+  /** The run ID, which seeds the final recall's tray order. */
+  readonly runId?: string;
 }
 
 export type FinalDoorProps = EscapedFinalDoorProps | PlayingFinalDoorProps;
 
 const copy = ROOM_SHELL_COPY;
+const sampleLabel = (shown: boolean): ReactNode => (shown ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null);
 const doorTitle = <h1 id="final-door-title" className="room-screen__title" tabIndex={-1}>{copy.finalDoor}</h1>;
 
 /** The final door: closed until available, then one seal per slot. Adds no game rule. */
@@ -60,7 +67,7 @@ export function FinalDoor(props: FinalDoorProps): ReactNode {
 }
 
 /** The escape view: the escape message and one button. No slots, panel or help controls. */
-function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport }: EscapedFinalDoorProps): ReactNode {
+function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport, showSampleLabel = false }: EscapedFinalDoorProps): ReactNode {
   const buttonRef = useRef<HTMLButtonElement>(null);
   // The view replaces the door or the dismissed Evidence_Panel, so focus would otherwise be lost.
   useEffect(() => {
@@ -68,7 +75,8 @@ function EscapedDoor({ onOpenAutopsy, state, loadSceneImpl, viewport }: EscapedF
   }, []);
   return (
     <PlayStage className="final-door final-door--escaped" testId="escape-view"
-      title={<h1 id="escape-title" className="room-screen__title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title">
+      title={<h1 id="escape-title" className="room-screen__title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title"
+      progress={sampleLabel(showSampleLabel)}>
       {state === undefined ? null : <EscapeArt state={state} loadSceneImpl={loadSceneImpl} viewport={viewport} />}
       <button ref={buttonRef} type="button" className="final-door__button costume-seal" onClick={onOpenAutopsy}>
         {ROOM_PLAY_LABELS.openAutopsy}
@@ -93,6 +101,8 @@ function PlayingDoor({
   notices,
   loadSceneImpl,
   viewport,
+  showSampleLabel = false,
+  runId,
 }: PlayingFinalDoorProps): ReactNode {
   const art = useRoomArt(state, loadSceneImpl);
   const [openSlotId, setOpenSlotId] = useState<string | null>(null);
@@ -105,11 +115,28 @@ function PlayingDoor({
   const openSlot = escaped
     ? state.finalDoor.slots.find((s) => s.evidencePanelOpen)
     : state.finalDoor.slots.find((s) => s.slotId === openSlotId && (s.status === 'open' || s.evidencePanelOpen));
-  const panelRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const conceptTitle = useCallback((id: string): string => assets?.content.concepts[id]?.title ?? id, [assets]);
+  const banishedNow = useBanishedSeals(state, conceptTitle);
+  const spirits = new Map(state.finalDoor.spiritCandles.map((s) => [s.returnSlotId, banishedNow.get(s.returnSlotId)]));
+  // The final recall comes before the seals: they wake once it is solved or skipped.
+  const recall = state.recall;
+  const [recallDone, setRecallDone] = useState(() => recall === null || recall.status !== 'pending');
+  const showRecall = recall !== null && !recallDone && playing && openSlot === undefined;
+  const firstSeal = (): void => {
+    stageRef.current?.parentElement?.querySelector<HTMLElement>('.final-door__seal-button')?.focus();
+  };
+  useEffect(() => {
+    if (recall?.status !== 'skipped' || recallDone) return;
+    setRecallDone(true);
+  }, [recall?.status, recallDone]);
+  useEffect(() => {
+    if (recallDone && recall !== null) firstSeal();
+  }, [recallDone]); // only when the card closes
 
   useLayoutEffect(() => {
     if (state.atFinalDoor && !escaped && document.activeElement === document.body) {
-      panelRef.current?.parentElement?.querySelector<HTMLElement>('#final-door-title')?.focus();
+      stageRef.current?.parentElement?.querySelector<HTMLElement>('#final-door-title')?.focus();
     }
   }, [escaped, state.atFinalDoor]);
 
@@ -119,7 +146,7 @@ function PlayingDoor({
     openerRef.current = null;
     if (openSlotId !== null) setOpenSlotId(null);
     if (opener.isConnected) opener.focus();
-    else panelRef.current?.parentElement?.querySelector<HTMLElement>('.final-door__seal-button')?.focus();
+    else firstSeal();
   }, [escaped, openSlot, openSlotId]);
 
   function close(): void {
@@ -137,7 +164,8 @@ function PlayingDoor({
   }
   if (!door.available) {
     return (
-      <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title">
+      <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title"
+        progress={sampleLabel(showSampleLabel)}>
         <p>{copy.doorLocked}</p>
       </PlayStage>
     );
@@ -145,7 +173,8 @@ function PlayingDoor({
 
   if (!state.atFinalDoor) {
     return (
-      <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title">
+      <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title"
+        progress={sampleLabel(showSampleLabel)}>
         <p>{copy.doorReady}</p>
         {playing ? (
           <button
@@ -161,45 +190,40 @@ function PlayingDoor({
     );
   }
 
+  const heading = openSlot === undefined ? '' : sealName(state.finalDoor.slots.indexOf(openSlot) + 1, openSlot.status);
   return (
-    <PlayStage className="final-door" testId="final-door" title={doorTitle} labelledBy="final-door-title"
+    <PlayStage className="final-door final-door--stage" testId="final-door" title={doorTitle} labelledBy="final-door-title"
       progress={<>
         <p>{copy.seals(remaining)}</p>
         <p>{copy.returning(new Set(drawnGhosts(state).map((ghost) => ghost.conceptId)).size)}</p>
+        {sampleLabel(showSampleLabel)}
       </>}
       hints={{ total: state.settings.hintAllowance, remaining: state.remainingHints }}
       notes={escaped ? undefined : <p>{copy.doorLocked}</p>}
     >
-      <FinalDoorStage art={art} state={state} notices={notices} viewport={viewport}
-        slots={door.slots} playing={playing} onOpen={openSeal} />
-      <div className="final-door__panel-slot" data-testid="panel-slot" ref={panelRef}>
-        {openSlot === undefined || assets === null ? null : LOCK_PANELS[openSlot.currentQuestionType] === undefined ? (
-          <UnplayablePanel
-            slotId={openSlot.slotId}
-            heading={sealName(state.finalDoor.slots.indexOf(openSlot) + 1, openSlot.status)}
-            dispatch={dispatch}
-            onClose={close}
-          />
-        ) : (
-          <LockCloseUp
-            lockType={openSlot.currentQuestionType}
-            solved={openSlot.status === 'solved'}
-            log={art.log}
-          >
-            <RoomPanel
-              slot={openSlot}
-              state={state}
-              side="right"
-              heading={sealName(state.finalDoor.slots.indexOf(openSlot) + 1, openSlot.status)}
-              assets={assets}
-              rejection={rejection}
-              eventLog={eventLog}
-              dispatch={dispatch}
-              openerRef={openerRef}
-              onClose={close}
-              continueLocally={escaped}
-            />
-          </LockCloseUp>
+      <div className="final-door__stage" ref={stageRef}>
+        <FinalDoorStage art={art} state={state} notices={notices} viewport={viewport}
+          slots={door.slots} playing={playing && sealsActive(state)} onOpen={openSeal}
+          haunts={sealHaunts(state, conceptTitle)} spirits={spirits} />
+        {showRecall ? (
+          <div className="final-door__recall">
+            <RecallCard state={state as State & { readonly recall: RecallState }} runId={runId} dispatch={dispatch}
+              onContinue={() => setRecallDone(true)} />
+          </div>
+        ) : null}
+      </div>
+      <div className="final-door__panel-slot" data-testid="panel-slot">
+        {openSlot === undefined || assets === null ? null : (
+          <LockOverlay heading={heading} lockType={openSlot.currentQuestionType} solved={openSlot.status === 'solved'}
+            evidence={openSlot.evidencePanelOpen} ghostRises={false}
+            hints={state.settings.hintAllowance > 0 ? state.remainingHints : null} log={art.log} onClose={close}>
+            {LOCK_PANELS[openSlot.currentQuestionType] === undefined ? (
+              <UnplayablePanel slotId={openSlot.slotId} heading={heading} dispatch={dispatch} onClose={close} />
+            ) : (
+              <RoomPanel slot={openSlot} state={state} heading={heading} assets={assets} rejection={rejection}
+                eventLog={eventLog} dispatch={dispatch} openerRef={openerRef} onClose={close} continueLocally={escaped} />
+            )}
+          </LockOverlay>
         )}
       </div>
     </PlayStage>

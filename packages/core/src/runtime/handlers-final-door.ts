@@ -14,6 +14,7 @@ import {
   sealCracked,
 } from './notices';
 import type { Outcome_Notice } from './notices';
+import { createRecall } from './recall-sigils';
 import { accept, reject } from './result';
 import type { ApplyResult } from './result';
 import { findSpecByConcept } from './room-clearing';
@@ -44,12 +45,13 @@ function doorQuestion(state: State, slot: FinalDoorSlotState): QuestionSpec | nu
 
 /**
  * Enter the Final_Door (Req 20.2, 20.3). Every outstanding ghost and deferred skip becomes
- * due at once. Entering again is a no-op.
+ * due at once. The final recall is created here, once, from the stations' final statuses
+ * (final-recall-sigils). Entering again is a no-op.
  */
 export function handleFinalDoorEntered(state: State): ApplyResult {
   if (!state.finalDoor.available) return reject('final-door-unavailable');
   if (state.atFinalDoor) return accept(state);
-  return finish(materialiseDoorReturns({ ...state, atFinalDoor: true }), []);
+  return finish(materialiseDoorReturns({ ...state, atFinalDoor: true, recall: createRecall(state) }), []);
 }
 
 /**

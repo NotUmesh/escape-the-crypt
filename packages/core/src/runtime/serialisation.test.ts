@@ -6,6 +6,7 @@ import { submissionFor } from '../test-support/question-answers';
 import { questionFor, roomTargets, openTargets } from '../test-support/runtime-model-support';
 import { SETTINGS } from '../test-support/run-settings';
 import { EVENT_KINDS, LOCK_TYPES } from '../types';
+import type { RecallState } from './recall-types';
 import type { Event, LockType } from '../types';
 import { apply } from './apply';
 import { initial } from './initial';
@@ -69,6 +70,10 @@ const VARIANTS: readonly Event[] = [
   { kind: 'Challenged', slotId: 'room-1-slot-1' },
   { kind: 'EvidenceContinued', slotId: 'room-1-slot-1' },
   { kind: 'FinalDoorEntered' },
+  { kind: 'RecallSigilPlaced', sigilId: 'sigil-0', slotIndex: 2 },
+  { kind: 'RecallSigilReturned', slotIndex: 2 },
+  { kind: 'RecallHelpUsed' },
+  { kind: 'RecallSkipped' },
   { kind: 'RunLeft' },
   { kind: 'RunResumed' },
 ];
@@ -121,6 +126,28 @@ describe('state serialisation', () => {
       }),
       { numRuns: 50 },
     );
+  });
+
+  it('a State holding a final recall is plain JSON, recall included', () => {
+    const manifest = buildManifest({ recallWord: 'HEART' });
+    const recall: RecallState = {
+      word: 'HEART',
+      status: 'pending',
+      helpCount: 1,
+      sigils: [...'HEART'].map((letter, position) => ({
+        sigilId: `sigil-${position}`,
+        position,
+        letter,
+        origin: position < 3 ? 'station' : 'preplaced',
+        slotId: position < 3 ? `room-1-slot-${position + 1}` : null,
+        brightness: position === 0 ? 'bright' : 'cracked',
+      })),
+      slots: ['sigil-1', null, null, 'sigil-3', 'sigil-4'],
+    };
+    const state: State = { ...initial(manifest, SETTINGS), recall };
+    expectPlainJson(state);
+    expect(roundTrip(state)).toStrictEqual(state);
+    expect(initial(manifest, SETTINGS).recall).toBeNull();
   });
 
   it('a started State survives a JSON round trip', () => {

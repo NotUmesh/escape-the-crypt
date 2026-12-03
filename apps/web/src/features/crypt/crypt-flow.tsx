@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { GENERATION_COPY, SAMPLE_CRYPT_LABEL, sampleIdForManifestId } from '@escape-the-crypt/core';
+import { GENERATION_COPY, sampleIdForManifestId } from '@escape-the-crypt/core';
 import type { RunSettings } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import { usePersistedRoomBinding } from '../../state/persisted-room';
@@ -238,8 +238,6 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     />
   );
 
-  const showLabel = phase === 'running' && state !== null && binding.assets?.source !== 'notes' &&
-    (state.status === 'escaped' || state.atFinalDoor);
 
   useEffect(() => {
     if (phase === 'start-failed' && descent.variant !== null) descent.end();
@@ -256,7 +254,6 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   /> : null;
   const body = (
     <OverlayStatusHost.Provider value={setOverlayStatus}>
-      {showLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}
       {overlayStatus === null ? saveBanner : createPortal(saveBanner, overlayStatus)}
       <RunConflictNotice
         held={heldNotices}

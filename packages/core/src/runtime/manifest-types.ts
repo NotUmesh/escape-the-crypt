@@ -39,6 +39,8 @@ export interface CryptManifest {
   readonly rooms: readonly RoomSpec[];
   /** 0 to 4 entries (Req 20.1). */
   readonly finalDoor: { readonly slots: readonly FinalDoorSlotSpec[] };
+  /** Optional final recall word, 4 to 8 letters A to Z. When absent the field is not present at all. */
+  readonly recallWord?: string;
 }
 
 export interface RunSettings {

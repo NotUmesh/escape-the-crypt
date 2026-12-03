@@ -1,3 +1,5 @@
+import { expectRecallInvariants } from './recall-invariants';
+import type { RecallMemory } from './recall-invariants';
 import { expect } from 'vitest';
 import { apply } from '../runtime/apply';
 import type { CryptManifest, QuestionSpec } from '../runtime/manifest-types';
@@ -16,6 +18,8 @@ export interface Model {
   judged: number;
   /** Allowance minus accepted hints. */
   hints: number;
+  /** The final recall's help count and resolved state, for I4 and I5 (final-recall-sigils). */
+  recall?: RecallMemory;
 }
 
 /** The real system under test: the latest State. */
@@ -139,4 +143,7 @@ export function checkInvariants(model: Model, real: Real): void {
   // Property 8: hints stay within the allowance.
   expect(s.remainingHints).toBeGreaterThanOrEqual(0);
   if (model.started) expect(s.remainingHints).toBe(model.hints);
+  // final-recall-sigils I1 to I5, after every command.
+  model.recall ??= { helps: 0, resolved: null };
+  expectRecallInvariants(s.recall, model.recall);
 }

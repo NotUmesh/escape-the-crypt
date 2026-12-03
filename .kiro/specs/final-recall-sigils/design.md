@@ -342,3 +342,14 @@ Support code in `test-support/`:
 - Sample words HEART, HTTPS, PRESS appear in their notes.
 - Autopsy labels for arranged, placed with help, skipped, and pending-at-escape.
 - Component tests for each UI state; keyboard-only run; no `draggable` attribute or drag handler in the card (a test greps the rendered DOM and the component source).
+
+## As built (Step 6, December 2026)
+
+Where the build differs from the plan above, or settles a question it left open:
+
+- **Sample IDs (decision K).** Task 5.1 found that starting a sample does not reuse a stored record: it saves its freshly built crypt under its manifest ID, and a different crypt already stored under that ID is refused as `manifest-conflict`, so a returning learner's run would stop saving. The bump was made: `LEGACY_SAMPLE_MANIFEST_IDS` holds two older IDs per sample (unsuffixed, then `-v2`), `-v3` is the ID in `SAMPLE_MANIFEST_IDS`, and each ID resolves to its own build (`SampleVersion` in `sample-builder.ts`). The unnamed notes-book practice run still builds the original `human-heart-sample`, which has no word.
+- **`recallLabel`** returns `null` while the recall is pending and the run has not escaped (there is no Autopsy then), `skipped` once a pending recall meets the escape.
+- **Components.** The door view is `features/crypt/final-door.tsx` (the design's `final-door-section.tsx` is the Autopsy's final-door section). The card is `recall-card.tsx` with `recall-slot-row.tsx`, `recall-tray.tsx`, `recall-sigil.tsx` and `recall-controls.tsx`; the tray order comes from `selectTray` in `apps/web/src/state/room-selectors.ts`.
+- **Names.** Sigil and slot buttons take their accessible name from their own text (the letter and "bright" or "cracked" are visible; the rest is visually hidden), so the visible label is always inside the name. "Return to tray" is named "Return to tray: sigil E from slot 2".
+- **Announcements.** Pick, cancel, place, return, help and skip are read through the lock announcer; the solve is read once from the `recallSolved` notice.
+- **A door with no seals** escapes as it is entered, so its recall is created but never shown, and the Autopsy reads `skipped`.

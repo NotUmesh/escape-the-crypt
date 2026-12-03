@@ -117,7 +117,8 @@ describe('FinalDoor with art', () => {
       expect(inside(polygon, { x: parseFloat(item.style.left), y: parseFloat(item.style.top) })).toBe(true);
       const status = slots[index]?.status ?? 'open';
       expect(item.textContent).toContain(FINAL_DOOR_STATUS_LABELS[status]);
-      expect(item.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(sealName(index + 1, status));
+      // A seal a ghost has taken over adds "Haunted: <concept>" after its status (Step 6).
+      expect(item.querySelector('[aria-label]')?.getAttribute('aria-label')?.startsWith(sealName(index + 1, status))).toBe(true);
     });
     const doorFiles = Array.from(mount.container.querySelectorAll('img[data-layer="door"]')).map((i) =>
       i.getAttribute('data-file'),

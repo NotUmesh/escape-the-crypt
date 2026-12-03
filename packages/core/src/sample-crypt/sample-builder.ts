@@ -61,6 +61,18 @@ export interface SampleLayout {
   readonly rooms: readonly RoomLayout[];
   readonly finalDoor: readonly DoorSelection[];
   readonly conceptTitles: Readonly<Record<string, string>>;
+  /** The final recall word (final-recall-sigils); only the `-v3` builds carry it. */
+  readonly recallWord?: string;
+}
+
+/** Which build of a sample: the original layout, today's layout, or today's layout with the recall word. */
+export type SampleVersion = 'legacy' | 'v2' | 'v3';
+
+/** The layout for a version. `-v3` is the `-v2` layout under a `-v3` ID, with the word. */
+export function versionedLayout(version: SampleVersion, legacy: SampleLayout, current: SampleLayout, recallWord: string): SampleLayout {
+  if (version === 'legacy') return legacy;
+  if (version === 'v2') return current;
+  return { ...current, manifestId: current.manifestId.replace(/-v2$/, '-v3'), recallWord };
 }
 
 function findQuestion(file: SampleQuestionsFile, questionId: string): unknown {
@@ -139,7 +151,12 @@ export function buildSampleFromLayout(
       return { ok: false, error: { kind: 'concept-label-missing', questionId: o.questionId, conceptId: o.conceptId } };
     }
   }
-  const manifest: CryptManifest = { manifestId: layout.manifestId, rooms, finalDoor: { slots } };
+  const manifest: CryptManifest = {
+    manifestId: layout.manifestId,
+    rooms,
+    finalDoor: { slots },
+    ...(layout.recallWord === undefined ? {} : { recallWord: layout.recallWord }),
+  };
   const published = validateManifestForPublish(manifest);
   if (!published.ok) return published;
   return { ok: true, value: { manifest: published.value, content, chunks: maps.chunks } };

@@ -19,8 +19,36 @@
   overflow-wrap: anywhere;
 }
 
-.final-door__art {
+/*
+ * The door fills the window below its HUD: no page scroll at 1024 by 640 and up, the art covering it.
+ * In a smaller window (or at 200% zoom) the art keeps its shape and the page scrolls, so nothing is cut off.
+ */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .final-door--stage.play-stage {
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .final-door--stage .final-door__viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+}
+.final-door__stage {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.final-door__viewport {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--door-ratio, 16 / 9);
+}
+.final-door__art {
+  position: absolute;
   isolation: isolate;
 }
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Outcome_Notice, State } from '@escape-the-crypt/core';
 import { useArtSet } from '../art-sets';
 import type { FinalDoorScene } from '../art-sets';
@@ -13,6 +13,7 @@ import { GhostLayer } from './ghost-layer';
 import { momentsForStage } from './motion-moments';
 import { placeSeals } from './seal-layout';
 import type { PlacedSeal } from './seal-layout';
+import { evenSealPoints } from './seal-spacing';
 import { useElementSize, useWindowViewport } from './use-stage-size';
 import type { RoomArt } from './use-room-art';
 
@@ -67,11 +68,17 @@ function DedicatedStage({ state, notices = [], viewport, scene, ...list }: Omit<
   const ref = useRef<HTMLDivElement>(null);
   const windowSize = useWindowViewport(viewport);
   const ratio = scene.size[0] / scene.size[1];
-  const { width, height } = useElementSize(ref, { width: windowSize.width, height: windowSize.width / ratio });
-  const points = scene.seals.map(({ x, y, scale }) => ({
+  const box = useElementSize(ref, { width: windowSize.width, height: windowSize.width / ratio });
+  // The art covers the stage below the HUD: no letterbox and no page scroll, the edges crop.
+  const width = Math.max(box.width, box.height * ratio);
+  const height = width / ratio;
+  const seals = evenSealPoints(scene.seals, Math.min(list.slots.length, scene.seals.length));
+  const points = seals.map(({ x, y, scale }) => ({
     x: x * width, y: y * height, size: Math.max(44, scale * width / scene.size[0] * 320), labelAbove: false,
   }));
-  const ghosts = drawnGhosts(state).slice(0, 5);
+  // A ghost on a seal is drawn on that seal; the rest drift beside the seals as before.
+  const onSeals = new Set(state.finalDoor.slots.filter((s) => list.haunts?.has(s.slotId) === true).map((s) => s.conceptId));
+  const ghosts = drawnGhosts(state).filter((ghost) => !onSeals.has(ghost.conceptId)).slice(0, 5);
   const effects = artEffectsFrom(notices);
   const moments = momentsForStage(notices, {
     litSlotIds: new Set(state.finalDoor.slots.filter((slot) => slot.candleLit).map((slot) => slot.slotId)),
@@ -79,13 +86,16 @@ function DedicatedStage({ state, notices = [], viewport, scene, ...list }: Omit<
   });
   return (
     <>
-      <div ref={ref} className="final-door__art" data-testid="art-stage" data-door-set="dedicated"
-        data-moment={moments.map((moment) => moment.kind).join(' ')} style={{ aspectRatio: ratio }}>
-        <img className="final-door__background" alt="" src={`${DIRECTORY}/background.webp`}
-          srcSet={`${DIRECTORY}/background.webp 1x, ${DIRECTORY}/background@2x.webp 2x`} />
-        <GhostLayer {...ghostsBySeal(state, points)} frameWidth={width} ghosts={ghosts}
-          effects={effects} spiritCandleCount={state.finalDoor.spiritCandles.length} />
-        <SealList {...list} slots={list.slots.slice(0, points.length)} points={points} directory={DIRECTORY} />
+      <div ref={ref} className="final-door__viewport" style={{ '--door-ratio': String(ratio) } as CSSProperties}>
+        <div className="final-door__art" data-testid="art-stage" data-door-set="dedicated"
+          data-moment={moments.map((moment) => moment.kind).join(' ')}
+          style={{ width, height, left: (box.width - width) / 2, top: (box.height - height) / 2 }}>
+          <img className="final-door__background" alt="" src={`${DIRECTORY}/background.webp`}
+            srcSet={`${DIRECTORY}/background.webp 1x, ${DIRECTORY}/background@2x.webp 2x`} />
+          <GhostLayer {...ghostsBySeal(state, points)} frameWidth={width} ghosts={ghosts}
+            effects={effects} spiritCandleCount={state.finalDoor.spiritCandles.length} />
+          <SealList {...list} slots={list.slots.slice(0, points.length)} points={points} directory={DIRECTORY} />
+        </div>
       </div>
       {list.slots.length > points.length && <SealList {...list} slots={list.slots.slice(points.length)}
         points={null} directory={DIRECTORY} offset={points.length} />}

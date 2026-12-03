@@ -9,7 +9,7 @@ import type {
   State,
 } from '@escape-the-crypt/core';
 
-import { announcementsFor } from './announcements';
+import { announcementsFor, noticeLine } from './announcements';
 
 const lock = (over: Partial<LockSlotState> = {}): LockSlotState => ({
   slotId: 'r1-l1',
@@ -70,6 +70,7 @@ const notices: ReadonlyArray<readonly [Outcome_Notice]> = [
   [{ kind: 'candleLit', target: { type: 'slot', slotId: 'r1-l1' } }],
   [{ kind: 'ghostSpawned', conceptId: 'c1' }],
   [{ kind: 'ghostLaidToRest', conceptId: 'c1' }],
+  [{ kind: 'recallSolved' }],
   [{ kind: 'sealCracked', slotId: 'r1-l1' }],
   [{ kind: 'roomCleared', roomId: 'r1' }],
   [{ kind: 'escaped' }],
@@ -86,7 +87,7 @@ const changed: readonly Exclude<SlotStatus, 'open'>[] = ['solved', 'settled', 'c
 describe('announcementsFor', () => {
   it.each(notices)('announces notice %j from copy', (notice) => {
     const state = stateOf({ locks: [lock()] });
-    expect(announcementsFor(state, state, [notice])).toEqual([ROOM_ANNOUNCEMENT_COPY.notice[notice.kind]]);
+    expect(announcementsFor(state, state, [notice])).toEqual([noticeLine(notice)]);
   });
 
   it('gives no messages for an unchanged State with no notices', () => {

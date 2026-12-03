@@ -55,6 +55,12 @@ describe('parseCryptBundle', () => {
     }
   });
 
+  it('keeps an optional recallWord through the round trip, and refuses a malformed one', () => {
+    const result = parseCryptBundle({ manifest: overTheWire({ ...manifest, recallWord: 'HEART' }), content: overTheWire(content) });
+    expect(result.ok && result.value.manifest.recallWord).toBe('HEART');
+    expect(parseCryptBundle({ manifest: overTheWire({ ...manifest, recallWord: 'heart' }), content: overTheWire(content) }).ok).toBe(false);
+  });
+
   it.each([null, undefined, 'bundle', 42, [], {}])('rejects a non-bundle %p without throwing', (raw) => {
     const result = parseCryptBundle(raw);
     expect(result.ok).toBe(false);

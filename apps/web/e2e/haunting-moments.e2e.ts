@@ -86,25 +86,27 @@ for (const motion of ['no-preference', 'reduce'] as const) {
       await skipEndgameClip(page);
       const seals = page.locator('.final-door__seal-button');
       await seals.first().waitFor();
-      // The due ghost is drawn at the door until its returning question is answered.
-      await expect(page.locator('[data-ghost]')).toHaveCount(1);
-      const leaving = page.locator('[data-ghost][data-state="leaving"]');
+      // The due ghost has taken over its seal until its returning question is answered (Step 6).
+      await expect(page.getByTestId('seal-ghost')).toHaveCount(1);
+      await expect(page.locator('.final-door__seal[data-haunted="true"]')).toHaveCount(1);
+      const banished = page.getByTestId('seal-banished');
       let sawRest = false;
       for (let guard = 0; guard < 12 && !sawRest && (await seals.count()) > 0; guard += 1) {
         await seals.first().click();
         await answerOpenPanel(page, true);
-        sawRest = await leaving.waitFor({ timeout: 1000 }).then(() => true, () => false);
+        // The banish plays at the seal behind the evidence (the last seal can be the escaping answer).
+        sawRest = await banished.waitFor({ state: 'attached', timeout: 1500 }).then(() => true, () => false);
         if (sawRest) {
-          await expect(page.getByTestId('art-stage')).toHaveAttribute('data-moment', /ghost-laid-to-rest/);
-          const name = await animationName(page, '[data-ghost][data-state="leaving"]');
-          if (moving) expect(name).toBe('ghost-fade');
-          else expect(name).toBe('none');
+          await expect(banished).toHaveText(/^Banished: /);
+          const dissolve = page.locator('.final-door__seal-dissolve');
+          if (moving) expect(await animationName(page, '.final-door__seal-dissolve')).toBe('seal-dissolve');
+          else await expect(dissolve).toBeHidden();
           await expectAnnounced(page, ROOM_ANNOUNCEMENT_COPY.notice.ghostLaidToRest, 45_000);
-          await expect(page.locator('[data-ghost]')).toHaveCount(0, { timeout: 3000 });
+          await expect(page.getByTestId('seal-ghost')).toHaveCount(0);
+          await expect(page.getByTestId('seal-spirit')).toHaveCount(1);
         }
         await continueButton(page).click();
-      }
-      expect(sawRest).toBe(true);
+      }      expect(sawRest).toBe(true);
     });
 
     test('autopsy-opens: the scroll unrolls only when motion is allowed, and every count and entry is there', async ({ page }) => {

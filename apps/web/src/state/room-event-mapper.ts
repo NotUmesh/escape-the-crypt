@@ -20,5 +20,13 @@ export function actionToEvent(action: EventRoomAction): Event {
       return { kind: 'EvidenceContinued', slotId: action.slotId };
     case 'enterFinalDoor':
       return { kind: 'FinalDoorEntered' };
+    case 'placeSigil':
+      return { kind: 'RecallSigilPlaced', sigilId: action.sigilId, slotIndex: action.slotIndex };
+    case 'returnSigil':
+      return { kind: 'RecallSigilReturned', slotIndex: action.slotIndex };
+    case 'useRecallHelp':
+      return { kind: 'RecallHelpUsed' };
+    case 'skipRecall':
+      return { kind: 'RecallSkipped' };
   }
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { AUTOPSY_LABELS, AUTOPSY_OUTCOME_ORDER, AUTOPSY_SCROLL_COPY as copy, ROOM_PLAY_LABELS, SAMPLE_CRYPT_LABEL, selectAutopsy } from '@escape-the-crypt/core';
+import { AUTOPSY_LABELS, AUTOPSY_OUTCOME_ORDER, AUTOPSY_SCROLL_COPY as copy, RECALL_COPY, ROOM_PLAY_LABELS, SAMPLE_CRYPT_LABEL, recallLabel, selectAutopsy } from '@escape-the-crypt/core';
 import type { ConceptOutcome, State } from '@escape-the-crypt/core';
 import type { RoomAssets } from '../../state/room-assets';
 import { withConceptTitles } from './autopsy-titles';
@@ -172,6 +172,12 @@ function ConceptsSection({
   );
 }
 
+/** "Final recall: HEART (arranged)": outside every outcome count, and absent without a puzzle. */
+function RecallLine({ state }: { readonly state: State }): ReactNode {
+  const label = recallLabel(state);
+  if (label === null || state.recall === null) return null;
+  return <p className="autopsy-view__recall" data-testid="autopsy-recall">{RECALL_COPY.autopsyLine(state.recall.word, label)}</p>;
+}
 /** The shared contents of a live or saved scroll. */
 export function AutopsyView({ state, assets, actions, announce, sampleTitle = SAMPLE_CRYPT_LABEL }: AutopsyViewProps): ReactNode {
   const view = selectAutopsy(state);
@@ -194,6 +200,7 @@ export function AutopsyView({ state, assets, actions, announce, sampleTitle = SA
       <section aria-label={copy.door}>
         <p>{copy.door}: {copy.tally(view.finalDoor.solved, Object.values(view.finalDoor).reduce((a, b) => a + b, 0))}</p>
         <FinalDoorSection state={state} content={assets === null ? null : assets.content} />
+        <RecallLine state={state} />
       </section>
       <p data-testid="autopsy-challenged-questions">{copy.challenges}: {view.challengedQuestions}</p>
       {view.reviewPassages.length > 0 && <section aria-label={copy.review}>

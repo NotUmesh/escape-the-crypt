@@ -67,7 +67,7 @@ describe.each(SAMPLE_IDS)('importing a copy of the %s sample', (id) => {
 
   it('then restores, with the sample\'s own notes', async () => {
     const device = freshDevice();
-    for (const manifestId of [LEGACY_SAMPLE_MANIFEST_IDS[id], SAMPLE_MANIFEST_IDS[id]]) {
+    for (const manifestId of [...LEGACY_SAMPLE_MANIFEST_IDS[id], SAMPLE_MANIFEST_IDS[id]]) {
       const sample = scenario(manifestId);
       const imported = await importCryptFromText(device.deps, exportTextOf(sample));
       expect(imported).toMatchObject({ ok: true, value: { manifestId } });

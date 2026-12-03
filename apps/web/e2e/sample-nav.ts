@@ -12,7 +12,7 @@ import {
 } from '@escape-the-crypt/core';
 import type { CryptManifest, LockType, SampleCryptResult, SampleQuestionsFile } from '@escape-the-crypt/core';
 import { SAMPLE_LIST } from '../src/features/desk/sample-list';
-import { openLockName, passGuide, skipEndgameClip, passRoomDoor } from './crypt-helpers';
+import { openLockName, passGuide, skipEndgameClip, skipRecall, passRoomDoor } from './crypt-helpers';
 import { gotoDesk } from './desk-nav';
 import { tabTo } from './keyboard-answers';
 
@@ -90,6 +90,7 @@ export async function nextRoom(page: Page, mode: InputMode): Promise<void> {
 export async function enterDoor(page: Page, mode: InputMode): Promise<void> {
   await press(page, button(page, FINAL_DOOR_BUTTON_TEXT), mode);
   await skipEndgameClip(page);
+  await skipRecall(page);
   await page.locator('.final-door__seal-button').first().waitFor();
 }
 export async function skipFirstSeal(page: Page, mode: InputMode): Promise<void> {

@@ -99,3 +99,80 @@ export function playToEscape(manifest: CryptManifest, policy: TerminationPolicy,
   }
   return { state, prompts, budget, exhausted: state.status !== 'escaped', leaves, shortened: shorten < total };
 }
+
+/** At the door, the recall is never solved: skipped, or left alone (final-recall-sigils Property 1). */
+export type DoorRecallPolicy = 'neverSolveRecall';
+
+export interface DoorEscape {
+  readonly state: State;
+  /** Door prompts acted on (answer, skip or challenge each count once). */
+  readonly prompts: number;
+  /** Rejections of door events, by kind (none may be a recall kind). */
+  readonly doorRejections: readonly string[];
+}
+
+/**
+ * From any state at the final door, plays to the escape with no placement, return or help: resumes a
+ * left run, then (by the seed) skips the recall or leaves it, then answers, skips or challenges each
+ * open door slot. Stops after `budget` prompts. Pure.
+ */
+export function escapeFromDoor(from: State, policy: DoorRecallPolicy, seed: number, budget: number): DoorEscape {
+  let state = from;
+  let rng = seed >>> 0;
+  const bits = (): number => {
+    rng = nextRandom(rng);
+    return rng >>> 16;
+  };
+  const doorRejections: string[] = [];
+  let prompts = 0;
+  if (state.status === 'left') state = step(state, { kind: 'RunResumed' });
+  if (policy === 'neverSolveRecall' && state.status !== 'escaped' && state.recall?.status === 'pending' && bits() % 2 === 0) {
+    state = step(state, { kind: 'RecallSkipped' });
+  }
+  while (state.status !== 'escaped' && prompts < budget) {
+    const open = openDoorTarget(state);
+    if (open === undefined) break;
+    const choice = bits() % 3;
+    const event: Event = choice === 0 ? { kind: 'Skipped', slotId: open.slotId }
+      : choice === 1 ? { kind: 'Challenged', slotId: open.slotId }
+      : { kind: 'AnswerSubmitted', slotId: open.slotId, submission: submissionFor(questionFor(state.manifest, open.questionId), bits() % 2 === 0) };
+    const result = apply(state, event);
+    if (!result.ok) {
+      doorRejections.push(result.error.kind);
+      break;
+    }
+    state = result.state;
+    prompts += 1;
+  }
+  return { state, prompts, doorRejections };
+}
+
+/**
+ * From any state, finishes the run by skipping: resumes a left run, starts or finalises one that needs
+ * it, skips every open room slot, walks to the door and then leaves the recall alone or skips it.
+ * Returns the last state; an escaped status means escape was still reachable (final-recall-sigils 4.5).
+ */
+export function escapeFromAnyState(from: State, seed: number): State {
+  let state = from;
+  const manifest = state.manifest;
+  const doorBudget = manifest.rooms.reduce((n, r) => n + r.lockSlots.length, 0) * 4 + manifest.finalDoor.slots.length;
+  for (let guard = 0; guard < 400 && state.status !== 'escaped'; guard += 1) {
+    if (state.status === 'left') state = step(state, { kind: 'RunResumed' });
+    else if (state.status === 'not started') state = step(state, { kind: 'RunStarted', manifestId: manifest.manifestId });
+    else if (state.atFinalDoor) return escapeFromDoor(state, 'neverSolveRecall', seed, doorBudget).state;
+    else if (state.finalRoomCount === null) state = step(state, { kind: 'CryptFinalised', finalRoomCount: manifest.rooms.length });
+    else {
+      const target = state.currentRoomId === null ? undefined : openTargets(state)[0];
+      if (target !== undefined) state = step(state, { kind: 'Skipped', slotId: target.slotId });
+      else if (state.finalDoor.available) state = step(state, { kind: 'FinalDoorEntered' });
+      else {
+        const index = state.rooms.findIndex((r) => r.roomId === state.currentRoomId);
+        const next = manifest.rooms[index + 1];
+        if (next === undefined || index + 1 >= state.finalRoomCount) return state;
+        if (state.rooms[index + 1]?.published !== true) state = step(state, { kind: 'RoomPublished', roomId: next.roomId });
+        state = step(state, { kind: 'RoomEntered', roomId: next.roomId });
+      }
+    }
+  }
+  return state;
+}

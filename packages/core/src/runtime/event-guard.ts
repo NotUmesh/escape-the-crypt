@@ -32,6 +32,11 @@ export function isEvent(value: unknown): value is Event {
     if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) return false;
   }
   if (kind === 'AnswerSubmitted' && record['submission'] === undefined) return false;
+  if (kind === 'RecallSigilPlaced' && typeof record['sigilId'] !== 'string') return false;
+  if (kind === 'RecallSigilPlaced' || kind === 'RecallSigilReturned') {
+    const index = record['slotIndex'];
+    if (typeof index !== 'number' || !Number.isInteger(index) || index < 0) return false;
+  }
   if ('lockType' in record && !(LOCK_TYPES as readonly unknown[]).includes(record['lockType'])) {
     return false;
   }

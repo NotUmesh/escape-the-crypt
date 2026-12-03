@@ -126,7 +126,8 @@ describe('FinalDoor', () => {
     items.forEach((item, i) => {
       const status = statuses[i % statuses.length] ?? 'open';
       expect(item.textContent).toContain(FINAL_DOOR_STATUS_LABELS[status]);
-      expect(item.querySelector('[aria-label]')?.getAttribute('aria-label')).toBe(sealName(i + 1, status));
+      // A seal a ghost has taken over adds "Haunted: <concept>" after its status (Step 6).
+      expect(item.querySelector('[aria-label]')?.getAttribute('aria-label')?.startsWith(sealName(i + 1, status))).toBe(true);
       expect(item.querySelector('svg')?.getAttribute('data-broken')).toBe(String(status !== 'open'));
       expect(item.querySelector('button') !== null).toBe(status === 'open');
     });

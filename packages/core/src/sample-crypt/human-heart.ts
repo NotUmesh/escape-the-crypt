@@ -1,5 +1,5 @@
-import { buildSampleFromLayout } from './sample-builder';
-import type { SampleCryptError, SampleCryptResult, SampleLayout, SampleQuestionError, SampleQuestionsFile } from './sample-builder';
+import { buildSampleFromLayout, versionedLayout } from './sample-builder';
+import type { SampleCryptError, SampleCryptResult, SampleLayout, SampleVersion, SampleQuestionError, SampleQuestionsFile } from './sample-builder';
 import type { Result } from '../types';
 
 export type { SampleCryptError, SampleCryptResult, SampleQuestionError };
@@ -56,10 +56,13 @@ const SHORT_LAYOUT: SampleLayout = {
 };
 
 /** Builds the human-heart sample crypt from `samples/human-heart.txt` and its questions file. */
+/** The final recall word of the `-v3` build; a whole word in the sample's notes. */
+const RECALL_WORD = 'HEART';
+/** Builds the sample; `version` picks the build a saved run recorded (default: the original). */
 export function buildHumanHeartSampleCrypt(
   notesText: string,
   questionsJson: HumanHeartQuestionsFile,
-  expanded = false,
+  version: SampleVersion = 'legacy',
 ): Result<SampleCryptResult, SampleCryptError> {
-  return buildSampleFromLayout(expanded ? SHORT_LAYOUT : LAYOUT, notesText, questionsJson);
+  return buildSampleFromLayout(versionedLayout(version, LAYOUT, SHORT_LAYOUT, RECALL_WORD), notesText, questionsJson);
 }

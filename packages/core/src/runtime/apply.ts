@@ -3,6 +3,7 @@ import { isEvent } from './event-guard';
 import { handleAnswerSubmitted, handleEvidenceContinued } from './handlers-answer';
 import { handleFinalDoorEntered } from './handlers-final-door';
 import { handleHintUsed } from './handlers-hint';
+import { handleRecallHelp, handleRecallPlaced, handleRecallReturned, handleRecallSkipped } from './handlers-recall';
 import { handleLockOpened, handleRoomEntered, handleRoomPublished } from './handlers-room';
 import {
   handleCryptFinalised,
@@ -128,6 +129,14 @@ export function apply(state: State, event: Event): ApplyResult {
       return handleSkipped(state, candidate);
     case 'Challenged':
       return handleChallenged(state, candidate);
+    case 'RecallSigilPlaced':
+      return handleRecallPlaced(state, candidate);
+    case 'RecallSigilReturned':
+      return handleRecallReturned(state, candidate);
+    case 'RecallHelpUsed':
+      return handleRecallHelp(state);
+    case 'RecallSkipped':
+      return handleRecallSkipped(state);
     case 'RunLeft':
       return handleRunLeft(state);
     case 'RunResumed':

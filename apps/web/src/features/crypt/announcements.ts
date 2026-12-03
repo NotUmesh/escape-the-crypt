@@ -1,7 +1,12 @@
-import { ROOM_ANNOUNCEMENT_COPY } from '@escape-the-crypt/core';
+import { RECALL_COPY, ROOM_ANNOUNCEMENT_COPY } from '@escape-the-crypt/core';
 import type { FinalDoorSlotState, LockSlotState, Outcome_Notice, ReturnSlotState, State } from '@escape-the-crypt/core';
 
 import { evidenceResult } from './evidence-text';
+
+/** The sentence for one notice. The final recall's solve is read here, once (final-recall-sigils 12.4). */
+export function noticeLine(notice: Outcome_Notice): string {
+  return notice.kind === 'recallSolved' ? RECALL_COPY.announce.solved : ROOM_ANNOUNCEMENT_COPY.notice[notice.kind];
+}
 
 type AnySlot = LockSlotState | ReturnSlotState | FinalDoorSlotState;
 type NewStatus = keyof typeof ROOM_ANNOUNCEMENT_COPY.status;
@@ -44,5 +49,5 @@ export function announcementsFor(
     }
   }
 
-  return [...evidence, ...status, ...notices.map((notice) => ROOM_ANNOUNCEMENT_COPY.notice[notice.kind])];
+  return [...evidence, ...status, ...notices.map(noticeLine)];
 }

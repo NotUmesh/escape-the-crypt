@@ -72,6 +72,7 @@ export { buildHumanHeartSampleCrypt, isHumanReviewed, SAMPLE_CONCEPT_TITLES } fr
 export type { CryptManifest, RunSettings } from './runtime/manifest-types';
 export type { State, LockSlotState, ReturnSlotState, FinalDoorSlotState, SlotStatus, ConceptOutcome, ConceptRecord } from './runtime/state-types';
 export type { Outcome_Notice } from './runtime/notices';
+export type { RecallState, RecallStatus, SigilState, RecallLabel } from './runtime/recall-types';
 export type { Typed_Rejection, LockType } from './types';
 export { LOCK_TYPES } from './types';
 export {
@@ -99,6 +100,9 @@ export { ROOM_CHAPTER_COPY, ROOM_SHELL_COPY } from './copy-room-play';
 export { initial } from './runtime/initial';
 export { apply } from './runtime/apply';
 export { isEvent } from './runtime/event-guard';
+export { recallLabel, sealsActive } from './runtime/recall-selectors';
+export { letterOf, recallTray, spells } from './runtime/recall-sigils';
+export { trayOrder } from './runtime/recall-tray';
 export { selectFinalDoor, selectAutopsy } from './runtime/selectors';
 export { AUTOPSY_OUTCOME_ORDER } from './runtime/autopsy-selector';
 export type { AutopsyCounts } from './runtime/selectors';
@@ -239,6 +243,7 @@ export { DIG_STAGE_IDS, FRONT_OF_HOUSE_COPY, formatElapsed, formatShelfDate } fr
 export type { DigStageId } from './copy-front-of-house';
 export { LANDING_COPY } from './copy-landing';
 export { CRYPT_KEEPER_COPY, FIRST_CHAPTER_TAG_LINE, roomEntryMoment, type CryptKeeperMoment } from './copy-crypt-keeper';
+export { RECALL_COPY } from './copy-recall';
 export {
   BRING_NOTES_COPY,
   EXAMPLE_NOTES,

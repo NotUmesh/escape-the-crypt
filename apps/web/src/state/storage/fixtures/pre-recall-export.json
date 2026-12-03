@@ -1,0 +1,574 @@
+{
+ "schemaVersion": 1,
+ "chunks": [
+  {
+   "id": "chk_62a99254e222_0",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 0,
+   "text": "The human heart",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 1
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_1",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 1,
+   "text": "The human heart is a muscular organ about the size of a fist that pumps blood around the body. It sits in the chest, slightly to the left, between the lungs.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 2
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_2",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 2,
+   "text": "The heart has four chambers. The two upper chambers are the right atrium and the left atrium. The two lower chambers are the right ventricle and the left ventricle. The aorta is not a chamber of the heart: it is the largest artery in the body, leaving the left ventricle.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 3
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_3",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 3,
+   "text": "The right side of the heart handles oxygen-poor blood. The right atrium receives oxygen-poor blood returning from the body. The right ventricle pumps that blood to the lungs, where it picks up oxygen.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 4
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_4",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 4,
+   "text": "The left side of the heart handles oxygen-rich blood. The left atrium receives oxygen-rich blood from the lungs. The left ventricle pumps oxygen-rich blood out to the rest of the body. Because it pumps blood the farthest, the left ventricle has the thickest muscular wall of the four chambers.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 5
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_5",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 5,
+   "text": "Valves keep blood flowing in one direction. The valves between the atria and ventricles are called the atrioventricular valves, or AV valves: the tricuspid valve on the right and the mitral valve on the left. The pulmonary valve and the aortic valve sit where blood leaves the ventricles.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 6
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_6",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 6,
+   "text": "Blood moves through the right side of the heart in a fixed order. First, it enters the right atrium. Next, it passes through the tricuspid valve. Then it fills the right ventricle. Finally, it is pumped through the pulmonary valve towards the lungs.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 7
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_7",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 7,
+   "text": "Large blood vessels connect the heart to the body. The aorta carries blood to the body. The pulmonary artery carries blood to the lungs. The vena cava returns blood to the heart from the body.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 8
+   },
+   "edited": false
+  },
+  {
+   "id": "chk_62a99254e222_8",
+   "documentDigest": "62a99254e222d538a042c02329ba14d4631b0574bc8d07639048105883ae193e",
+   "position": 8,
+   "text": "Each heartbeat starts with an electrical signal from the sinoatrial node, often called the heart's natural pacemaker. For a resting adult, a normal heart rate is between 60 and 100 beats per minute.",
+   "location": {
+    "sourceType": "paste",
+    "paragraphNumber": 9
+   },
+   "edited": false
+  }
+ ],
+ "manifest": {
+  "manifestId": "human-heart-sample-v2",
+  "rooms": [
+   {
+    "roomId": "hh-room-1",
+    "lockSlots": [
+     {
+      "slotId": "hh-slot-1",
+      "stationType": "rune-cipher",
+      "conceptId": "hh-c01",
+      "primaryQuestion": {
+       "questionId": "hh-q01",
+       "lockType": "rune-cipher",
+       "payload": {
+        "answer": "atrioventricular",
+        "aliases": [
+         "AV"
+        ],
+        "caseSensitive": false
+       },
+       "evidenceRefs": [
+        "chk_62a99254e222_5"
+       ],
+       "hintEffect": {
+        "kind": "reveal-first-letter",
+        "firstLetter": "a",
+        "length": 16
+       }
+      },
+      "alternateQuestion": {
+       "questionId": "hh-q02",
+       "lockType": "seance-board",
+       "payload": {
+        "optionIds": [
+         "a",
+         "b",
+         "c"
+        ],
+        "keyOptionId": "b"
+       },
+       "evidenceRefs": [
+        "chk_62a99254e222_5"
+       ],
+       "hintEffect": {
+        "kind": "remove-option",
+        "optionId": "a"
+       }
+      }
+     },
+     {
+      "slotId": "hh-slot-2",
+      "stationType": "seance-board",
+      "conceptId": "hh-c02",
+      "primaryQuestion": {
+       "questionId": "hh-q03",
+       "lockType": "seance-board",
+       "payload": {
+        "optionIds": [
+         "a",
+         "b",
+         "c",
+         "d"
+        ],
+        "keyOptionId": "b"
+       },
+       "evidenceRefs": [
+        "chk_62a99254e222_3",
+        "chk_62a99254e222_4"
+       ],
+       "hintEffect": {
+        "kind": "remove-option",
+        "optionId": "a"
+       }
+      },
+      "alternateQuestion": {
+       "questionId": "hh-q04",
+       "lockType": "rune-cipher",
+       "payload": {
+        "answer": "left ventricle",
+        "aliases": [],
+        "caseSensitive": false
+       },
+       "evidenceRefs": [
+        "chk_62a99254e222_4"
+       ],
+       "hintEffect": {
+        "kind": "reveal-first-letter",
+        "firstLetter": "l",
+        "length": 14
+       }
+      }
+     }
+    ]
+   },
+   {
+    "roomId": "hh-room-2",
+    "lockSlots": [
+     {
+      "slotId": "hh-slot-3",
+      "stationType": "rune-cipher",
+      "conceptId": "hh-c08",
+      "primaryQuestion": {
+       "questionId": "hh-q13",
+       "lockType": "rune-cipher",
+       "payload": {
+        "answer": "chest",
+        "aliases": [],
+        "caseSensitive": false
+       },
+       "evidenceRefs": [
+        "chk_62a99254e222_1"
+       ],
+       "hintEffect": {
+        "kind": "reveal-first-letter",
+        "firstLetter": "c",
+        "length": 5
+       }
+      },
+      "alternateQuestion": null
+     },
+     {
+      "slotId": "hh-slot-4",
+      "stationType": "seance-board",
+      "conceptId": "hh-c09",
+      "primaryQuestion": {
+       "questionId": "hh-q14",
+       "lockType": "seance-board",
+       "payload": {
+        "optionIds": [
+         "a",
+         "b",
+         "c"
+        ],
+        "keyOptionId": "a"
+       },
+       "evidenceRefs": [
+        "chk_62a99254e222_5"
+       ],
+       "hintEffect": {
+        "kind": "remove-option",
+        "optionId": "b"
+       }
+      },
+      "alternateQuestion": null
+     }
+    ]
+   }
+  ],
+  "finalDoor": {
+   "slots": [
+    {
+     "slotId": "hh-final-1",
+     "conceptId": "hh-c03",
+     "question": {
+      "questionId": "hh-q06",
+      "lockType": "seance-board",
+      "payload": {
+       "optionIds": [
+        "a",
+        "b",
+        "c"
+       ],
+       "keyOptionId": "a"
+      },
+      "evidenceRefs": [
+       "chk_62a99254e222_6",
+       "chk_62a99254e222_5"
+      ],
+      "hintEffect": {
+       "kind": "remove-option",
+       "optionId": "b"
+      }
+     }
+    },
+    {
+     "slotId": "hh-final-2",
+     "conceptId": "hh-c04",
+     "question": {
+      "questionId": "hh-q08",
+      "lockType": "rune-cipher",
+      "payload": {
+       "answer": "pulmonary artery",
+       "aliases": [],
+       "caseSensitive": false
+      },
+      "evidenceRefs": [
+       "chk_62a99254e222_7"
+      ],
+      "hintEffect": {
+       "kind": "reveal-first-letter",
+       "firstLetter": "p",
+       "length": 16
+      }
+     }
+    },
+    {
+     "slotId": "hh-final-3",
+     "conceptId": "hh-c07",
+     "question": {
+      "questionId": "hh-q12",
+      "lockType": "rune-cipher",
+      "payload": {
+       "answer": "sinoatrial node",
+       "aliases": [
+        "SA node"
+       ],
+       "caseSensitive": false
+      },
+      "evidenceRefs": [
+       "chk_62a99254e222_8"
+      ],
+      "hintEffect": {
+       "kind": "reveal-first-letter",
+       "firstLetter": "s",
+       "length": 15
+      }
+     }
+    }
+   ]
+  }
+ },
+ "content": {
+  "questions": {
+   "hh-q01": {
+    "prompt": "According to your notes, the valves between the atria and ventricles are called the ______ valves.",
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "The valves between the atria and ventricles are called the atrioventricular valves, or AV valves"
+     }
+    ],
+    "explanation": "Your notes call them the atrioventricular (AV) valves: the tricuspid on the right and the mitral on the left."
+   },
+   "hh-q02": {
+    "prompt": "According to your notes, which atrioventricular valve is on the left side of the heart?",
+    "options": {
+     "a": "The tricuspid valve",
+     "b": "The mitral valve",
+     "c": "The aortic valve"
+    },
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "the tricuspid valve on the right and the mitral valve on the left",
+      "optionId": "a"
+     },
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "the tricuspid valve on the right and the mitral valve on the left",
+      "optionId": "b"
+     },
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "The pulmonary valve and the aortic valve sit where blood leaves the ventricles.",
+      "optionId": "c"
+     }
+    ],
+    "explanation": "The mitral valve is the AV valve on the left; the aortic valve is where blood leaves a ventricle."
+   },
+   "hh-q03": {
+    "prompt": "According to your notes, which chamber pumps oxygen-rich blood to the body?",
+    "options": {
+     "a": "Right atrium",
+     "b": "Left ventricle",
+     "c": "Right ventricle",
+     "d": "Left atrium"
+    },
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_3",
+      "quote": "The right atrium receives oxygen-poor blood returning from the body.",
+      "optionId": "a"
+     },
+     {
+      "chunkId": "chk_62a99254e222_4",
+      "quote": "The left ventricle pumps oxygen-rich blood out to the rest of the body.",
+      "optionId": "b"
+     },
+     {
+      "chunkId": "chk_62a99254e222_3",
+      "quote": "The right ventricle pumps that blood to the lungs",
+      "optionId": "c"
+     },
+     {
+      "chunkId": "chk_62a99254e222_4",
+      "quote": "The left atrium receives oxygen-rich blood from the lungs.",
+      "optionId": "d"
+     }
+    ],
+    "explanation": "The left ventricle pumps oxygen-rich blood to the body; the other chambers receive blood or pump it to the lungs."
+   },
+   "hh-q04": {
+    "prompt": "According to your notes, the chamber with the thickest muscular wall, because it pumps blood the farthest, is the ______.",
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_4",
+      "quote": "Because it pumps blood the farthest, the left ventricle has the thickest muscular wall"
+     }
+    ],
+    "explanation": "Paragraph 5 links the left ventricle's thick wall to pumping blood to the whole body."
+   },
+   "hh-q13": {
+    "prompt": "According to your notes, the heart sits in the ______, slightly to the left.",
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_1",
+      "quote": "It sits in the chest, slightly to the left, between the lungs."
+     }
+    ],
+    "explanation": "The notes place the heart in the chest."
+   },
+   "hh-q14": {
+    "prompt": "According to your notes, what do heart valves do to the direction of blood flow?",
+    "options": {
+     "a": "Keep it flowing in one direction",
+     "b": "Let it flow in either direction",
+     "c": "Stop it from flowing at all"
+    },
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "Valves keep blood flowing in one direction.",
+      "optionId": "a"
+     },
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "Valves keep blood flowing in one direction.",
+      "optionId": "b"
+     },
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "Valves keep blood flowing in one direction.",
+      "optionId": "c"
+     }
+    ],
+    "explanation": "The notes say valves keep blood flowing in one direction."
+   },
+   "hh-q06": {
+    "prompt": "According to your notes, which valve does blood pass through between the right atrium and the right ventricle?",
+    "options": {
+     "a": "The tricuspid valve",
+     "b": "The mitral valve",
+     "c": "The pulmonary valve"
+    },
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_6",
+      "quote": "Next, it passes through the tricuspid valve.",
+      "optionId": "a"
+     },
+     {
+      "chunkId": "chk_62a99254e222_5",
+      "quote": "the tricuspid valve on the right and the mitral valve on the left",
+      "optionId": "b"
+     },
+     {
+      "chunkId": "chk_62a99254e222_6",
+      "quote": "Finally, it is pumped through the pulmonary valve towards the lungs.",
+      "optionId": "c"
+     }
+    ],
+    "explanation": "Blood passes the tricuspid valve on its way from the right atrium to the right ventricle; the pulmonary valve comes last."
+   },
+   "hh-q08": {
+    "prompt": "According to your notes, the blood vessel that carries blood to the lungs is the ______.",
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_7",
+      "quote": "The pulmonary artery carries blood to the lungs."
+     }
+    ],
+    "explanation": "Paragraph 8 names the pulmonary artery."
+   },
+   "hh-q12": {
+    "prompt": "According to your notes, each heartbeat starts with an electrical signal from the ______, the heart's natural pacemaker.",
+    "excerpts": [
+     {
+      "chunkId": "chk_62a99254e222_8",
+      "quote": "Each heartbeat starts with an electrical signal from the sinoatrial node"
+     }
+    ],
+    "explanation": "Paragraph 9 names the sinoatrial node."
+   }
+  },
+  "concepts": {
+   "hh-c01": {
+    "title": "The atrioventricular valves"
+   },
+   "hh-c02": {
+    "title": "What each chamber does"
+   },
+   "hh-c08": {
+    "title": "The heart's position"
+   },
+   "hh-c09": {
+    "title": "The purpose of valves"
+   },
+   "hh-c03": {
+    "title": "The path of blood through the right side"
+   },
+   "hh-c04": {
+    "title": "Blood vessels and their jobs"
+   },
+   "hh-c07": {
+    "title": "The heart's natural pacemaker"
+   }
+  }
+ },
+ "settings": {
+  "length": "short",
+  "difficulty": "apprentice",
+  "hintAllowance": 3
+ },
+ "events": [
+  {
+   "kind": "RunStarted",
+   "manifestId": "human-heart-sample-v2"
+  },
+  {
+   "kind": "RoomPublished",
+   "roomId": "hh-room-1"
+  },
+  {
+   "kind": "CryptFinalised",
+   "finalRoomCount": 2
+  },
+  {
+   "kind": "RoomEntered",
+   "roomId": "hh-room-1"
+  },
+  {
+   "kind": "AnswerSubmitted",
+   "slotId": "hh-slot-1",
+   "submission": {
+    "text": "atrioventricular"
+   }
+  },
+  {
+   "kind": "AnswerSubmitted",
+   "slotId": "hh-slot-2",
+   "submission": {
+    "selectedOptionId": "b"
+   }
+  },
+  {
+   "kind": "RoomPublished",
+   "roomId": "hh-room-2"
+  },
+  {
+   "kind": "RoomEntered",
+   "roomId": "hh-room-2"
+  },
+  {
+   "kind": "AnswerSubmitted",
+   "slotId": "hh-slot-3",
+   "submission": {
+    "text": "chest"
+   }
+  },
+  {
+   "kind": "AnswerSubmitted",
+   "slotId": "hh-slot-4",
+   "submission": {
+    "selectedOptionId": "a"
+   }
+  },
+  {
+   "kind": "FinalDoorEntered"
+  }
+ ]
+}

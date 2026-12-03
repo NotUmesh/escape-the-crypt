@@ -1,0 +1,213 @@
+/*
+ * The final recall card: parchment over the door stage, above the seals. Solid backing, so nothing
+ * readable sits on the art. Fits 1024 by 640 without scrolling. Tokens only.
+ */
+.final-door__recall {
+  position: absolute;
+  z-index: 12;
+  inset: 0.75rem 0 auto;
+  display: flex;
+  justify-content: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+.recall-card {
+  box-sizing: border-box;
+  width: min(44rem, 100%);
+  max-height: calc(100svh - 7rem);
+  padding: 0.9rem 1.25rem 1rem;
+  background: var(--parchment-100);
+  color: var(--ink-900);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  border: 1px solid var(--paper-edge);
+  border-radius: 0.3rem;
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--stone-950) 70%, transparent);
+  pointer-events: auto;
+}
+.recall-card__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+}
+.recall-card__intro {
+  margin: 0.15rem 0 0.5rem;
+}
+.recall-card__label {
+  margin: 0.4rem 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.recall-card__slots,
+.recall-card__tray {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recall-card__slots {
+  display: grid;
+  gap: 0.4rem;
+}
+.recall-card__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.recall-card__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.recall-card__slot-face,
+.recall-card__sigil-button {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  width: 100%;
+  min-height: 4.6rem;
+  padding: 0.2rem;
+  background: var(--stone-800);
+  color: var(--bone-50);
+  border: 2px dashed var(--stone-300);
+  border-radius: 0.3rem;
+  font: inherit;
+  cursor: pointer;
+}
+.recall-card__sigil-button {
+  width: 4rem;
+  border-style: solid;
+}
+.recall-card__slot[data-filled='true'] .recall-card__slot-face {
+  border-style: solid;
+}
+.recall-card__slot[data-fixed='true'] .recall-card__slot-face {
+  cursor: default;
+  border-color: var(--stone-300);
+}
+.recall-card__sigil-button[aria-pressed='true'] {
+  outline: 3px solid var(--candle-400);
+  outline-offset: 2px;
+}
+.recall-card :is(button):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.recall-card__sigil-button[aria-pressed='true']:focus-visible {
+  outline: var(--focus-ring);
+  box-shadow: 0 0 0 5px var(--candle-400);
+}
+.recall-sigil {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.recall-sigil__stone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.recall-sigil__face {
+  fill: var(--stone-950);
+  stroke: var(--stone-300);
+  stroke-width: 1.5;
+}
+.recall-sigil__ring {
+  fill: none;
+  stroke: var(--candle-400);
+  stroke-width: 2.5;
+}
+.recall-sigil__crack {
+  fill: none;
+  stroke: var(--stone-300);
+  stroke-width: 2;
+}
+.recall-sigil__letter {
+  position: relative;
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.recall-sigil[data-brightness='bright'] .recall-sigil__letter {
+  color: var(--candle-400);
+}
+.recall-sigil__state {
+  position: absolute;
+  top: 100%;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--stone-300);
+}
+.recall-card__slot-face .recall-sigil,
+.recall-card__sigil-button .recall-sigil {
+  margin-bottom: 0.9rem;
+}
+.recall-card__note,
+.recall-card__picked {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.recall-card__picked {
+  color: var(--candle-400);
+  font-weight: 700;
+}
+.recall-card__return {
+  min-height: 44px;
+  padding: 0 0.3rem;
+  background: transparent;
+  color: var(--ink-900);
+  border: 1px solid var(--ink-900);
+  border-radius: 0.2rem;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.recall-card__empty {
+  margin: 0;
+  font-style: italic;
+}
+.recall-card__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.recall-card__button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  background: var(--ink-900);
+  color: var(--parchment-100);
+  border: 1px solid var(--ink-900);
+  font: inherit;
+  cursor: pointer;
+}
+/* Solved: the sigils flare once. */
+.recall-card__slots[data-flare='true'] .recall-sigil {
+  animation: recall-flare 900ms ease-out 1 both;
+}
+@keyframes recall-flare {
+  0% { filter: brightness(1); transform: scale(1); }
+  40% { filter: brightness(1.8) drop-shadow(0 0 6px var(--candle-400)); transform: scale(1.12); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recall-card__slots[data-flare='true'] .recall-sigil {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .recall-card { border-color: CanvasText; }
+  .recall-card__sigil-button[aria-pressed='true'] { outline-color: Highlight; }
+}

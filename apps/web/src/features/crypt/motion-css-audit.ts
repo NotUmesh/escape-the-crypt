@@ -15,6 +15,7 @@ const AMBIENT_LOOPS: ReadonlySet<string> = new Set([
   'ghost-drift',
   'haunt-drift',
   'haunt-possess',
+  'seal-possess',
   'room-mist-drift',
   'room-candle-flicker',
 ]);

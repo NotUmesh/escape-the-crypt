@@ -8,6 +8,7 @@ import type { CryptManifest, LockSlotSpec, QuestionSpec } from '../runtime/manif
 import { validateManifestForPublish } from '../runtime/publish-manifest';
 import type { Result } from '../types';
 import { contentManifestId } from './crypt-manifest-id';
+import { pickRecallWord } from './recall-word';
 import { toDocumentChunkMaps } from './prepare-input';
 import {
   assembleRoom,
@@ -167,10 +168,16 @@ export function assembleCrypt(
     return { roomId: `room-${k + 1}`, lockSlots };
   });
   const content = { questions, concepts: conceptTitles };
+  // The final recall word comes from the notes the questions cite; it leaves the manifest ID alone.
+  const { document: notes } = input;
+  const notesText = [...notes.chunks.values()].map((chunk) => chunk.text).join('\n\n');
+  const finalDoor = { slots: [] };
+  const recallWord = pickRecallWord({ manifest: { rooms: roomSpecs, finalDoor }, content, notesText });
   const published = validateManifestForPublish({
     manifestId: contentManifestId(input.manifestId, roomSpecs, content),
     rooms: roomSpecs,
-    finalDoor: { slots: [] },
+    finalDoor,
+    ...(recallWord === null ? {} : { recallWord }),
   });
   if (!published.ok) return published;
 

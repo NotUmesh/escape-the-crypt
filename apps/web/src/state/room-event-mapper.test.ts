@@ -15,6 +15,10 @@ const CASES: readonly (readonly [EventRoomAction, Event])[] = [
   [{ type: 'challenge', slotId: 's1' }, { kind: 'Challenged', slotId: 's1' }],
   [{ type: 'continueEvidence', slotId: 's1' }, { kind: 'EvidenceContinued', slotId: 's1' }],
   [{ type: 'enterFinalDoor' }, { kind: 'FinalDoorEntered' }],
+  [{ type: 'placeSigil', sigilId: 'sigil-1', slotIndex: 2 }, { kind: 'RecallSigilPlaced', sigilId: 'sigil-1', slotIndex: 2 }],
+  [{ type: 'returnSigil', slotIndex: 2 }, { kind: 'RecallSigilReturned', slotIndex: 2 }],
+  [{ type: 'useRecallHelp' }, { kind: 'RecallHelpUsed' }],
+  [{ type: 'skipRecall' }, { kind: 'RecallSkipped' }],
 ];
 
 describe('actionToEvent', () => {
@@ -24,6 +28,6 @@ describe('actionToEvent', () => {
 
   it('covers every event-mapped action type', () => {
     const types = new Set(CASES.map(([a]) => a.type));
-    expect(types.size).toBe(8);
+    expect(types.size).toBe(12);
   });
 });

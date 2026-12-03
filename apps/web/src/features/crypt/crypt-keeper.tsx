@@ -27,8 +27,7 @@ function roomMoment(state: State, roomId: string | null): CryptKeeperMoment | nu
 
 /**
  * The Crypt Keeper's lines for what just happened, in order. Pure: it compares the run before and
- * after one accepted dispatch. Lines for the final door, the seals, the escape and the Autopsy are
- * left to their own steps.
+ * after one accepted dispatch. The escape and the Autopsy lines are left to their own steps.
  */
 export function keeperMoments(before: { readonly state: State; readonly events: readonly Event[] },
   after: { readonly state: State; readonly events: readonly Event[] }): CryptKeeperMoment[] {
@@ -39,12 +38,16 @@ export function keeperMoments(before: { readonly state: State; readonly events: 
       const moment = roomMoment(after.state, event.roomId);
       if (moment !== null) moments.push(moment);
     }
+    // The door: "The final recall…" as its card opens, then the seals' line once they are awake.
+    if (event.kind === 'FinalDoorEntered') moments.push(after.state.recall?.status === 'pending' ? 'finalDoor' : 'seals');
+    if (event.kind === 'RecallSkipped') moments.push('seals');
     if (event.kind === 'Skipped') moments.push('skip');
     if (event.kind === 'Challenged') moments.push('challenge');
   }
   const wrongBefore = wrongCount(before.state);
   if (wrongCount(after.state) > wrongBefore) moments.push(wrongBefore === 0 ? 'firstWrong' : 'laterWrong');
   if (spiritCount(after.state) > spiritCount(before.state)) moments.push('ghostBanished');
+  if (before.state.recall?.status === 'pending' && after.state.recall?.status === 'solved') moments.push('seals');
   return moments;
 }
 

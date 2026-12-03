@@ -147,7 +147,7 @@ export const submissionArb: fc.Arbitrary<unknown> = fc
   // fast-check records have a null prototype; copy to an ordinary object.
   .map((record): unknown => ({ ...record }));
 
-/** Any of the 14 Event variants with small ID pools; always plain JSON. */
+/** Any of the 18 Event variants with small ID pools; always plain JSON. */
 export const eventArb: fc.Arbitrary<Event> = fc.oneof(
   idArb.map((manifestId): Event => ({ kind: 'RunStarted', manifestId })),
   idArb.map((roomId): Event => ({ kind: 'RoomPublished', roomId })),
@@ -163,6 +163,12 @@ export const eventArb: fc.Arbitrary<Event> = fc.oneof(
   idArb.map((slotId): Event => ({ kind: 'Challenged', slotId })),
   idArb.map((slotId): Event => ({ kind: 'EvidenceContinued', slotId })),
   fc.constant<Event>({ kind: 'FinalDoorEntered' }),
+  fc
+    .tuple(fc.nat(8).map((n) => `sigil-${n}`), fc.nat(9))
+    .map(([sigilId, slotIndex]): Event => ({ kind: 'RecallSigilPlaced', sigilId, slotIndex })),
+  fc.nat(9).map((slotIndex): Event => ({ kind: 'RecallSigilReturned', slotIndex })),
+  fc.constant<Event>({ kind: 'RecallHelpUsed' }),
+  fc.constant<Event>({ kind: 'RecallSkipped' }),
   fc.constant<Event>({ kind: 'RunLeft' }),
   fc.constant<Event>({ kind: 'RunResumed' }),
 );

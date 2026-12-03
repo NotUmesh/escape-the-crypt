@@ -40,10 +40,11 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 640
       await expectUncovered(seal);
     }
     await expect(door.getByText('5 seals remain', { exact: true })).toBeVisible();
-    const ghostBodies = art.locator('[data-ghost] .ghost-art__body');
-    await expect(ghostBodies).toHaveCount(2);
-    await expect(ghostBodies.first()).toHaveCSS('animation-name', 'none');
-    const menu = door.getByRole('button', { name: ROOM_SHELL_COPY.menu, exact: true });
+    // Each due ghost has taken over its seal (Step 6): it hovers in front, and nothing pulses under reduced motion.
+    await expect(art.getByTestId('seal-ghost')).toHaveCount(2);
+    await expect(art.locator('.final-door__seal[data-haunted="true"] .final-door__seal-button').first()).toHaveCSS('animation-name', 'none');
+    // The door's own Menu, in its header (a seal's close-up has its own, as in the rooms).
+    const menu = door.locator('.play-stage__hud').getByRole('button', { name: ROOM_SHELL_COPY.menu, exact: true });
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expectUncovered(fourthSeal);

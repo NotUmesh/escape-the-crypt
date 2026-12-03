@@ -21,6 +21,8 @@ export interface BuildManifestOptions {
   readonly finalDoorQuestions?: number;
   /** Without a seed the builder uses no randomness at all. */
   readonly seed?: number;
+  /** The final recall word. Absent by default, and then the manifest has no such field. */
+  readonly recallWord?: string;
 }
 
 function clamp(value: number | undefined, min: number, max: number, fallback: number): number {
@@ -124,5 +126,6 @@ export function buildManifest(options: BuildManifestOptions = {}): CryptManifest
     manifestId: options.manifestId ?? 'fixture-manifest',
     rooms,
     finalDoor: { slots: finalSlots },
+    ...(options.recallWord === undefined ? {} : { recallWord: options.recallWord }),
   };
 }

@@ -172,3 +172,14 @@ describe('runtime termination (escape)', () => {
     }, 60_000);
   }
 });
+
+/**
+ * Feature: final-recall-sigils, task 4.5: the model-based run with the four recall events. The wrapper
+ * checks I1 to I5 after every command, and each run must still reach the escape afterwards.
+ */
+describe('runtime model with the final recall (fc.commands)', () => {
+  /** **Validates: Requirements 1.5, 5.5, 6.12** */
+  it('keeps I1 to I5 after every command, and escape stays reachable', () => {
+    runPolicy('seeded random', { leaning: true, recall: true });
+  });
+});

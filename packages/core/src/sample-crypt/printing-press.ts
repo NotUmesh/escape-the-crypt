@@ -1,5 +1,5 @@
-import { buildSampleFromLayout } from './sample-builder';
-import type { SampleCryptError, SampleCryptResult, SampleLayout, SampleQuestionsFile } from './sample-builder';
+import { buildSampleFromLayout, versionedLayout } from './sample-builder';
+import type { SampleCryptError, SampleCryptResult, SampleLayout, SampleVersion, SampleQuestionsFile } from './sample-builder';
 import type { Result } from '../types';
 
 export const PRINTING_PRESS_CONCEPT_TITLES: Readonly<Record<string, string>> = {
@@ -67,10 +67,13 @@ const LONG_LAYOUT: SampleLayout = {
 };
 
 /** Builds the printing-press sample crypt from `samples/printing-press.txt` and its questions file. */
+/** The final recall word of the `-v3` build; a whole word in the sample's notes. */
+const RECALL_WORD = 'PRESS';
+/** Builds the sample; `version` picks the build a saved run recorded (default: the original). */
 export function buildPrintingPressSampleCrypt(
   notesText: string,
   questionsJson: SampleQuestionsFile,
-  expanded = false,
+  version: SampleVersion = 'legacy',
 ): Result<SampleCryptResult, SampleCryptError> {
-  return buildSampleFromLayout(expanded ? LONG_LAYOUT : LAYOUT, notesText, questionsJson);
+  return buildSampleFromLayout(versionedLayout(version, LAYOUT, LONG_LAYOUT, RECALL_WORD), notesText, questionsJson);
 }

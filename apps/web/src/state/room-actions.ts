@@ -14,6 +14,11 @@ export type RoomAction =
   | { readonly type: 'challenge'; readonly slotId: string }
   | { readonly type: 'continueEvidence'; readonly slotId: string }
   | { readonly type: 'enterFinalDoor' }
+  // The final recall (final-recall-sigils): one action per event.
+  | { readonly type: 'placeSigil'; readonly sigilId: string; readonly slotIndex: number }
+  | { readonly type: 'returnSigil'; readonly slotIndex: number }
+  | { readonly type: 'useRecallHelp' }
+  | { readonly type: 'skipRecall' }
   | { readonly type: 'playAgain'; readonly keepEscaped?: true }
   | { readonly type: 'returnToStart' };
 

@@ -33,6 +33,9 @@ import {
   runLeft,
   runResumed,
 } from './runtime-model-escape-commands';
+import { escapeFromAnyState } from './escape-driver';
+import { recallWordArb } from './recall-arbitraries';
+import { recallHelp, recallPlaced, recallReturned, recallSkipped } from './runtime-model-recall-commands';
 import { apply } from '../runtime/apply';
 import { initial } from '../runtime/initial';
 import type { CryptManifest } from '../runtime/manifest-types';
@@ -75,6 +78,16 @@ const progressionArbs: fc.Arbitrary<RuntimeCommand>[] = [
   fc.constant(null).map(roomAdvanced),
   fc.constant(null).map(cryptFinalised),
   fc.constant(null).map(finalDoorEntered),
+];
+
+/** The four recall commands (final-recall-sigils 4.5), weighted so runs at the door use them. */
+const recallArbs: fc.Arbitrary<RuntimeCommand>[] = [
+  fc.tuple(pickArb, pickArb).map(([s, i]) => recallPlaced(s, i)),
+  fc.tuple(pickArb, pickArb).map(([s, i]) => recallPlaced(s, i)),
+  pickArb.map(recallReturned),
+  fc.constant(null).map(recallHelp),
+  fc.constant(null).map(recallSkipped),
+  ...progressionArbs,
 ];
 
 /** The learner's choice of action, by policy. */
@@ -138,6 +151,11 @@ export interface PolicyOptions {
   leaning?: boolean;
   /** When set, the run uses this fixed seed and collects coverage counters into `coverage`. */
   coverage?: Coverage;
+  /**
+   * final-recall-sigils 4.5: manifests carry a recall word, the four recall commands join in, and every
+   * run must still reach the escape afterwards. Off by default, so the pinned coverage runs are unchanged.
+   */
+  recall?: boolean;
 }
 
 /**
@@ -145,15 +163,16 @@ export interface PolicyOptions {
  * with `coverage` the seed is fixed so the counters are reproducible.
  */
 export function runPolicy(policy: Policy, options: PolicyOptions = {}): void {
-  const { inspect, leaning = false, coverage } = options;
+  const { inspect, leaning = false, coverage, recall = false } = options;
   // Learner commands are weighted so that a run reaches the later paths (return slots, replacements)
   // in nearly every batch.
   const learner = learnerArbs(policy);
-  const arbs = [...commonArbs, ...learner, ...learner, ...learner, ...learner, ...(leaning ? progressionArbs : [])];
+  const arbs = [...commonArbs, ...learner, ...learner, ...learner, ...learner, ...(leaning ? progressionArbs : []), ...(recall ? recallArbs : [])];
   const commands = fc.commands(arbs, { size: 'large', maxCommands: leaning ? 300 : 120 });
   let reached = 0;
+  let atDoorWithRecall = 0;
   fc.assert(
-    fc.property(manifestArb, commands, (manifest, cmds) => {
+    fc.property(recall ? manifestArb.chain((m) => recallWordArb.map((recallWord) => ({ ...m, recallWord }))) : manifestArb, commands, (manifest, cmds) => {
       const setup = (): { model: Model; real: Real } => ({
         model: { started: false, published: false, entered: false, candles: 0, judged: 0, hints: 0 },
         real: { state: initial(manifest, SETTINGS), trace: [] },
@@ -163,9 +182,14 @@ export function runPolicy(policy: Policy, options: PolicyOptions = {}): void {
       reached += s.real.state.rooms.flatMap((r) => r.lockSlots).filter((x) => x.status !== 'open').length;
       if (coverage) tally(manifest, s.real, coverage);
       inspect?.(manifest, s.real);
+      if (recall) {
+        expect(escapeFromAnyState(s.real.state, cmds.toString().length).status).toBe('escaped');
+        atDoorWithRecall += s.real.state.recall === null ? 0 : 1;
+      }
     }),
     coverage ? { numRuns: COVERAGE_RUN.numRuns, seed: COVERAGE_RUN.seed } : { numRuns: 100 },
   );
-  // Coverage guard: the generated runs do reach settled slots.
+  // Coverage guard: the generated runs do reach settled slots (and, with recall, a door with a recall).
   expect(reached).toBeGreaterThan(0);
+  if (recall) expect(atDoorWithRecall).toBeGreaterThan(0);
 }

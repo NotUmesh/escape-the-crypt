@@ -64,5 +64,6 @@ export function initial(manifest: CryptManifest, settings: RunSettings): State {
     ghosts: [],
     concepts: conceptIds.map(conceptRecord),
     focusedSlotId: null,
+    recall: null,
   };
 }

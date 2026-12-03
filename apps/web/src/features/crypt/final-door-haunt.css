@@ -1,0 +1,91 @@
+/* Seals a ghost has taken over, at the final door: cold glow, the ghost hovering in front. */
+.final-door__seal[data-haunted='true'] :is(.final-door__seal-button, [role='img']) {
+  border-radius: 50%;
+  box-shadow: 0 0 1.25rem 0.35rem color-mix(in srgb, var(--spectre-300) 60%, transparent);
+  animation: seal-possess 2.8s ease-in-out infinite alternate;
+}
+@keyframes seal-possess {
+  from { filter: brightness(0.9); }
+  to { filter: brightness(1.3); }
+}
+.final-door__seal-ghost {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 25%;
+  width: 5.5rem;
+  aspect-ratio: 2 / 3;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.final-door__seal-ghost :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* One line where the others sit; a long title wraps downward, never over the seal. */
+.final-door__art .final-door__seal[data-haunted='true'] .final-door__seal-label {
+  top: calc(100% - 1.25rem);
+  bottom: auto;
+  max-width: 7.5rem;
+  white-space: normal;
+  background: var(--stone-950);
+}
+.final-door__seal--placed .final-door__seal-label {
+  max-width: 7.5rem;
+}
+.final-door__seal-haunted {
+  display: block;
+  color: var(--spectre-300);
+}
+/* Banished: the ghost rises and thins away; the line shows; the spirit candle stays. */
+.final-door__seal-dissolve {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 3rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: seal-dissolve 900ms ease-out forwards;
+}
+@keyframes seal-dissolve {
+  0% { opacity: 0.9; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 4rem)) scale(0.7); }
+}
+.final-door__seal-banished {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% -0.25rem;
+  width: max-content;
+  padding: 0.15rem 0.6rem;
+  background: var(--parchment-100);
+  color: var(--ink-900);
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+.final-door__seal-spirit {
+  position: absolute;
+  right: -0.5rem;
+  bottom: 0.5rem;
+  width: 1.25rem;
+  height: 2.5rem;
+  pointer-events: none;
+}
+.final-door__seal-spirit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .final-door__seal[data-haunted='true'] :is(.final-door__seal-button, [role='img']),
+  .final-door__seal-dissolve {
+    animation: none;
+  }
+  .final-door__seal-dissolve {
+    display: none;
+  }
+}

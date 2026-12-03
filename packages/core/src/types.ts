@@ -92,6 +92,11 @@ export type Event =
   | { readonly kind: 'Challenged'; readonly slotId: string }
   | { readonly kind: 'EvidenceContinued'; readonly slotId: string }
   | { readonly kind: 'FinalDoorEntered' }
+  /** The final recall (final-recall-sigils): put a sigil in a slot, take one back, ask for one, or skip. */
+  | { readonly kind: 'RecallSigilPlaced'; readonly sigilId: string; readonly slotIndex: number }
+  | { readonly kind: 'RecallSigilReturned'; readonly slotIndex: number }
+  | { readonly kind: 'RecallHelpUsed' }
+  | { readonly kind: 'RecallSkipped' }
   | { readonly kind: 'RunLeft' }
   | { readonly kind: 'RunResumed' };
 
@@ -111,6 +116,10 @@ export const EVENT_KINDS = [
   'Challenged',
   'EvidenceContinued',
   'FinalDoorEntered',
+  'RecallSigilPlaced',
+  'RecallSigilReturned',
+  'RecallHelpUsed',
+  'RecallSkipped',
   'RunLeft',
   'RunResumed',
 ] as const satisfies readonly EventKind[];
@@ -137,7 +146,15 @@ export type RuntimeErrorKind =
   | 'hint-already-used'
   | 'final-door-unavailable'
   | 'run-not-left'
-  | 'cannot-leave';
+  | 'cannot-leave'
+  // The final recall (final-recall-sigils).
+  | 'recall-unavailable'
+  | 'recall-resolved'
+  | 'recall-not-at-door'
+  | 'recall-unknown-sigil'
+  | 'recall-slot-out-of-range'
+  | 'recall-slot-locked'
+  | 'recall-slot-empty';
 
 /** A typed rejection. Extra fields are diagnostics only and never carry user content. */
 export type Typed_Rejection = {

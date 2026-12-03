@@ -4,6 +4,8 @@ import type { Event, State } from '@escape-the-crypt/core';
 import { SAMPLE_CRYPT } from '../../test-support/sample-bundle';
 import { RUN_SETTINGS } from '../../state/room-binding';
 import { keeperMoments } from './crypt-keeper';
+import { buildManifest } from '../../../../../packages/core/src/test-support/manifest-fixture';
+import { playToDoor } from '../../../../../packages/core/src/test-support/recall-door';
 
 const start = initial(SAMPLE_CRYPT.manifest, RUN_SETTINGS);
 const roomId = start.rooms[0]?.roomId ?? '';
@@ -36,5 +38,21 @@ describe('the Crypt Keeper\'s moments', () => {
     if (room === undefined) throw new Error('no room');
     const banished: State = { ...start, rooms: [{ ...room, spiritCandles: [{ conceptId: 'c', returnSlotId: 'r' }] }, ...start.rooms.slice(1)] };
     expect(keeperMoments(run(start, []), run(banished, [{ kind: 'AnswerSubmitted', slotId: 'r', submission: 'x' }]))).toEqual(['ghostBanished']);
+  });
+});
+describe('the Crypt Keeper at the final door (final-recall-sigils)', () => {
+  const door = playToDoor(buildManifest({ rooms: 1, conceptsPerRoom: 3, recallWord: 'HEART', alternates: false }));
+  const before = { state: start, events: door.events.slice(0, -1) };
+  it('says "The final recall�" as the card opens, then the seals line once they wake', () => {
+    expect(keeperMoments(before, { state: door.state, events: door.events })).toEqual(['finalDoor']);
+    const skipped = { ...door.state, recall: door.state.recall === null ? null : { ...door.state.recall, status: 'skipped' as const } };
+    expect(keeperMoments({ state: door.state, events: door.events }, { state: skipped, events: [...door.events, { kind: 'RecallSkipped' }] }))
+      .toEqual(['seals']);
+    const solved = { ...door.state, recall: door.state.recall === null ? null : { ...door.state.recall, status: 'solved' as const } };
+    expect(keeperMoments({ state: door.state, events: door.events }, { state: solved, events: [...door.events, { kind: 'RecallHelpUsed' }] }))
+      .toEqual(['seals']);
+  });
+  it('goes straight to the seals line at a door with no puzzle', () => {
+    expect(keeperMoments(before, { state: { ...door.state, recall: null }, events: door.events })).toEqual(['seals']);
   });
 });

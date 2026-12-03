@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import type { ReactNode } from 'react';
+import { SAMPLE_CRYPT_LABEL } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomBinding } from '../../state/room-binding';
 import { AutopsyScroll } from '../desk/autopsy-scroll';
@@ -52,6 +53,8 @@ export function CryptRunView({
   const { state, notices, phase, startError } = binding;
   const menu = useContext(PlayMenuSlot);
   const hosted = useContext(HauntChapter) !== null;
+  // "Sample crypt" sits in the door's header, not in a bar of its own.
+  const sampleLabel = binding.assets?.source !== 'notes';
   const escapeEvidence = !escapeEvidenceDismissed && binding.assets !== null &&
     (state?.finalDoor.slots.some((slot) => slot.evidencePanelOpen) ?? false);
   useSceneAmbience(phase !== 'running' || state === null ? null :
@@ -77,7 +80,8 @@ export function CryptRunView({
           rolling={rolling}
         />
       ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay, rolling });
-      view = <>{menu ? <div className="crypt-autopsy-menu">{menu}</div> : null}{autopsy}</>;
+      view = <>{menu ? <div className="crypt-autopsy-menu">{menu}</div> : null}
+        {sampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}{autopsy}</>;
     } else if (escapeEvidence) {
       view = (
         <FinalDoor
@@ -89,10 +93,11 @@ export function CryptRunView({
           eventLog={binding.eventLog}
           loadSceneImpl={loadSceneImpl}
           onEscapeEvidenceDismissed={() => onEscapeEvidenceDismissed()}
+          showSampleLabel={sampleLabel}
         />
       );
     } else {
-      view = <FinalDoor escaped state={state} loadSceneImpl={loadSceneImpl} onOpenAutopsy={() => onOpenAutopsy()} />;
+      view = <FinalDoor escaped state={state} loadSceneImpl={loadSceneImpl} onOpenAutopsy={() => onOpenAutopsy()} showSampleLabel={sampleLabel} />;
     }
   } else if (state.status === 'in progress') {
     view = state.atFinalDoor ? (
@@ -104,6 +109,8 @@ export function CryptRunView({
         rejection={binding.rejection}
         eventLog={binding.eventLog}
         loadSceneImpl={loadSceneImpl}
+        showSampleLabel={sampleLabel}
+        runId={binding.runId}
       />
     ) : (
       <RoomScreen

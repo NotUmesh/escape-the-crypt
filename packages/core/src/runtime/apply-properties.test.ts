@@ -87,7 +87,7 @@ describe('Property 5: Invalid events are no-ops', () => {
   });
 
   /** **Validates: Requirements 3.1, 3.6, 3.7** */
-  it('an invalid instance of every one of the 14 event kinds is rejected and leaves State unchanged', () => {
+  it('an invalid instance of every one of the 18 event kinds is rejected and leaves State unchanged', () => {
     const invalidByKind: Record<Event['kind'], Event> = {
       RunStarted: { kind: 'RunStarted', manifestId: 'other-manifest' },
       RoomPublished: { kind: 'RoomPublished', roomId: 'no-such-room' },
@@ -101,6 +101,11 @@ describe('Property 5: Invalid events are no-ops', () => {
       Challenged: { kind: 'Challenged', slotId: 'no-such-slot' },
       EvidenceContinued: { kind: 'EvidenceContinued', slotId: 'no-such-slot' },
       FinalDoorEntered: { kind: 'FinalDoorEntered' },
+      // Not at the final door yet, so every recall event is refused.
+      RecallSigilPlaced: { kind: 'RecallSigilPlaced', sigilId: 'sigil-0', slotIndex: 0 },
+      RecallSigilReturned: { kind: 'RecallSigilReturned', slotIndex: 0 },
+      RecallHelpUsed: { kind: 'RecallHelpUsed' },
+      RecallSkipped: { kind: 'RecallSkipped' },
       RunLeft: { kind: 'RunLeft' },
       RunResumed: { kind: 'RunResumed' },
     };

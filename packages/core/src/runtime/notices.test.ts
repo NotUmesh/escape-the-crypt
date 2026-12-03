@@ -18,6 +18,7 @@ describe('notices', () => {
     expect(NOTICE_ORDER).toEqual([
       'candleLit',
       'ghostLaidToRest',
+      'recallSolved',
       'ghostSpawned',
       'sealCracked',
       'roomCleared',

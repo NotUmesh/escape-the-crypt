@@ -1,5 +1,5 @@
-import { buildSampleFromLayout } from './sample-builder';
-import type { SampleCryptError, SampleCryptResult, SampleLayout, SampleQuestionsFile } from './sample-builder';
+import { buildSampleFromLayout, versionedLayout } from './sample-builder';
+import type { SampleCryptError, SampleCryptResult, SampleLayout, SampleVersion, SampleQuestionsFile } from './sample-builder';
 import type { Result } from '../types';
 
 export const HTTPS_CONCEPT_TITLES: Readonly<Record<string, string>> = {
@@ -55,10 +55,13 @@ const STANDARD_LAYOUT: SampleLayout = {
 };
 
 /** Builds the HTTPS sample crypt from `samples/https.txt` and its questions file. */
+/** The final recall word of the `-v3` build; a whole word in the sample's notes. */
+const RECALL_WORD = 'HTTPS';
+/** Builds the sample; `version` picks the build a saved run recorded (default: the original). */
 export function buildHttpsSampleCrypt(
   notesText: string,
   questionsJson: SampleQuestionsFile,
-  expanded = false,
+  version: SampleVersion = 'legacy',
 ): Result<SampleCryptResult, SampleCryptError> {
-  return buildSampleFromLayout(expanded ? STANDARD_LAYOUT : LAYOUT, notesText, questionsJson);
+  return buildSampleFromLayout(versionedLayout(version, LAYOUT, STANDARD_LAYOUT, RECALL_WORD), notesText, questionsJson);
 }

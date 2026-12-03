@@ -203,6 +203,8 @@ export const CryptManifestSchema = z
     manifestId: z.string().min(1),
     rooms: z.array(RoomSpecSchema),
     finalDoor: z.strictObject({ slots: z.array(FinalDoorSlotSpecSchema).min(0).max(4) }),
+    /** The final recall word (final-recall-sigils). Absent means no puzzle; never null. */
+    recallWord: z.string().regex(/^[A-Z]{4,8}$/).optional(),
   })
   .superRefine((manifest, ctx) => {
     const ids = new Set<string>();

@@ -1,5 +1,6 @@
 import type { HintEffectSpec, JudgeResult, LockType } from '../types';
 import type { CryptManifest, RunSettings } from './manifest-types';
+import type { RecallState } from './recall-types';
 
 export type SlotStatus = 'open' | 'solved' | 'settled' | 'challenged';
 
@@ -129,4 +130,9 @@ export interface State {
   readonly ghosts: readonly GhostState[];
   readonly concepts: readonly ConceptRecord[];
   readonly focusedSlotId: string | null;
+  /**
+   * The final recall (final-recall-sigils). Null when there is no puzzle: no word, the final door not
+   * entered yet, or no station dropped a letter. Plain JSON.
+   */
+  readonly recall: RecallState | null;
 }

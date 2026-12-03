@@ -4,6 +4,7 @@ import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
   BRING_NOTES_COPY,
+  RECALL_COPY,
   STATIONS_GUIDE_COPY,
   STATION_COPY,
   FRONT_OF_HOUSE_COPY,
@@ -135,6 +136,16 @@ export async function skipEndgameClip(page: Page): Promise<void> {
   await expect(gate).toHaveCount(0);
 }
 
+/**
+ * At the final door: when the final recall card is up, presses "Skip the recall" so the seals wake.
+ * A door without a recall word shows its seals at once.
+ */
+export async function skipRecall(page: Page): Promise<void> {
+  const card = page.getByTestId('recall-card');
+  await expect(page.locator('.final-door__seal-button').or(card).first()).toBeVisible();
+  if ((await card.count()) > 0) await card.getByRole('button', { name: RECALL_COPY.skip, exact: true }).click();
+  await expect(card).toHaveCount(0);
+}
 /** From the start of the app: paste notes, confirm them, choose "Enter the crypt", then skip the descent. */
 export async function enterCrypt(page: Page): Promise<void> {
   await page.goto('/ingest');

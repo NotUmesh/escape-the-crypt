@@ -10,6 +10,8 @@ export type Outcome_Notice =
   | { readonly kind: 'ghostLaidToRest'; readonly conceptId: string }
   | { readonly kind: 'sealCracked'; readonly slotId: string }
   | { readonly kind: 'roomCleared'; readonly roomId: string }
+  /** The final recall's slots now spell its word (final-recall-sigils). Emitted once. */
+  | { readonly kind: 'recallSolved' }
   | { readonly kind: 'escaped' };
 
 export type NoticeKind = Outcome_Notice['kind'];
@@ -18,6 +20,7 @@ export type NoticeKind = Outcome_Notice['kind'];
 export const NOTICE_ORDER: readonly NoticeKind[] = [
   'candleLit',
   'ghostLaidToRest',
+  'recallSolved',
   'ghostSpawned',
   'sealCracked',
   'roomCleared',
@@ -50,6 +53,10 @@ export function sealCracked(slotId: string): Outcome_Notice {
 
 export function roomCleared(roomId: string): Outcome_Notice {
   return { kind: 'roomCleared', roomId };
+}
+
+export function recallSolved(): Outcome_Notice {
+  return { kind: 'recallSolved' };
 }
 
 export function escaped(): Outcome_Notice {
