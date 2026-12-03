@@ -155,7 +155,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
     beginDescent('clips');
     bindingDispatch({ type: 'startRun' });
   }, [bindingDispatch, beginDescent]);
-  const generated = useGeneratedStart(generationState, readyCrypt, renderStart !== undefined, startGenerated);
+  const generated = useGeneratedStart(generationState, readyCrypt, renderStart !== undefined, startGenerated, deps.factory);
   // The stopped message is read through the host's announcer, not a region here. The progress line is
   // read by the host's dig screen, once, so it is not sent from here as well.
   const generationStatus = generationState.status;

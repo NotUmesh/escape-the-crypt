@@ -1,35 +1,66 @@
+/*
+ * "Read this first" as a full-screen spread. Type and spacing scale with the window (the smaller of
+ * its width and height decides), so the pages fill the parchment at 1920x1080 and 2560x1440 and still
+ * fit with no scroll at 1280x720 and 1024x640. The stations guide inherits the size: it is in em.
+ */
 .letter-spread {
+  --spread-size: clamp(1rem, 0.4rem + min(0.85vw, 1.55vh), 2rem);
   box-sizing: border-box;
   width: 100vw;
   max-width: 100vw;
   height: 100dvh;
   max-height: 100dvh;
   margin: 0;
-  padding: clamp(0.75rem, 3vh, 2.5rem) clamp(0.75rem, 4vw, 4rem);
+  padding: clamp(0.75rem, 3vh, 3rem) clamp(0.75rem, 4vw, 5rem);
   border: 0;
   background: var(--stone-950) var(--letter-art, none) center / cover no-repeat;
   color: var(--ink-900);
+  font-size: var(--spread-size);
 }
 .letter-spread[open] { display: grid; }
 .letter-spread::backdrop { background: var(--stone-950); }
 .letter-spread__pages {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(0.5rem, 2vw, 1.5rem);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.25em;
   min-height: 0;
 }
 .letter-spread__page {
   box-sizing: border-box;
   min-height: 0;
+  /* Scrolling is only a fallback for windows smaller than the supported sizes. */
   overflow: auto;
   background: var(--parchment-100);
   border: 1px solid var(--paper-edge);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--stone-950) 60%, transparent);
 }
-.letter-spread__page--left { display: grid; align-content: start; gap: 0.75rem; padding: 1.25rem 1.5rem; }
-.letter-spread__page--left h2 { margin: 0; font: 700 1.5rem / 1.2 var(--font-title); }
+.letter-spread__page--left {
+  display: grid;
+  align-content: start;
+  gap: 1em;
+  padding: 1.5em 1.75em;
+  line-height: 1.5;
+}
+.letter-spread__page--left h2 { margin: 0; font: 700 1.5em / 1.2 var(--font-title); }
 .letter-spread__page--left h2:focus-visible { outline: var(--focus-ring-on-light, 2px solid var(--ink-900)); outline-offset: 3px; }
-.letter-spread__page--left p, .letter-spread__page--left ul { margin: 0; }
-.letter-spread__page--left ul { padding-inline-start: 1.25rem; display: grid; gap: 0.35rem; }
-.letter-spread__page--left button { justify-self: start; }
-.letter-spread__page--right .stations-guide { min-height: 100%; border: 0; }
+.letter-spread__page--left p { margin: 0; }
+/* The lore: a short italic passage, set off from the note by a rule. */
+.letter-spread__lore {
+  display: grid;
+  gap: 0.3em;
+  padding-inline-start: 0.9em;
+  border-inline-start: 2px solid var(--paper-edge);
+  font-style: italic;
+}
+.letter-spread__how { display: grid; gap: 0.4em; }
+.letter-spread__how h3 { margin: 0; font: 700 1.05em / 1.25 var(--font-title); }
+.letter-spread__how ul { margin: 0; padding-inline-start: 1.25em; display: grid; gap: 0.3em; }
+.letter-spread__page--left button { justify-self: start; font-size: 1em; }
+.letter-spread__page--right .stations-guide {
+  /* The pictures may take a little more of the window here: the spread has no bar above it. */
+  --station-art-max: 15vh;
+  min-height: 100%;
+  border: 0;
+  padding: 1em 1.25em;
+  font-size: 1em;
+}

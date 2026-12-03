@@ -15,6 +15,8 @@ import { useOptionalSound, useSceneAmbience } from '../sound';
 import type { IngestFlowProps } from '../ingest/ingest-flow';
 import type { NotesStore } from '../ingest/notes-store';
 import { ResumeEntry, restoreFailureText } from '../start/resume-entry';
+import { FreshCryptEntry } from '../start/fresh-crypt-entry';
+import type { BuiltCrypt } from '../../state/room-binding';
 import { BookExport } from './book-export';
 import { JudgeAccess } from './judge-access';
 import { BringNotesScreen } from './bring-notes-screen';
@@ -140,8 +142,13 @@ export function FrontOfHouseStart({
     onContinue(restored.value, fromTop ? 'desk-top' : undefined);
     return null;
   };
+  // A generated crypt saved when it was ready but never entered: Continue goes through the guide.
+  const startFresh = (crypt: BuiltCrypt): void =>
+    guarded(cardForSaved(crypt.manifest, 'generated'), () => onStartAgain(crypt));
   const renderBookActions = (entry: ShelfEntry): ReactNode =>
-    entry.runId === null ? null : (
+    entry.runId === null ? (entry.source === 'generated'
+      ? <FreshCryptEntry key={entry.manifestId} deps={deps} manifestId={entry.manifestId} onStart={startFresh} announce={announce} />
+      : null) : (
       <>
         {entry.status === 'escaped' ? (
           <SavedAutopsy key={entry.runId} runId={entry.runId} deps={deps} announce={announce} onReplay={onStartAgain} />

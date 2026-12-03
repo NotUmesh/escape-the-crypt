@@ -74,6 +74,7 @@ export const LETTER_COPY = {
     'Others came before you. They stopped remembering, and never found their way out.',
     'Their notes are still on the desk.',
   ],
+  howHeading: 'How it works',
   how: [
     'Your notes become the locks.',
     'Every answer shows the passage that proves it.',
