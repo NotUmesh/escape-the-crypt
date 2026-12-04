@@ -99,7 +99,7 @@ pnpm e2e          # Playwright: Chromium and Firefox, including axe scans
 ```
 
 - Tests never call a real AI provider. They replay recorded cassettes, and the end-to-end tests answer the worker origin with a fake.
-- Counts at commit `ac186aa` (2026-12-04): core 227 files, 1,925 tests (plus 1 expected failure); web 207 files, 1,578 tests; worker 39 files, 478 tests; scripts 13 files, 224 tests; all pass. The last full end-to-end run in `docs/build-log.md` (Step 7) was 483 passed and 1 skipped, with 1 known flaky axe test that passes on a re-run.
+- Counts at commit `4203fe2` (2026-12-04): core 227 files, 1,925 tests (plus 1 expected failure); web 207 files, 1,578 tests; worker 39 files, 478 tests; scripts 13 files, 224 tests; all pass. The last full end-to-end run in `docs/build-log.md` (Step 7) was 483 passed and 1 skipped, with 1 known flaky axe test that passes on a re-run.
 - Paid evaluation runs go only through the evaluation skill (`.kiro/skills/evaluation/SKILL.md`). Replaying recorded cassettes is free:
   `pnpm --filter @escape-the-crypt/worker eval replay --model <model-id> --policy both`
 

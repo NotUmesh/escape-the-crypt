@@ -4,7 +4,7 @@ Escape the Crypt was planned and built around Kiro's spec workflow: 8 specs, 8 s
 
 **Which work was done in Kiro, and which wasn't.** The engine, the specs, the tests, the hooks, steering, the agents, the Power and the evaluation skill were built in Kiro (Nov 23–28). Kiro credits ran out on Nov 28; from then until Dec 2 the game's visual "costume" (desk, room screen, lock overlay, costume pieces, the first sound wiring) was written outside Kiro, with GitHub Copilot and Claude, and those build-log entries say "outside Kiro". With credits restored on Dec 2, the last eight screen-by-screen steps (the landing, the desk and stations guide, the generation progress, the rooms, the final-door puzzle, the escape and the Autopsy) were built in Kiro again, one in the Kiro CLI. Planning briefs, reviews of Kiro's output, the art (rendered in Blender) and the evaluation drafts were made with other tools and are disclosed in `ASSETS.md` and `docs/briefs/`.
 
-**Where numbers come from.** Counts were taken on 2026-12-04 at commit `ac186aa` with the commands shown next to them; other figures are copied from files in the repo or from `docs/build-log.md`.
+**Where numbers come from.** Counts were taken on 2026-12-04 at commit `4203fe2` with the commands shown next to them; other figures are copied from files in the repo or from `docs/build-log.md`.
 
 ## Evidence index
 
@@ -30,12 +30,12 @@ Escape the Crypt was planned and built around Kiro's spec workflow: 8 specs, 8 s
 | --- | --- | --- |
 | 1 Ingestion and evidence | `.kiro/specs/ingestion-and-evidence/` | `4268dae` requirements, design, tasks; `60d29d2` "Spec 1 complete" |
 | 2 Room runtime | `.kiro/specs/room-runtime/` | `2e455b9` brief and requirements; `84693b1` design and tasks; `702dccc` "spec 2 complete" |
-| 3 Generation and evaluation | `.kiro/specs/generation-and-evaluation/` | `646704a` phase 1; `9baf6f0` phase 1 complete; `8b8061d` design and tasks for phases 2 and 3; `974395c` phase 3 built; `e3b6b39` phase 5 design and tasks; `c055c8f` phase 5 built |
-| Room play | `.kiro/specs/room-play/` | `c7351de` requirements, design, tasks; `e69e1fc` reconciliation; `337c163` task 13 checkpoint |
-| 4 Persistence | `.kiro/specs/persistence/` | `6a38f27` brief with addendum; `f2d3471` design and tasks; `f67a049`, `13ef593`, `b0bcbfd` phases 1 to 4 |
-| Lock types | `.kiro/specs/lock-types/` | `1e4c0f7` requirements, design, tasks |
+| 3 Generation and evaluation | `.kiro/specs/generation-and-evaluation/` | `2d8a349` phase 1; `5dde6f7` phase 1 complete; `456ec8a` design and tasks for phases 2 and 3; `3ccc437` phase 3 built; `73ce6b2` phase 5 design and tasks; `f4f4510` phase 5 built |
+| Room play | `.kiro/specs/room-play/` | `3661148` requirements, design, tasks; `47a370b` reconciliation; `4dce5e6` task 13 checkpoint |
+| 4 Persistence | `.kiro/specs/persistence/` | `b27e3f6` brief with addendum; `fe0c48d` design and tasks; `f77b922`, `298b709`, `82caaf5` phases 1 to 4 |
+| Lock types | `.kiro/specs/lock-types/` | `84db254` requirements, design, tasks |
 | Haunting polish | `.kiro/specs/haunting-polish/` | requirements, design and tasks for the ghost and candle polish |
-| Final recall sigils | `.kiro/specs/final-recall-sigils/` | `8e312ba` requirements, design, tasks (Dec 2); `9fd1523` tasks run in waves (Step 6) |
+| Final recall sigils | `.kiro/specs/final-recall-sigils/` | `c4f47a5` requirements, design, tasks (Dec 2); `341e9a7` tasks run in waves (Step 6) |
 
 Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/spec3-generation-and-evaluation-brief.md`, `docs/briefs/spec4-persistence-brief.md`. Each spec's design lists numbered correctness properties: 134 headings in total (`grep -cE '^(###? |\*\*)?Property [0-9]+' .kiro/specs/*/design.md`, summed over the eight files).
 
@@ -45,9 +45,9 @@ Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/sp
 - Design (4): bound-threads used a `Set`, which JSON drops, so answers would vanish on reload; reserved final-door questions had no content; judges could not see which hint was applied; a challenged primary followed by a correct alternate matched none of the five outcomes.
 - Code review (4), tests (2), process (1): see the entry.
 
-**Story: the spec was revised when the code taught something.** `docs/build-log.md`, "Property 12 caught a design flaw in the chunker merge step", ends with "Design step 4 updated" (see section 4). Room-play has a reconciliation commit (`e69e1fc`) and the persistence spec has a brief addendum (`6a38f27`, "aligned to the built runtime and room-play").
+**Story: the spec was revised when the code taught something.** `docs/build-log.md`, "Property 12 caught a design flaw in the chunker merge step", ends with "Design step 4 updated" (see section 4). Room-play has a reconciliation commit (`47a370b`) and the persistence spec has a brief addendum (`b27e3f6`, "aligned to the built runtime and room-play").
 
-**Story: the last feature, built spec-first (Dec 2–3).** The final-door puzzle (spell the crypt's central word from sigils earned at each station) was written as a spec before any code: `8e312ba` holds the requirements (escape always possible, no drag, the word must come from the notes, old saves still load), the design (plain-JSON state, four reducer events, the selection rule for generated crypts) and the tasks. Running the tasks in waves (`9fd1523`, build log "Step 6"): task 1.1 pinned five pre-change event logs and their states before the reducer was touched; task 5.1 found that a stored word-less sample under the same ID would make saving fail with `manifest-conflict`, so the samples moved to new `-v3` IDs and each older ID keeps its own build. The six properties in its design (escape reachable from any final-door state, the sigils always spell exactly the word, save and resume keep the puzzle) were kept as written and all pass; their first two failures were in test support, not in the game.
+**Story: the last feature, built spec-first (Dec 2–3).** The final-door puzzle (spell the crypt's central word from sigils earned at each station) was written as a spec before any code: `c4f47a5` holds the requirements (escape always possible, no drag, the word must come from the notes, old saves still load), the design (plain-JSON state, four reducer events, the selection rule for generated crypts) and the tasks. Running the tasks in waves (`341e9a7`, build log "Step 6"): task 1.1 pinned five pre-change event logs and their states before the reducer was touched; task 5.1 found that a stored word-less sample under the same ID would make saving fail with `manifest-conflict`, so the samples moved to new `-v3` IDs and each older ID keeps its own build. The six properties in its design (escape reachable from any final-door state, the sigils always spell exactly the word, save and resume keep the puzzle) were kept as written and all pass; their first two failures were in test support, not in the game.
 
 **Specs compared with prompt-driven work.** The other Dec 2 steps were done from a written step list (`docs/briefs/final-steps-dec2.md`) as direct prompts, without specs. They were faster to start, and right for visual work judged by eye, but each needed a round of fixes from live play (build log, "Fixes from live play of Steps 4 and 5"). The spec-built puzzle touched the reducer, saves and samples, and needed no fix after it landed. Our rule of thumb from this project: spec anything that changes state or data; prompt directly for layout and motion, then check it live.
 
@@ -68,7 +68,7 @@ Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/sp
 | `.kiro/steering/security.md` | file match (`apps/worker/**/*.ts`, `packages/core/**/*.ts`) | Untrusted input, budget, privacy, secrets |
 | `.kiro/steering/tone.md` | auto (by description) | Voice for UI copy, errors, README |
 
-First committed in `392b7ed` "Add steering docs". It was edited as the build went: `a257ab5` (focus ring on parchment, ember rule), `17a42f7` (Zod migration note), `9baf6f0`, `2e455b9`, `38e0c61` (evaluation command added to `tech.md`).
+First committed in `392b7ed` "Add steering docs". It was edited as the build went: `a257ab5` (focus ring on parchment, ember rule), `17a42f7` (Zod migration note), `5dde6f7`, `2e455b9`, `78e31f1` (evaluation command added to `tech.md`).
 
 **Story: steering rules became tests.** The rules are not only read; most are checked by code:
 
@@ -81,9 +81,9 @@ First committed in `392b7ed` "Add steering docs". It was edited as the build wen
 | Dev set only; tests never write evaluation results | `evidence-and-honesty.md` | `packages/core/src/cassette/no-eval-results-writes.test.ts`, `recorded-only.test.ts` |
 | 44 px targets, keyboard, axe | `accessibility.md` | `apps/web/e2e/ingest-layout.e2e.ts`, `crypt-axe.e2e.ts`, `resume-entry-axe.e2e.ts` and the other `*-axe.e2e.ts` files |
 
-**Story: steering shaped a design.** `docs/briefs/front-of-house-design.md` (commit `bace3df` for the code) was written under the design-system, accessibility, evidence-and-honesty and tone rules. It follows the always-lit rule, the single live region and the 44 px targets, and it places the art styles outside `features/ingest/` because the style guard forbids `url()` and viewport units there.
+**Story: steering shaped a design.** `docs/briefs/front-of-house-design.md` (commit `502ebac` for the code) was written under the design-system, accessibility, evidence-and-honesty and tone rules. It follows the always-lit rule, the single live region and the 44 px targets, and it places the art styles outside `features/ingest/` because the style guard forbids `url()` and viewport units there.
 
-**Story: steering changed with the design, in the same commit as the code.** When the title storm was made more frequent (Step 1, `3f20e26`), Kiro edited the rule in `design-system.md` ("every 5–8 s, first event within 2 s") in the same change as the code, so the rule the next session reads matches the game. Earlier, the "Dread, not shock" and "Horror through consequence and story" rules replaced blanket bans on flashing and horror, and the flash limits (at most 3 in any second, none under reduced motion) stayed as hard rules.
+**Story: steering changed with the design, in the same commit as the code.** When the title storm was made more frequent (Step 1, `4223d5a`), Kiro edited the rule in `design-system.md` ("every 5–8 s, first event within 2 s") in the same change as the code, so the rule the next session reads matches the game. Earlier, the "Dread, not shock" and "Horror through consequence and story" rules replaced blanket bans on flashing and horror, and the flash limits (at most 3 in any second, none under reduced motion) stayed as hard rules.
 
 ---
 
@@ -131,7 +131,7 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 - Fixed: when the second split leaves a tail under 40 characters, the last two pieces are rebalanced. Code: `packages/core/src/chunker-rebalance.ts`. Property 12 and requirement 6.14 stayed as written; design step 4 was updated.
 - Commit: `70654d4` "Chunker with offset-based splitting and rebalance (task 4)". Test: `packages/core/src/chunker-size.test.ts`.
 
-**Story: the PDF line-break repair.** Commit `716b9ca` "Reflow PDF line breaks before chunking; property tests and dev notes 11-12".
+**Story: the PDF line-break repair.** Commit `18e6c4b` "Reflow PDF line breaks before chunking; property tests and dev notes 11-12".
 - Evidence in the commit: `packages/core/src/reflow.ts` (and `reflow.test.ts`, 165 lines added in that commit), generators in `packages/core/src/test-support/wrap-arbitraries.ts` and `line-break-artifacts.ts`, `packages/core/src/chunker-sentence-integrity.test.ts`, `packages/core/src/pipeline/line-break-eval.test.ts`, and two dev notes written to look like PDF text: `eval/dev/notes/dev-11-pdf-sleep-and-memory.txt` and `dev-12-pdf-feedback-and-motivation.txt` (dev-12 contains a hyphenated line break, "im-" then "prove").
 - What the code says it does (header of `reflow.ts`): it undoes hard line wrapping so the text the model reads and the text a quote is resolved against are the same string. It joins hyphen breaks, turns other single line breaks inside a paragraph into spaces, leaves blank lines alone, and keeps headings and list items. It is pure and idempotent.
 - What happened: crypts generated live from a real PDF of study notes showed words such as "hetero-sexual" in questions, answers and evidence. Kiro traced it before changing anything: `assemblePageText` keeps every hard wrap (`exam-\nple`), `chunkDocument` passed that text unchanged, and `buildNotesBlock` put it straight into the prompt, so the model saw `hetero-\nsexual` and wrote it back with a hyphen. Quote matching still worked, because `normalise.ts` joined the hyphen break only while matching, which is why it never showed up as a failed check.
@@ -143,7 +143,7 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 
 **Other examples to cite (files exist):** judges never throw on any input (`packages/core/src/test-support/judge-totality.ts`); room assembly never places two concepts with the same answer (`packages/core/src/pipeline/room-assembly-duplicates-property.test.ts`); stored notes round-trip (`packages/core/src/notes-record-roundtrip.test.ts`); export round-trip (`apps/web/src/state/storage/export-run-property.test.ts`); the share card carries no study text (`apps/web/src/features/share/share-card-no-leak.test.tsx`).
 
-**Story: the `answerKey` idempotence counterexample.** While the per-type duplicate-answer checks were extended to the combination dial (2026-11-27, late evening), the property "`answerKey` is idempotent" in `packages/core/src/checks/duplicate-answers*.test.ts` failed with the shrunk input `"A A 0"`. One pass removed one leading article and gave `"a 0"`; a second pass gave `"0"`. The bug had existed since commit `38e0c61`, where the duplicate-answer check was introduced, and every example-based test had passed. Its effect was narrow (two answers that both start with a repeated article might not be recognised as duplicates), but it was a real logic error no hand-written case had covered. Fix: `LEADING_ARTICLE` in `packages/core/src/checks/duplicate-answers.ts` now strips every leading article (`/^(?:(?:a|an|the) )+/`). Landed in commit `745f33d`.
+**Story: the `answerKey` idempotence counterexample.** While the per-type duplicate-answer checks were extended to the combination dial (2026-11-27, late evening), the property "`answerKey` is idempotent" in `packages/core/src/checks/duplicate-answers*.test.ts` failed with the shrunk input `"A A 0"`. One pass removed one leading article and gave `"a 0"`; a second pass gave `"0"`. The bug had existed since commit `78e31f1`, where the duplicate-answer check was introduced, and every example-based test had passed. Its effect was narrow (two answers that both start with a repeated article might not be recognised as duplicates), but it was a real logic error no hand-written case had covered. Fix: `LEADING_ARTICLE` in `packages/core/src/checks/duplicate-answers.ts` now strips every leading article (`/^(?:(?:a|an|the) )+/`). Landed in commit `c3a2fc1`.
 
 ---
 
@@ -171,11 +171,11 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 **First real runs (2026-11-28, one Kiro session, screen-recorded).**
 
 *crypt-keeper* read `eval/results/2026-11-27-3.json` (six lock types) and its dev cassettes. Its own report says it read only part of the data (44 of 132 accepted questions in full), so its counts are a sample. What it found, and what happened next:
-- **A dial whose units gave the answer away** (dev-04 concept 5 alternate: answer 20, units "July 20"), and **no prompt-leak check for bone ordering**. Both became Code_Checks the same day: `units-reveal-number` and `steps-listed-in-prompt` (commit `7c7e328`, `CHECK_VERSION 2026-11-28.1`). A free replay showed the units check removing exactly that question.
+- **A dial whose units gave the answer away** (dev-04 concept 5 alternate: answer 20, units "July 20"), and **no prompt-leak check for bone ordering**. Both became Code_Checks the same day: `units-reveal-number` and `steps-listed-in-prompt` (commit `4868327`, `CHECK_VERSION 2026-11-28.1`). A free replay showed the units check removing exactly that question.
 - **Odd-one-out prompts ("Which item is not…") rejected as negative questions.** The cursed-object exemption was widened in the same commit.
 - **A suggestion we rejected.** It proposed rejecting any contradicted séance option that cites the supported option's own quote. Tested against the dev and sample questions, that rule rejected good questions: one sentence ("The heart has four chambers") legitimately supports "four" and contradicts "three". The remaining séance cases it flagged are judgement calls left to the blind review. Recorded in `docs/build-log.md`.
 
-*design-critic* reviewed three live screens through Playwright MCP (below): the desk hub, the notes book and the first room of the HTTPS sample, on desktop and phone sizes. Real findings, fixed in commit `5e238bc`: lock-panel and resume buttons rendering as browser-default grey; the accessible status of a lock answered wrongly reading "settled, excluded from score", which was untrue (now "settled, not solved"); no `h1` on the room screen; no visible Close control on an open lock for touch users; a stale "Questions from your own notes are coming later" line; struck-through unavailable length options. One false alarm: a "1.78 px" focus ring came from the browser window's 0.9 device-pixel ratio, not from the 2 px token.
+*design-critic* reviewed three live screens through Playwright MCP (below): the desk hub, the notes book and the first room of the HTTPS sample, on desktop and phone sizes. Real findings, fixed in commit `6ab5370`: lock-panel and resume buttons rendering as browser-default grey; the accessible status of a lock answered wrongly reading "settled, excluded from score", which was untrue (now "settled, not solved"); no `h1` on the room screen; no visible Close control on an open lock for touch users; a stale "Questions from your own notes are coming later" line; struck-through unavailable length options. One false alarm: a "1.78 px" focus ring came from the browser window's 0.9 device-pixel ratio, not from the 2 px token.
 
 
 ---
@@ -255,7 +255,7 @@ No secrets are in the file. The server was not run headless in the config, so yo
 | Item | Path or commit |
 | --- | --- |
 | The skill | `.kiro/skills/evaluation/SKILL.md` |
-| Added | `38e0c61` "…evaluation skill + recorded dev cassettes; seance prompt v2" |
+| Added | `78e31f1` "…evaluation skill + recorded dev cassettes; seance prompt v2" |
 | Runner and capped ledger | `apps/worker/src/evaluation/cli.ts`, `capped-ledger.ts`, `run-dev-set.ts`, `result-file.ts` and their tests |
 | Recorded dev cassettes | `packages/core/src/test-support/cassettes/dev/` (12 files) |
 | Result files | `eval/results/2026-11-27.json`, `eval/results/2026-11-27-2.json` (rune cipher and séance board only), `eval/results/2026-11-27-3.json` (all six lock types) |
@@ -275,7 +275,7 @@ What the skill enforces (from `SKILL.md`): dev set only; the API key stays in th
 
 These two runs predate the later check changes. The six-type re-record after phase 5, `eval/results/2026-11-27-3.json`, ran at Check_Version `2026-11-27.5`: 12 of 12 dev notes published a crypt, 203 live calls, $0.37 spent against a $2.00 cap, p50 10.4 s and p90 14.3 s per note across all stages. Per lock type (candidates / accepted / placed in a room): rune cipher 83 / 65 / 12, séance board 35 / 29 / 9, bone ordering 13 / 12 / 9, bound threads 4 / 3 / 3, cursed object 7 / 4 / 4, combination dial 30 / 19 / 7 (10 of the dial's rejections were `number-not-in-quote`). These are dev-set tuning numbers, not a quality result: no human ratings exist yet, so Wrong_Accepted is unknown.
 
-**Story: the single-lock room.** Commit `38e0c61` is titled "Fix single-lock rooms (promote alternates, hint recompute, leak refill); duplicate-answer check; …". What the repo shows:
+**Story: the single-lock room.** Commit `78e31f1` is titled "Fix single-lock rooms (promote alternates, hint recompute, leak refill); duplicate-answer check; …". What the repo shows:
 - In `eval/results/2026-11-27.json`, 11 of the 12 dev notes assembled a room with 2 locks; `dev-12-pdf-feedback-and-motivation.txt` assembled 1. In `eval/results/2026-11-27-2.json`, all 12 notes assembled 2 locks, and every note reports `duplicateAnswers: 0`.
 - The fix and its tests are in the same commit: `packages/core/src/pipeline/room-assembly-select.ts`, `room-assembly-promotion.test.ts`, `room-assembly-duplicates-property.test.ts`, `packages/core/src/checks/duplicate-answers.ts`, and the `replay --policy both` option of the evaluation CLI, which compares assembly policies on recorded cassettes at no cost.
 - What happened: live crypts in production kept coming out with a single lock per room, and the first guess was that séance-board questions were being rejected. The first recorded run disproved it: séance questions were accepted 74 of 83 times. Replaying the same recorded calls through the old and the new assembly (`eval replay --policy both`, free) gave rooms with 1 lock / 2 locks of **9 / 3 before and 0 / 12 after**, and rooms with a séance lock went from 4 of 12 to 12 of 12. The cause was in room assembly, not generation: the model chose rune cipher as the primary for 85 of 92 concepts and séance board as the alternate for 76, and the old assembly only ever placed a séance *primary*, so every accepted séance alternate was thrown away. The same replay data exposed two more single-lock causes, both fixed in this commit: the mapper rejected 13 accepted rune questions whose model-written hint length disagreed with the answer (the hint is now recomputed from the answer for generated questions), and when the leak scan dropped a concept its replacement was never tried (selection now re-runs until the scan drops nothing).
@@ -288,7 +288,7 @@ These two runs predate the later check changes. The six-type re-record after pha
 ## 9. Surfaces
 
 - **Kiro IDE**: almost everything. Spec sessions (requirements, design, tasks, and running tasks from the spec view, in waves for `final-recall-sigils`), chat sessions for the Dec 2 steps, hooks created with `createHook`, the two custom agents chosen from the agent picker, and the Playwright MCP server driven by design-critic.
-- **Kiro CLI**: Step 7 (the escape sequence) was done in the CLI (`15982b0`, build log "Step 7 (Escape), done in the Kiro CLI"). How it compared: the same steering and repo docs applied, the agent ran the tests and reported in the terminal, and it suited a small, well-specified change; for visual steps we preferred the IDE, where diffs and the running app sit side by side.
+- **Kiro CLI**: Step 7 (the escape sequence) was done in the CLI (`ea389ca`, build log "Step 7 (Escape), done in the Kiro CLI"). How it compared: the same steering and repo docs applied, the agent ran the tests and reported in the terminal, and it suited a small, well-specified change; for visual steps we preferred the IDE, where diffs and the running app sit side by side.
 
 ---
 
@@ -298,13 +298,13 @@ The final eight steps were each one Kiro session, committed and checked on the l
 
 | Step | Commit | Kiro surface |
 | --- | --- | --- |
-| 1 Landing: the intro on every load, a more frequent storm with the figure first, the tagline | `3f20e26` | IDE |
-| 2 Desk: props visible, the "Read this first" letter, the stations guide before every descent, Import in the Menu | `3d5b468`, `94f1977`, `73072c7` | IDE |
-| 3 Generation wait: the worker sends stage counts, the guide fills the wait | `f285b8e`, `3484efd` | IDE |
-| 4 Entering a room: station tags, Crypt Keeper captions, candle flicker, mist, the archway figure, dressing layers | `9120e80` | IDE |
-| 5 Room moments: zoom into stations, correct answers open in the world, ghosts burst, haunt and get banished | `8f36663`, `d6370ba` | IDE |
-| 6 Final door: the final-recall-sigils spec run in waves | `8e312ba` (spec), `9fd1523` | IDE (spec view) |
-| 7 Escape: the clip, then the dawn doorway | `15982b0` | CLI |
-| 8 Autopsy on the desk: rows reveal, the verdict seal | `ac186aa` | IDE |
+| 1 Landing: the intro on every load, a more frequent storm with the figure first, the tagline | `4223d5a` | IDE |
+| 2 Desk: props visible, the "Read this first" letter, the stations guide before every descent, Import in the Menu | `9d715ca`, `84606cc`, `75de024` | IDE |
+| 3 Generation wait: the worker sends stage counts, the guide fills the wait | `8afb694`, `44cd182` | IDE |
+| 4 Entering a room: station tags, Crypt Keeper captions, candle flicker, mist, the archway figure, dressing layers | `497fe64` | IDE |
+| 5 Room moments: zoom into stations, correct answers open in the world, ghosts burst, haunt and get banished | `e2d1738`, `618c398` | IDE |
+| 6 Final door: the final-recall-sigils spec run in waves | `c4f47a5` (spec), `341e9a7` | IDE (spec view) |
+| 7 Escape: the clip, then the dawn doorway | `ea389ca` | CLI |
+| 8 Autopsy on the desk: rows reveal, the verdict seal | `4203fe2` | IDE |
 
-**Tests at `ac186aa`** (`npx vitest run` in each package): core 227 files, 1,925 tests (plus 1 expected failure); web 207 files, 1,578 tests; worker 39 files, 478 tests; scripts 13 files, 224 tests; all pass. The full Playwright run in the Step 7 entry: 483 passed, 1 skipped, and 1 known flaky axe test that passes on a re-run. CI runs lint, typecheck, the unit suites and Playwright (Chromium and Firefox) on every push.
+**Tests at `4203fe2`** (`npx vitest run` in each package): core 227 files, 1,925 tests (plus 1 expected failure); web 207 files, 1,578 tests; worker 39 files, 478 tests; scripts 13 files, 224 tests; all pass. The full Playwright run in the Step 7 entry: 483 passed, 1 skipped, and 1 known flaky axe test that passes on a re-run. CI runs lint, typecheck, the unit suites and Playwright (Chromium and Firefox) on every push.

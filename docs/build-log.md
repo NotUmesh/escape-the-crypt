@@ -149,7 +149,7 @@ Heuristic implemented (`locks/cursed-object-checks.ts`): over uniquely resolved 
 | pnpm lint (ESLint + structure) | pass | 0 | 0 | First run failed structure: generation-schema.test.ts was 311 lines. Moved the bound-threads and cursed-object tests to generation-schema-arms.test.ts; now passes |
 | vitest packages/core | 1327 (161 files) | 0 | 0 | |
 | vitest apps/worker | 241 (20 files) | 0 | 0 | |
-| vitest apps/web | 1160 (140 files) | 2 | 0 | share-card-css.test.ts "is allowed in the copy file only"; style-guard.test.ts "reports no violations in any .css/.ts/.tsx file". Both come from the committed share-card files (HEAD 6be0ebc), not Phase 5 |
+| vitest apps/web | 1160 (140 files) | 2 | 0 | share-card-css.test.ts "is allowed in the copy file only"; style-guard.test.ts "reports no violations in any .css/.ts/.tsx file". Both come from the committed share-card files (HEAD 2a08b51), not Phase 5 |
 | worker build | ok | 0 | 0 | dist/index.js 1.9mb |
 | web e2e (--workers=2) | 175 | 0 | 1 | |
 
@@ -183,7 +183,7 @@ Haunting polish, decisions after the integration push:
 - Due ghost: `drawn-ghosts.ts` keeps a due ghost drawn while its return is open (room or final door). `use-placed-ghosts.ts` holds a departed ghost for 400 ms so a late `ghostLaidToRest` still starts the fade. `crypt-run-view.tsx` now passes notices to the final door, where nothing animated before.
 - Open_Decision 4 fixes, one commit each: desk push-in holds its end frame under reduced motion; the descent fade is clear at once under reduced motion; the dig mist and specks are named ambient loops (both already stop under reduced motion). The descent and start screens draw no atmosphere, and Lantern_Mode controls the overlay only, so they need no `useLantern`. The descent clips keep playing in Lantern_Mode by decision; reduced motion skips them. The audit now flags only screens that draw atmosphere without reading `useLantern`. It reports 0 findings.
 
-Haunting polish checkpoint at c1ddaee (clean worktree, Node 22.23.5):
+Haunting polish checkpoint at f0e65bb (clean worktree, Node 22.23.5):
 | run | passed | failed | skipped | notes |
 | --- | --- | --- | --- | --- |
 | vitest apps/web (--maxWorkers=50%) | 1340 (169 files) | 0 | 0 | |
@@ -198,7 +198,7 @@ Not yet written: haunting-axe.e2e.ts and haunting-input.e2e.ts (tasks 9.2, 9.3),
 - Fixed: the fixture now gives combination-dial questions `hint: null` (hintEffect null), other types unchanged; `buildManifest({ hintEffects: true })` over all six types passes `CryptManifestSchema` (asserted in `manifest-schema-six-types.test.ts`, workaround removed).
 
 ## Task 39.5 (play panels in LOCK_PANELS, read-only check)
-Read `apps/web/src/features/crypt/lock-panel-registry.ts` as it stands; last commit touching it: 337bc6a "Lock types phase 2: register the four panels, payloadFor, panel announcer, unknown-type fallback, registry and art tests".
+Read `apps/web/src/features/crypt/lock-panel-registry.ts` as it stands; last commit touching it: 96333fb "Lock types phase 2: register the four panels, payloadFor, panel announcer, unknown-type fallback, registry and art tests".
 - Present: bone-ordering, bound-threads, cursed-object, combination-dial
 - Missing: none
 ## Task 39.6 (allow-lists widened, per type)
@@ -295,7 +295,7 @@ Vitest ran with `--maxWorkers=50%`. No e2e suite was run.
 - Deliberate guard change: `apps/worker/src/boundary.test.ts` used to forbid any mention of the holdout folder path. It now allows exactly one file, `evaluation/paths.ts`, and `holdout-isolation.test.ts` checks that no other mode reads that folder. The holdout notes are assumed to sit in a `notes` subfolder, like the dev set; this is unconfirmed.
 - The result file's `set` field is now `dev` or `holdout`, and an optional `ratings` section was added; older result files still parse.
 
-Lock types phase 3 checkpoint (samples), clean worktree at 4f1f710, Node 22.23.5:
+Lock types phase 3 checkpoint (samples), clean worktree at 23f7c0e, Node 22.23.5:
 | run | passed | failed | skipped | notes |
 | --- | --- | --- | --- | --- |
 | lint, typecheck | ok | 0 | 0 | |
@@ -399,16 +399,16 @@ UPDATE_CONTRACT=1 pnpm --filter ./apps/worker exec vitest --run job-contract
 - Also in this task: `conflict-stage.test.ts` gained a call-order test (the first provisional `assemble` call already lacks the code-excluded concepts, so the code scan ran first). `Passage.quote` stays `string` in `conflict-stage.ts`: the schema's non-empty rule would need a branded type, which ripples through `conflict-code.ts` and `conflict-report.ts`.
 - Resolved: done by the agent with the user's authorisation
 ## Checkpoint 45: conflict check group (full table, including e2e)
-Run on 2026-11-28 over the working tree. HEAD was 60bb6ba at the start; during the checkpoint, other chats pushed 39757c6, 6f53ad5 and 957fd43, which were pulled with `--autostash`. Commands were run with `--maxWorkers=50%` (Vitest) and `--workers=2` (Playwright). Port 4173 was free before e2e.
+Run on 2026-11-28 over the working tree. HEAD was f0d39cb at the start; during the checkpoint, other chats pushed 7f0110d, c0786b5 and aa871c2, which were pulled with `--autostash`. Commands were run with `--maxWorkers=50%` (Vitest) and `--workers=2` (Playwright). Port 4173 was free before e2e.
 
 | Check | Result |
 |---|---|
 | `tsc --noEmit` packages/core | pass |
-| `tsc --noEmit` apps/worker | pass (re-run after 957fd43: pass) |
+| `tsc --noEmit` apps/worker | pass (re-run after aa871c2: pass) |
 | `tsc --noEmit` apps/web | pass |
 | `pnpm lint` (ESLint + structure) | first run: ESLint fail, 2 errors (`_c`, `_n` unused) in `apps/worker/src/evaluation/result-file.test.ts` (Phase 6, fixed); structure check run alone: passed. After the fix: pass |
 | vitest packages/core | first run: 1 failed / 1690 passed. `no-eval-results-writes.test.ts` flagged the literal results-folder path in a test title in `result-file.test.ts` (Phase 6, title reworded). After: 198 files, 1691 passed, 0 failed, 0 skipped |
-| vitest apps/worker | 37 files, 447 passed, 0 failed, 0 skipped; after 957fd43: 38 files, 465 passed |
+| vitest apps/worker | 37 files, 447 passed, 0 failed, 0 skipped; after aa871c2: 38 files, 465 passed |
 | vitest apps/web | 172 files, 1364 passed, 0 failed, 0 skipped |
 | worker build | pass (`dist/index.js` 1.9 MB) |
 | e2e (`--workers=2`) | full run: 253 passed, 9 failed, 1 skipped. Eight failures were `net::ERR_CONNECTION_REFUSED` at localhost:4173 (the preview server dropped mid-run); one was a 30 s wait for `descent-gate` (most likely `judge-access.e2e.ts`; the log was not kept to confirm). `--last-failed` re-run: 9 passed, 0 failed. None of the failing specs are Phase 6 files. |
@@ -420,7 +420,7 @@ Run on 2026-11-28 over the working tree. HEAD was 60bb6ba at the start; during t
 - Paid re-record with `--conflict-check on`: the command was given to the user and not run.
 Decision (lock types phase 3): human-heart stays the two-type starter (rune cipher and séance board), not widened. Widening it changed the room count or the final-door seal count that tests under apps/web/src/state pin, and those tests belong to the other machine. https and printing-press each place all six lock types. The `restoreRun` and `import-run.ts` change that lets a saved https or printing-press run resume goes to the Default chat on this machine.
 
-Lock types phase 4 checkpoint (per-type e2e, axe, skip and challenge), clean worktree at 1d7c7f8, Node 22.23.5:
+Lock types phase 4 checkpoint (per-type e2e, axe, skip and challenge), clean worktree at b4fe4d1, Node 22.23.5:
 | run | passed | failed | skipped | notes |
 | --- | --- | --- | --- | --- |
 | lint, typecheck | ok | 0 | 0 | |
@@ -439,17 +439,17 @@ Haunting polish, the decisions after the integration push:
 - Found by looking at the pictures and NOT fixed (the seal layout is existing code outside this spec): on the final door the seals sit in a tight column and the wrapped "Not yet answered" labels run into the next seal's ring, which cuts through the word "answered". The status text is the non-colour cue for each seal. Picture: `docs/screenshots/haunting/final-door-seals-overlap.jpg` (2x). Options: shorter label text beside the ring, wider seal spacing in `seal-layout.ts`, or the label shown only on hover and focus with the status kept in the accessible name.
 - Pictures, one per moment with motion allowed and with reduced motion, in `docs/screenshots/haunting/` (chromium, opt in with `HAUNTING_SCREENSHOTS=1 pnpm exec playwright test e2e/haunting-shots.e2e.ts --project=chromium`): `candle-lit-motion.jpg` and `candle-lit-reduced.jpg` (cropped around the flame at 2x; motion is about 250 ms into the 500 ms flare, with the overlay drawn, reduced is the steady flame in Lantern mode), `ghost-rises-motion.jpg` and `-reduced.jpg`, `ghost-laid-to-rest-motion.jpg` (mid-fade, spirit candle lit) and `-reduced.jpg`, `autopsy-opens-motion.jpg` (mid-fade, quill part drawn) and `-reduced.jpg` (finished stroke, toggle pressed). The motion frames are approximate: they are taken about 250 ms after the moment starts.
 
-Haunting polish checkpoint (decision 2, tasks 9.2, 9.3, 11.1 to 11.3), clean worktree at 8cb97e3, Node 22.23.5:
+Haunting polish checkpoint (decision 2, tasks 9.2, 9.3, 11.1 to 11.3), clean worktree at f270255, Node 22.23.5:
 | run | passed | failed | skipped | notes |
 | --- | --- | --- | --- | --- |
 | lint, typecheck | ok | 0 | 0 | |
 | vitest packages/core (--maxWorkers=50%) | 1743 (202 files) | 0 | 1 expected fail | the bound-threads reversed-pair gap, recorded earlier |
 | vitest apps/web (--maxWorkers=50%) | 1436 (178 files) | 0 | 0 | |
 | web e2e chromium, firefox, pixel (--workers=2) | 368 | 1 | 2 | skips: crypt-hotspots "door too small for placed seals"; lock-types-axe "combination dial, a number typed" on Firefox only |
-The one e2e failure is `import-crypt.e2e.ts` "importing the same file twice says it is a duplicate and changes nothing", Firefox only, not part of this work. It is flaky at the commit before mine too: 1 failure in 20 runs at 40b1beb, 3 in 20 at 8cb97e3 (a difference that 20 runs cannot tell apart). The test reads the book card text right after the import, before the "Continue your crypt" and "Start again" buttons have rendered, so `before` and `after` differ. Fix in that test: wait for the buttons before reading `before`. Not edited here (the import work belongs to the Default chat).
+The one e2e failure is `import-crypt.e2e.ts` "importing the same file twice says it is a duplicate and changes nothing", Firefox only, not part of this work. It is flaky at the commit before mine too: 1 failure in 20 runs at 9b475f0, 3 in 20 at f270255 (a difference that 20 runs cannot tell apart). The test reads the book card text right after the import, before the "Continue your crypt" and "Start again" buttons have rendered, so `before` and `after` differ. Fix in that test: wait for the buttons before reading `before`. Not edited here (the import work belongs to the Default chat).
 New e2e files, 42 tests, all passing: haunting-lantern (3 tests x 3 projects), haunting-axe (6 x 3), haunting-input (5 x 3). `haunting-shots.e2e.ts` defines no tests unless HAUNTING_SCREENSHOTS=1.
 
-Phase 6 checkpoint 47 (sufficiency group), HEAD abf0b40 plus the uncommitted Phase 6 work, Node 22:
+Phase 6 checkpoint 47 (sufficiency group), HEAD 6b25e79 plus the uncommitted Phase 6 work, Node 22:
 | run | passed | failed | skipped | notes |
 | --- | --- | --- | --- | --- |
 | typecheck packages/core, apps/worker, apps/web | ok | 0 | 0 | |
@@ -574,7 +574,7 @@ Fixes from live play of Steps 4 and 5 (done in the Kiro IDE): every close-up lay
 After the last seal the escape clip plays (with the `escape-door` cue) and then holds on the daylight doorway. The held frame is the dawn desk background (`/art/desk-top/desktop/background-dawn.webp`), falling back to the dark stone background if the image is missing or fails. Over it, two lines of text with solid backing: the chapter heading "YOU ESCAPED. WHAT STAYED WITH YOU?" and the Crypt Keeper escape caption "Daylight. Take what you remembered with you." The room art with its sealed-station silhouettes no longer appears here. Under reduced motion the clip is skipped and the held frame shows at once. Focus lands on "Open the Autopsy". The escaped chapter card is suppressed (the heading is now in the view itself). Tests updated: `final-door-art.test.tsx` ("shows the dawn background behind the escape card, without room art or silhouettes"), `room-chapters.e2e.ts` and `final-door-stage.e2e.ts` both changed to look for the escaped heading in the escape view rather than a chapter card. The escape view CSS was split into `escape-view.css` to keep `final-door.css` under 300 lines. All 1575 unit tests pass. Full e2e: 483 passed, 1 skipped, 1 flaky failure (lock-types-axe bone ordering, Chromium, pre-existing timing issue — passes on a targeted re-run).
 Step 8 (the Autopsy, plus small items from live play, done in the Kiro IDE): the live Autopsy is now the desk itself, a fixed full-window layer drawn in the same 1920x1080 frame as the desk hub, on `background-dawn.webp` with the desk props dimmed, the scroll at the scene's `scrollArea` (scroll-unroll) and only its body scrolling; no letterbox and no page scroll at 1024x640, 1280x720 and 1920x1080. "Roll it up" (scroll-roll) drops it onto Your crypts and returns to the desk with focus on the stack and no title. The outcome rows reveal 250 ms apart with a count-up, then a wax-seal verdict stamps ("Escaped clean" or "Escaped haunted", haunted while any concept is due for review or a ghost is left), then the Autopsy caption; reduced motion and a saved Autopsy show it all at once; "Final recall: ..." stays outside the counts. "Show source excerpt" has its own line. The challenged counts come from one selector, `selectChallenges`, with a property test that the total equals the rooms plus the final door and the number of accepted challenges (one hand-built unit fixture changed its expected total from 4 to 3: it counted a return challenge with no slot, which no run can produce). The escape view's heading and caption are real text, read once through the polite region, focus waits on "Open the Autopsy", queued room captions are dropped at the escape, and the dawn image is built from `BASE_URL`. Recall polish: the tray reshuffles from the run ID until at least half (and three) of its sigils are out of place, so the human heart sample no longer shows H E R A; a haunted seal's ghost sits inside its seal and its label is one line, clear of the ghost below; a panel action's live message is said at once and replaces any older line. New `autopsy-desk.e2e.ts`.
 
-Step 9 (write-up and README, written outside Kiro with Claude, 2026-12-04): `docs/kiro.md` rewritten as a finished write-up with no placeholders (the which-work-was-done-in-Kiro disclosure, the final-recall-sigils spec story, specs compared with prompt-driven steps, steering edited with the code, both surfaces, the Dec 2-4 step table, counts re-run at `ac186aa`). README: no TODOs, desktop-only note, current test counts, dev-set numbers labelled as tuning only (no held-out run), release checklist moved out.
+Step 9 (write-up and README, written outside Kiro with Claude, 2026-12-04): `docs/kiro.md` rewritten as a finished write-up with no placeholders (the which-work-was-done-in-Kiro disclosure, the final-recall-sigils spec story, specs compared with prompt-driven steps, steering edited with the code, both surfaces, the Dec 2-4 step table, counts re-run at `4203fe2`). README: no TODOs, desktop-only note, current test counts, dev-set numbers labelled as tuning only (no held-out run), release checklist moved out.
 
 CI job time limit raised from 20 to 45 minutes (2026-12-04, outside Kiro): the e2e suite reached 505 tests on Chromium and Firefox and the job was being cancelled at 20 minutes mid-run, not failing.
 
@@ -612,3 +612,5 @@ Fixes from the author's play, round 3 (Dec 4, written by Claude, not Kiro):
 - The dawn ambience (birds) stops once the Autopsy opens at the end of a crypt.
 - Sealed stations carry no tag ("Sealed in this crypt" is gone); a live station shows its name, and a sealed station a ghost has taken over still reads "Haunted: …".
 - The open door between rooms is clipped to the arch (masked by the closed door's shape), so the render's square top corners no longer stick out past the stone frame, and its `light-door` glow is back at a quarter strength inside the doorway only. In the library and chapel rooms the open-door render itself shows a flat grey slab in the doorway; that needs a new render.
+
+Commit references (Dec 4, written by Claude, not Kiro): main's history was rewritten on Dec 4 (same file contents, new commit hashes and authors), so the hashes cited in `docs/kiro.md`, `docs/build-log.md` and the README were remapped to the new commits by matching each commit's date and subject. Every cited hash in `docs/kiro.md` now resolves on main.
