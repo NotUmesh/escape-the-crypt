@@ -84,6 +84,7 @@
   border-radius: 0.2rem;
   box-shadow: 0 2px 4px color-mix(in srgb, var(--stone-950) 60%, transparent);
   font: 600 0.95rem / 1.3 var(--font-body);
+  transition: opacity 200ms ease-in 450ms;
 }
 /* Sealed: dim, and it says so in words. */
 .station-tag--sealed {
@@ -143,4 +144,7 @@
 @media (forced-colors: active) {
   .station-tag { background: Canvas; color: CanvasText; border-color: CanvasText; }
   .room-hotspot:focus-visible + .station-tag { outline-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-tag { transition: none; }
 }

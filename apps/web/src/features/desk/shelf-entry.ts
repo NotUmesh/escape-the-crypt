@@ -1,4 +1,5 @@
-import { FRONT_OF_HOUSE_COPY, formatShelfDate } from '@escape-the-crypt/core';
+import { FRONT_OF_HOUSE_COPY, formatShelfDate, sampleIdForManifestId } from '@escape-the-crypt/core';
+import { sampleTitleFor } from './sample-list';
 
 /**
  * One saved crypt on this device. The shape `listShelf` in `state/storage` is asked to return;
@@ -35,7 +36,8 @@ export function bookLabel(entry: ShelfEntry): BookLabel {
   const copy = FRONT_OF_HOUSE_COPY.book;
   const due = entry.dueConceptCount;
   return {
-    title: entry.source === 'sample' ? copy.sample : copy.fromNotes,
+    // A sample is named by its own title too, so two saved samples can be told apart.
+    title: entry.source === 'sample' ? sampleTitle(entry.manifestId) : copy.fromNotes,
     meta: `${formatShelfDate(entry.createdAt)} · ${copy.rooms(entry.roomCount)}`,
     status: copy.status[entry.status],
     reviewDue: due === undefined || due <= 0 ? null : copy.reviewDue(due),
@@ -45,4 +47,11 @@ export function bookLabel(entry: ShelfEntry): BookLabel {
 /** A stable key for a crypt on the shelf. */
 export function shelfKey(entry: ShelfEntry): string {
   return entry.manifestId;
+}
+
+/** "The human heart · Sample crypt", or just "Sample crypt" for a sample this build no longer knows. */
+function sampleTitle(manifestId: string): string {
+  const id = sampleIdForManifestId(manifestId);
+  const label = FRONT_OF_HOUSE_COPY.book.sample;
+  return id === null ? label : `${sampleTitleFor(id)} · ${label}`;
 }

@@ -220,3 +220,12 @@
     transform: scale(2.2);
   }
 }
+/* Station tags ride on the stage, so they would scale up and show through the close-up as the camera
+ * moves in. They step out as the zoom starts and come back once the room is back to size. */
+.art-stage[data-zoom='in'] .station-tag {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-stage[data-zoom='in'] .station-tag { transition: none; }
+}

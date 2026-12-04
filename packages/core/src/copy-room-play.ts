@@ -140,10 +140,10 @@ export const ROOM_PLAY_LABELS = {
   noPenalty: 'Skipping or challenging a question costs nothing. It is left out of your score.',
   emptyAnswer: 'Type an answer first.',
   chooseOption: 'Choose an answer first.',
-  runeHint: (firstLetter: string, length: number): string =>
-    `Hint: the answer starts with "${firstLetter}" and has ${length} letters.`,
+  runeHint: (firstLetter: string, length: number, words = 1): string =>
+    `Hint: the answer starts with "${firstLetter}" and has ${length === 1 ? '1 letter' : `${length} letters`}${words > 1 ? ` in ${words} words` : ''}.`,
   /** Shown on a rune tablet from the start for Apprentice and Gravedigger. */
-  runeLetterCount: (length: number): string => (length === 1 ? 'The answer has 1 letter.' : `The answer has ${length} letters.`),
+  runeLetterCount: (length: number, words = 1): string => `The answer has ${length === 1 ? '1 letter' : `${length} letters`}${words > 1 ? ` in ${words} words` : ''}.`,
   nextRoom: 'Go to the next room',
   chooseLock: 'Choose a lock object to begin',
   /** The room count a crypt has, in a heading-style line under the room title. */

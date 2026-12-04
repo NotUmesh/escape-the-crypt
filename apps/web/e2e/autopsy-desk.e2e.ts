@@ -89,8 +89,9 @@ test('the escape view is heard once, and focus waits on Open the Autopsy', async
   await expect(live(page)).toHaveText(`${ROOM_CHAPTER_COPY.escaped} ${CRYPT_KEEPER_COPY.escape}`, { timeout: 10_000 });
   // No room caption is left over to cover the button.
   await expect(page.getByTestId('crypt-keeper')).toHaveCount(0);
+  // It holds on the daylight doorway (the escape clip's poster), not the room.
   const src = await page.locator('.final-door__escape-bg-img').getAttribute('src');
-  expect(src).toBe('/art/desk-top/desktop/background-dawn.webp');
+  expect(src).toBe('/art/motion/escape-poster.webp');
 });
 
 for (const viewport of [{ width: 1024, height: 640 }, { width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {

@@ -4,7 +4,7 @@ import { CRYPT_KEEPER_COPY, ESCAPE_COPY, ROOM_CHAPTER_COPY, ROOM_PLAY_LABELS, RO
 import type { Event, Outcome_Notice, RecallState, State, Typed_Rejection } from '@escape-the-crypt/core';
 import type { RoomAction } from '../../state/room-actions';
 import type { RoomAssets } from '../../state/room-assets';
-import { doorButtonName, sealName } from './accessible-names';
+import { doorButtonName, sealTitle } from './accessible-names';
 import type { Viewport } from './crop-mapping';
 import { LockOverlay } from './lock-overlay';
 import { PlayStage } from './play-stage';
@@ -80,7 +80,7 @@ function EscapedDoor({ onOpenAutopsy, showSampleLabel = false, announce }: Escap
   }, []); // once, when the view opens
   return (
     <PlayStage className="final-door final-door--escaped" testId="escape-view"
-      title={<h1 id="escape-title" className="room-screen__title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title"
+      title={<h1 id="escape-title" className="room-screen__title final-door__escape-title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title"
       progress={sampleLabel(showSampleLabel)}>
       <div className="final-door__escape-stage">
         <EscapeDawnBackground />
@@ -96,18 +96,25 @@ function EscapedDoor({ onOpenAutopsy, showSampleLabel = false, announce }: Escap
   );
 }
 
-/** The dawn background behind the escape card. Falls back to the stone background colour if the image is missing. */
+/**
+ * The held frame behind the escape card: the daylight doorway (the escape clip's poster; the clip itself
+ * ends on white), then the dawn desk if that is missing, then the plain stone background colour.
+ */
+const ESCAPE_FRAMES = ['art/motion/escape-poster.webp', 'art/desk-top/desktop/background-dawn.webp'] as const;
+
 function EscapeDawnBackground(): ReactNode {
-  const [failed, setFailed] = useState(false);
+  const [frame, setFrame] = useState(0);
+  const src = ESCAPE_FRAMES[frame];
   return (
     <div className="final-door__escape-bg" aria-hidden="true">
-      {!failed && (
+      {src === undefined ? null : (
         <img
           alt=""
           draggable={false}
           className="final-door__escape-bg-img"
-          src={`${import.meta.env.BASE_URL}art/desk-top/desktop/background-dawn.webp`}
-          onError={() => setFailed(true)}
+          data-frame={frame === 0 ? 'doorway' : 'dawn-desk'}
+          src={`${import.meta.env.BASE_URL}${src}`}
+          onError={() => setFrame((current) => current + 1)}
         />
       )}
     </div>
@@ -213,7 +220,7 @@ function PlayingDoor({
     );
   }
 
-  const heading = openSlot === undefined ? '' : sealName(state.finalDoor.slots.indexOf(openSlot) + 1, openSlot.status);
+  const heading = openSlot === undefined ? '' : sealTitle(state.finalDoor.slots.indexOf(openSlot) + 1);
   return (
     <PlayStage className="final-door final-door--stage" testId="final-door" title={doorTitle} labelledBy="final-door-title"
       progress={<>

@@ -196,3 +196,17 @@
   from { opacity: 0.6; }
   to { opacity: 0; }
 }
+
+/* Over a full-window room, the returning-question buttons sit in its bottom-left corner instead of below it,
+ * so they never make the page taller than the window (or scroll it when they take focus). Without art they
+ * stay in the page flow under the plain lock list. */
+.room-screen__scene--full-bleed ~ .room-screen__details {
+  position: absolute;
+  inset: auto auto 0.75rem 0.75rem;
+  z-index: 3;
+  width: auto;
+  max-width: 40%;
+  margin: 0;
+  padding: 0;
+}
+.room-screen__scene--full-bleed ~ .room-screen__details .room-screen__returns { margin: 0; }

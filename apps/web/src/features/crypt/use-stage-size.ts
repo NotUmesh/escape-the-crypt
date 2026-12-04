@@ -20,16 +20,23 @@ export function useWindowViewport(override?: Viewport): Viewport {
 }
 
 /**
- * The element's measured size in px. Where nothing can be measured (no layout, no ResizeObserver),
+ * The element's layout size in px, before any CSS transform. The room stage scales to 2.2x while a
+ * station is open; `getBoundingClientRect` would report that zoomed size if the stage re-measured
+ * mid-zoom and every art layer would stay 2.2x too large after the zoom ends. `offsetWidth` and
+ * `offsetHeight` ignore transforms. Where nothing can be measured (no layout, no ResizeObserver),
  * `fallback` stands in, so the first frame and jsdom still place every control.
  */
+export function layoutSize(element: HTMLElement): Viewport {
+  return { width: element.offsetWidth, height: element.offsetHeight };
+}
+
 export function useElementSize(ref: RefObject<HTMLElement | null>, fallback: Viewport): Viewport {
   const [measured, setMeasured] = useState<Viewport | null>(null);
   useLayoutEffect(() => {
     const element = ref.current;
     if (element === null) return undefined;
     const measure = (): void => {
-      const rect = element.getBoundingClientRect();
+      const rect = layoutSize(element);
       setMeasured((prev) => {
         if (rect.width <= 0 || rect.height <= 0) return prev === null ? prev : null;
         if (prev !== null && prev.width === rect.width && prev.height === rect.height) return prev;

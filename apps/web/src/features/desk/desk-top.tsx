@@ -17,8 +17,11 @@ const labels = {
   'crypt-stack': FRONT_OF_HOUSE_COPY.hub.shelfTitle,
   'sample-chest': FRONT_OF_HOUSE_COPY.hub.samplesTitle,
 };
-/** Where the wax seal is drawn in `prop-import-letter.webp`, as fractions of the 1920x1080 scene. */
-const SEAL = { x: 0.677, y: 0.292, w: 0.047 };
+/**
+ * The wax seal in `prop-import-letter.webp`, as fractions of the 1920x1080 scene: the centre and
+ * diameter of its red pixels, measured from the image (desk-seal.test.ts checks it stays on them).
+ */
+export const LETTER_SEAL = { x: 0.677, y: 0.2918, w: 0.0499 };
 
 interface DeskTopProps {
   readonly desktop: DeskTop;
@@ -48,13 +51,18 @@ export function DeskTopMenu({ desktop, busy, letterRead, onActivate, onHover }: 
             <img className="desk-top__layer desk-top__shadow" src={`${DESK_TOP_ART}/prop-${id}-shadow.webp`} alt="" />
             <img className="desk-top__layer desk-top__sprite" src={`${DESK_TOP_ART}/prop-${id}.webp`} alt=""
               style={{ transformOrigin: `${(x + w / 2) * 100}% ${(y + h / 2) * 100}%` }} />
+            {/* The glint and the crack ride on a layer with the sprite's own bob and hover lift, so they stay on
+                the art's wax seal; nothing is painted over the seal itself. */}
+            {id === 'import-letter' ? <div className="desk-top__layer desk-top__sprite desk-top__seal-layer" aria-hidden="true"
+              style={{ transformOrigin: `${(x + w / 2) * 100}% ${(y + h / 2) * 100}%` }}>
+              <span className={`desk-top__seal${letterRead ? ' desk-top__seal--broken' : ' desk-top__seal--unread'}`}
+                data-testid="letter-seal" data-read={letterRead} style={{
+                  left: `${100 * LETTER_SEAL.x}%`, top: `${100 * LETTER_SEAL.y}%`, width: `${100 * LETTER_SEAL.w}%`,
+                }} />
+            </div> : null}
             <button type="button" className="desk-top__target" data-prop={id} aria-haspopup={id === 'notes-book' ? undefined : 'dialog'}
               style={deskArea({ x, y, w, h })} onPointerEnter={onHover} onClick={(event) => onActivate(id, event)}>
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points={points} /></svg>
-              {id === 'import-letter' ? <span className={`desk-top__seal${letterRead ? ' desk-top__seal--broken' : ' desk-top__seal--unread'}`}
-                data-testid="letter-seal" data-read={letterRead} aria-hidden="true" style={{
-                  left: `${100 * (SEAL.x - x) / w}%`, top: `${100 * (SEAL.y - y) / h}%`, width: `${100 * SEAL.w / w}%`,
-                }} /> : null}
               <span className="desk-top__tag" style={{
                 left: `${100 * (tag.x - x) / w}%`, top: `${100 * (tag.y - y) / h}%`, rotate: `${tag.rotate}deg`,
               }}><ParchmentTag className="desk-menu__tag">{id === 'import-letter' ? (letterRead ? LETTER_COPY.readTag : LETTER_COPY.unreadTag) : labels[id]}</ParchmentTag></span>

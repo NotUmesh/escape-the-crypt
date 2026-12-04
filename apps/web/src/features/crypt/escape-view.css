@@ -59,3 +59,13 @@
   background: var(--stone-950);
   padding: 0.25rem 1rem;
 }
+
+/* The bar keeps the page heading for screen readers only: the card says the same thing on screen. */
+.final-door__escape-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

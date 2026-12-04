@@ -580,3 +580,15 @@ Step 8 (the Autopsy, plus small items from live play, done in the Kiro IDE): the
 Step 9 (write-up and README, written outside Kiro with Claude, 2026-12-04): `docs/kiro.md` rewritten as a finished write-up with no placeholders (the which-work-was-done-in-Kiro disclosure, the final-recall-sigils spec story, specs compared with prompt-driven steps, steering edited with the code, both surfaces, the Dec 2-4 step table, counts re-run at `ac186aa`). README: no TODOs, desktop-only note, current test counts, dev-set numbers labelled as tuning only (no held-out run), release checklist moved out.
 
 CI job time limit raised from 20 to 45 minutes (2026-12-04, outside Kiro): the e2e suite reached 505 tests on Chromium and Firefox and the job was being cancelled at 20 minutes mid-run, not failing.
+
+## Fixes from the reviewer's full live playthrough (Dec 4), written by Claude, not Kiro
+
+Written by Claude (the reviewer) at the author's request, as a patch the author applied; Kiro did not write this change.
+- The room stayed zoomed 2.2x after a returning (haunted) question, with the page scrolled and the HUD hidden: the stage measured itself with `getBoundingClientRect`, which includes the zoom transform, so a re-measure mid-zoom laid every art layer out 2.2x too large. It now measures its layout size (`offsetWidth`/`offsetHeight`, `use-stage-size.ts`, with a unit test). The returning-question buttons also sat below the full-window room and made the page 57 px taller; over a drawn room they now sit in its bottom-left corner.
+- Station tags hide while the camera zooms into a station, so they no longer show through the close-up.
+- The desk letter's seal: the glint and the crack now ride on a layer with the letter's own bob and hover lift, on the art's wax seal; no second disc is drawn (the old one slid off the seal on hover). Desk tag text scales with the desk to fill the paper tags.
+- The dig screen: a compact strip at the top left and the stations guide as a smaller box on the right; the stage counts take the panel's text colour (they were pale grey on parchment). No page scroll at 1024x640, 1280x720 or 1920x1080 (it was 792 px tall at 1280x720).
+- The escape view holds on the daylight doorway (the escape clip's poster; the clip ends on white), with the dawn desk as the fallback; the repeated headline in the top bar is kept for screen readers only.
+- Rune answers of more than one word count letters, not characters ("13 letters in 2 words" for "left ventricle"), with a gap between words in the carving.
+- A seal's close-up is titled "Seal 1"; its status stays in the seal's accessible name. Your crypts names a saved sample by its title ("The human heart · Sample crypt").
+- Checks: lint, typecheck, unit tests in every package; the affected Playwright specs in Chromium (the Vault Dial specs time out in this environment on unchanged main too; CI runs them with a longer limit).

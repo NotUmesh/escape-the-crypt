@@ -38,9 +38,14 @@ export function RuneCipherPanel({ slotId, questionId }: LockPanelProps): ReactNo
   // Apprentice and Gravedigger see the letter count from the start; a used hint says it too.
   const letterCount = context.showAnswerLength === true ? (context.answerLengthFor?.(questionId) ?? null) : null;
   const slots = hint?.length ?? letterCount;
+  // The answer's words, as letter counts ("left ventricle" is [4, 9]), so the count says letters, not
+  // characters, and the carving leaves a gap between words. Used only when it matches the known length.
+  const shape = answerShape(context?.payloadFor?.(slotId, questionId), slots);
+  const letterTotal = shape === null ? slots : shape.reduce((sum, n) => sum + n, 0);
+  const words = shape?.length ?? 1;
   // Each typed letter fills its box. Without a known count, one box per letter typed so far.
   const letters = [...draft.replace(/\s+/g, '')];
-  const boxes = slots ?? letters.length;
+  const boxes = letterTotal ?? letters.length;
 
   function submit(): void {
     if (context === null) return;
@@ -68,19 +73,20 @@ export function RuneCipherPanel({ slotId, questionId }: LockPanelProps): ReactNo
       <p className="rune-cipher-panel__prompt">{prompt}</p>
       {hint === null && letterCount !== null ? (
         <p className="rune-cipher-panel__length" id={lengthId}>
-          {ROOM_PLAY_LABELS.runeLetterCount(letterCount)}
+          {ROOM_PLAY_LABELS.runeLetterCount(letterTotal ?? letterCount, words)}
         </p>
       ) : null}
       {hint === null ? null : (
         <p className="rune-cipher-panel__hint">
-          {ROOM_PLAY_LABELS.runeHint(hint.firstLetter, hint.length)}
+          {ROOM_PLAY_LABELS.runeHint(hint.firstLetter, letterTotal ?? hint.length, words)}
         </p>
       )}
       {boxes === 0 ? null : (
         <div className="rune-cipher-panel__carving" aria-hidden="true" data-testid="rune-carving">
           {Array.from({ length: boxes }, (_, index) => {
             const letter = letters[index] ?? (index === 0 ? hint?.firstLetter : undefined);
-            return <span key={index} data-filled={letters[index] === undefined ? undefined : 'true'}>{letter ?? null}</span>;
+            const box = <span key={index} data-filled={letters[index] === undefined ? undefined : 'true'}>{letter ?? null}</span>;
+            return wordStarts(shape).has(index) ? [<i key={`gap-${index}`} className="rune-cipher-panel__gap" />, box] : box;
           })}
         </div>
       )}
@@ -102,4 +108,22 @@ export function RuneCipherPanel({ slotId, questionId }: LockPanelProps): ReactNo
       ) : null}
     </div>
   );
+}
+
+/** Letters per word of a rune answer, when its non-space length plus the spaces equals `known`. */
+export function answerShape(payload: unknown, known: number | null): readonly number[] | null {
+  if (known === null || typeof payload !== 'object' || payload === null) return null;
+  const answer = (payload as { readonly answer?: unknown }).answer;
+  if (typeof answer !== 'string') return null;
+  const words = answer.trim().split(/\s+/).map((word) => [...word].length);
+  const total = words.reduce((sum, n) => sum + n, 0);
+  return words.length > 1 && (total + words.length - 1 === known || total === known) ? words : null;
+}
+
+/** Box indexes where a new word starts (after the first), for the gap in the carving. */
+function wordStarts(shape: readonly number[] | null): ReadonlySet<number> {
+  const starts = new Set<number>();
+  let at = 0;
+  for (const n of shape?.slice(0, -1) ?? []) starts.add((at += n));
+  return starts;
 }

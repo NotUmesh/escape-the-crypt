@@ -9,7 +9,7 @@
   height: 100%;
 }
 
-.desk-top { isolation: isolate; overflow: hidden; }
+.desk-top { isolation: isolate; overflow: hidden; container-type: inline-size; }
 .desk-top__layer, .desk-top__prop { pointer-events: none; }
 .desk-top__sprite, .desk-top__shadow { transition: transform 180ms ease, filter 180ms ease; }
 .desk-top__sprite { animation: desk-top-bob 5s ease-in-out var(--bob-shift) infinite alternate; }
@@ -48,7 +48,12 @@
   translate: -50% -50%;
   white-space: nowrap;
   font-family: var(--font-body);
+  /* Sized with the desk, so the words fill most of the paper tag drawn in the art at any window size. */
+  font-size: max(0.875rem, 1.1cqw);
+  font-weight: 600;
 }
+/* Written on the art's paper tag: no second label patch on top of it. */
+.desk-top__tag .costume-tag { background-color: transparent; }
 .desk-top__enter { position: absolute; z-index: 3; translate: -50% -50%; white-space: nowrap; }
 .desk-top__flame {
   position: absolute;
@@ -133,10 +138,9 @@
   translate: -50% -50%;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--ember-600) 55%, var(--wax-700)), var(--wax-950) 78%);
-  box-shadow: 0 0 0 2px var(--wax-rim), 0 2px 5px var(--stone-950);
   overflow: hidden;
 }
+/* Unread: only a soft glint passes over the art's seal now and then. */
 .desk-top__seal--unread::after {
   content: '';
   position: absolute;
@@ -151,11 +155,11 @@
   76% { opacity: 1; }
   90% { translate: 380% 0; opacity: 0; }
 }
+/* Read: a thin dark crack across the art's seal, and the wax dulled a little. */
 .desk-top__seal--broken {
   background:
-    linear-gradient(112deg, transparent 47%, var(--stone-950) 47.5% 52.5%, transparent 53%),
-    radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--ember-600) 35%, var(--wax-700)), var(--wax-950) 78%);
-  filter: saturate(0.6) brightness(0.8);
+    linear-gradient(112deg, transparent 46%, color-mix(in srgb, var(--stone-950) 85%, transparent) 48% 52%, transparent 54%),
+    radial-gradient(circle, color-mix(in srgb, var(--stone-950) 22%, transparent), transparent 72%);
 }
 @media (prefers-reduced-motion: reduce) {
   .desk-top__seal--unread::after { animation: none; display: none; }

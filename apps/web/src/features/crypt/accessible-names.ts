@@ -43,6 +43,11 @@ export function sealName(sealNumber: number, status: SlotStatus): string {
   return `Seal ${sealNumber}, ${SEAL_STATUS_WORDS[status]}`;
 }
 
+/** The plain title of an open seal's close-up ("Seal 1"); its status stays in the seal's own name. */
+export function sealTitle(sealNumber: number): string {
+  return `Seal ${sealNumber}`;
+}
+
 const PLACE_NAMES: readonly string[] = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands'];
 /** The place a dial wheel stands for: exponent 0 is ones, -1 is tenths. */
 export function placeName(exponent: number): string {

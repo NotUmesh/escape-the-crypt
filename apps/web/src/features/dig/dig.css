@@ -164,8 +164,9 @@
   border-top: 1px solid var(--stone-300);
   list-style: none;
 }
-.dig-count__label { color: var(--stone-300); }
-.dig-count__value { font-weight: 700; color: var(--bone-50); }
+.dig-count__label { color: inherit; }
+/* Labels and numbers take the panel's own text colour, so they read on parchment and on stone alike. */
+.dig-count__value { font-weight: 700; color: inherit; }
 @media (max-width: 70rem) {
   .dig-counts { grid-template-columns: repeat(3, minmax(0, auto)); }
 }
@@ -214,4 +215,48 @@
   .dig--guided .stations-guide__grid { grid-column: 1 / -1; }
   .dig--guided .stations-guide__actions { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-content: end; }
   .dig--guided .stations-guide__actions .stations-guide__tick { margin-inline-end: 0; }
+}
+
+/*
+ * Desktop layout with the guide: a compact strip at the top left (about 40% of the window) and the
+ * stations guide as a smaller box on the right (about 46%), so the descent art shows between them.
+ * The whole screen fits the window from 1024x640 up; nothing scrolls.
+ */
+@media (min-width: 64rem) {
+  .dig--guided .dig__content {
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    align-items: start;
+    height: 100svh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .dig--guided .dig__panel {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    font-size: 0.9rem;
+    gap: 0.3rem;
+    padding: 0.5rem 0.85rem;
+  }
+  .dig--guided .dig__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+  .dig--guided .dig__head h1 { font-size: 1.2rem; margin: 0; }
+  .dig--guided .crypt-generation { font-size: 0.9rem; }
+  .dig--guided .crypt-generation p { margin: 0; }
+  .dig--guided .dig__facts { gap: 0.15rem 1rem; }
+  .dig--guided .dig-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    padding-top: 0.3rem;
+  }
+  .dig--guided .stations-guide {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: min(100%, 46vw);
+    max-height: calc(100svh - 1rem);
+    overflow: auto;
+    font-size: 0.85rem;
+    --station-art-max: 9vh;
+  }
 }
