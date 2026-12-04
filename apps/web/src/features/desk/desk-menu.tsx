@@ -21,13 +21,15 @@ interface Props {
   readonly stage: Size;
   readonly bringHref: string;
   readonly busy: boolean;
+  /** Hidden while the desk-top art is still loading. */
+  readonly hidden?: boolean;
   readonly letterRead?: boolean;
   readonly onActivate: (prop: DeskProp, event: MouseEvent<HTMLButtonElement>) => void;
   readonly onHover: (prop: DeskProp | null) => void;
   readonly onFocus: (prop: DeskProp | null) => void;
 }
 
-export function DeskMenu({ placement, stage, bringHref, busy, letterRead = false, onActivate, onHover, onFocus }: Props): ReactNode {
+export function DeskMenu({ placement, stage, hidden = false, bringHref, busy, letterRead = false, onActivate, onHover, onFocus }: Props): ReactNode {
   const mapped = placement !== null && stage.width >= 840 && stage.height >= 480 && stage.width / stage.height <= 2.4;
   function geometry(id: DeskProp): { style: CSSProperties; outline: ReactNode } | undefined {
     if (!mapped) return undefined;
@@ -51,7 +53,7 @@ export function DeskMenu({ placement, stage, bringHref, busy, letterRead = false
   }
 
   return (
-    <nav className="desk-menu" data-mapped={mapped} aria-label={FRONT_OF_HOUSE_COPY.hub.menuLabel}>
+    <nav className="desk-menu" hidden={hidden} data-mapped={mapped} aria-label={FRONT_OF_HOUSE_COPY.hub.menuLabel}>
       {DESK_PROPS.map((id) => {
         const layout = geometry(id);
         const props = {

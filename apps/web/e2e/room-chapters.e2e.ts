@@ -65,7 +65,8 @@ for (const mode of ['motion', 'reduced motion', 'missing chains'] as const) {
       await expect(room.getByRole('button', { name: ROOM_PLAY_LABELS.nextRoom })).toHaveCount(0);
     }
     await expect(chains).toHaveCount(0);
-    await expect(room.locator('[data-file="light-door.webp"]')).toBeVisible();
+    await expect(room.locator('[data-file="door-open.webp"]')).toBeVisible();
+    await expect(room.locator('[data-file="light-door.webp"]')).toHaveCount(0);
     if (mode === 'missing chains') {
       await expect(room.locator('[data-file="door-open.webp"]')).toHaveClass(/art-layer--fade-in/);
     }

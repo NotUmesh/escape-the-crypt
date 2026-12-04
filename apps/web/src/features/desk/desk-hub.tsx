@@ -1,8 +1,8 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 import { FRONT_OF_HOUSE_COPY, IMPORT_COPY, LANDING_COPY, STATIONS_GUIDE_COPY } from '@escape-the-crypt/core';
 import { useArtSet } from '../art-sets';
-import { getLoadedDesk } from '../art-sets/load-art-set';
+import { getLoadedDesk, loadArtSet } from '../art-sets/load-art-set';
 import { LETTER_READ_KEY, readFlag, writeFlag } from '../guide/guide-prefs';
 import { LetterSpread } from '../guide/letter-spread';
 import { ModalSheet } from '../guide/modal-sheet';
@@ -46,6 +46,12 @@ export interface DeskHubProps {
 export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, renderBookActions, importSlot, selectKey, announcer, viewport, headingRef, focusStack, onStackFocused }: DeskHubProps): ReactNode {
   const copy = FRONT_OF_HOUSE_COPY.hub;
   const top = useArtSet('desk-top') ?? getLoadedDesk();
+  // The plain fallback menu shows only once the desk-top art has failed to load, never while it loads.
+  const [deskSettled, setDeskSettled] = useState(() => getLoadedDesk() !== null);
+  useEffect(() => {
+    const settle = (): void => setDeskSettled(true);
+    void loadArtSet('desk-top').then(settle, settle);
+  }, []);
   const sound = useOptionalSound();
   useSceneAmbience('amb-desk');
   const [pick, setPick] = useState<{ key: string; importKey: string | undefined } | null>(null);
@@ -136,13 +142,13 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
 
   return (
     <DeskScene variant="hub" viewport={viewport} litProps={panel === null ? [hovered, focused] : undefined}>
-      {(placement, stage) => <main ref={hub} className={`desk-hub${desktop ? ' desk-hub--top' : ''}`}>
+      {(_placement, stage) => <main ref={hub} className={`desk-hub${desktop ? ' desk-hub--top' : ''}`}>
         <header className="fh-panel desk-hub__intro">
           <h1 className="fh-title" ref={headingRef} tabIndex={-1}>{copy.title}</h1>
           <p>{copy.lede}</p>
         </header>
         {desktop ? <DeskTopMenu desktop={desktop} busy={busy} letterRead={letterRead} onActivate={activate} onHover={() => sound?.play('ui-hover')} />
-          : <DeskMenu placement={placement} stage={stage} bringHref={bringHref} busy={busy} letterRead={letterRead}
+          : <DeskMenu placement={null} stage={stage} hidden={!deskSettled} bringHref={bringHref} busy={busy} letterRead={letterRead}
               onActivate={activate} onHover={(prop) => { setHovered(prop); if (prop !== null) sound?.play('ui-hover'); }}
               onFocus={setFocused} />}
         <div className="desk-hub__menu">

@@ -30,7 +30,8 @@ const open = (root: ParentNode, prop: string): void => act(() => root.querySelec
 
 describe('DeskHub', () => {
   const mount = useMount();
-  beforeEach(() => vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined))));
+  // The desk-top art is unavailable here, so the plain menu shows once that load has settled.
+  beforeEach(() => vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline')))));
   afterEach(() => vi.unstubAllGlobals());
 
   it('has one h1 and a Bring your notes link to the ingest route', () => {
@@ -71,6 +72,8 @@ describe('DeskHub', () => {
   it('opens the same sample panel from the stairs and returns focus on close', async () => {
     const onEnter = vi.fn(async () => ({ panel: 'samples' as const }));
     mount.render(hub([], { onEnter }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(mount.container.querySelector('.desk-menu')?.hasAttribute('hidden')).toBe(false);
     await act(async () => mount.container.querySelector<HTMLButtonElement>('[data-prop="crypt-stairs"]')?.click());
     const dialog = mount.container.querySelector('dialog');
     expect(dialog?.open).toBe(true);

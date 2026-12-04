@@ -189,16 +189,16 @@ describe('ghosts, spirit candles and the door', () => {
     expect(files).toEqual(['door-closed.webp', 'door-chains.webp']);
   });
 
-  it('draws a cleared door open with its light at once when no notice names the room', () => {
+  it('draws a cleared door open at once, with no light layer when no notice names the room', () => {
     stage(mount, { slots: [slotOf('rune-cipher')], cleared: true, roomId: 'r1' });
     const files = Array.from(mount.container.querySelectorAll('img[data-layer="door"]')).map((i) =>
       i.getAttribute('data-file'),
     );
-    expect(files).toEqual(['door-open.webp', 'light-door.webp']);
+    expect(files).toEqual(['door-open.webp']);
     expect(mount.container.querySelector('.art-layer--fade-in')).toBeNull();
   });
 
-  it('crossfades the door and fades its light in on a roomCleared notice', () => {
+  it('crossfades the door on a roomCleared notice', () => {
     stage(mount, {
       slots: [slotOf('rune-cipher')],
       cleared: true,
@@ -208,9 +208,7 @@ describe('ghosts, spirit candles and the door', () => {
     const door = (file: string): Element | null => mount.container.querySelector(`img[data-file="${file}"]`);
     expect(door('door-closed.webp')?.classList.contains('art-layer--fade-out')).toBe(true);
     expect(door('door-open.webp')?.classList.contains('art-layer--fade-in')).toBe(true);
-    const light = door('light-door.webp');
-    expect(light?.classList.contains('art-layer--fade-in')).toBe(true);
-    expect(light?.classList.contains('art-layer--light')).toBe(true);
+    expect(door('light-door.webp')).toBeNull();
   });
 
   it('ignores a roomCleared notice for another room', () => {

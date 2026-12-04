@@ -21,6 +21,9 @@
   margin: 0;
 }
 
+.desk-menu[hidden] {
+  display: none;
+}
 .desk-menu {
   display: flex;
   flex-wrap: wrap;
