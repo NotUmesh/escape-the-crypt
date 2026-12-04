@@ -281,3 +281,10 @@ Until each is confirmed, its tasks stay unchecked. The CSS parts of this spec do
 - **`final-door.css` as host.** If another machine edits that file, the append conflicts. The task pulls first and reports a conflict without resolving it.
 - **`animationName` in Firefox.** Firefox reports `none` for an animation that has already finished with `fill-mode: none`. The tests read the name right after the triggering action and wait on `animationend` for the rest.
 - **Audit scope.** The report-only audit reads CSS from `desk`, `dig` and `descent`. It edits nothing, so it cannot collide with the front-of-house machine.
+
+## Step 8 changes (December 2026)
+
+- The live Autopsy is the desk itself: a fixed, full-window layer drawn in the same 1920x1080 frame as the desk hub (`background-dawn.webp` when present, else the desk background under a warm overlay), with the desk props dimmed and no controls on them. The scroll sits at the scene's `scrollArea`; only its body scrolls, and the page never does.
+- The Autopsy you watch: the outcome rows reveal 250 ms apart with a count-up, then a wax-seal verdict stamps ("Escaped clean" when no concept is due for review and no ghost is left, else "Escaped haunted"), then the Crypt Keeper's Autopsy caption. Under reduced motion, and on a saved Autopsy, everything shows at once.
+- The challenged counts come from one selector, `selectChallenges` (per room, final door, total); a property test checks that the total equals the rooms plus the final door and the number of accepted `Challenged` events.
+- The escape view's heading and caption are real text (no longer `aria-hidden`), read once through the polite region as the view opens; focus waits on "Open the Autopsy"; the dawn image is built from Vite's `BASE_URL`. Queued room captions are dropped at the escape.

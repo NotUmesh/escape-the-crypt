@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { AUTOPSY_SCROLL_COPY as copy, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
-import { assetExists, useArtSet } from '../art-sets';
+import { DESK_TOP_PROPS, assetExists, useArtSet } from '../art-sets';
 import { getLoadedDesk } from '../art-sets/load-art-set';
 import { AutopsyView } from '../crypt/autopsy-view';
 import type { AutopsyViewProps } from '../crypt/autopsy-view';
@@ -35,6 +35,22 @@ export function TiedScroll({ src }: { readonly src?: string }): ReactNode {
     : <img alt="" className="autopsy-tie-image" src={src} />;
 }
 
+/**
+ * The desk's props as the hub draws them (same 1920x1080 frame, same layers), dimmed under the
+ * Autopsy: drawn for sight only, with no controls.
+ */
+function DimmedProps(): ReactNode {
+  return (
+    <div className="autopsy-desk__props" aria-hidden="true">
+      {DESK_TOP_PROPS.map((id) => (
+        <span key={id} className="autopsy-desk__prop" data-prop={id}>
+          <img className="autopsy-desk__layer" alt="" draggable={false} src={`${DESK_TOP_ART}/prop-${id}-shadow.webp`} />
+          <img className="autopsy-desk__layer" alt="" draggable={false} src={`${DESK_TOP_ART}/prop-${id}.webp`} />
+        </span>
+      ))}
+    </div>
+  );
+}
 interface Props extends AutopsyViewProps {
   readonly onRollUp?: () => void;
   readonly onReplay?: () => void;
@@ -75,17 +91,17 @@ export function AutopsyScroll({ onRollUp, onReplay, rolling = false, saved = fal
     </div>
   );
   return (
-    <div className={`autopsy-desk${saved ? ' autopsy-desk--saved' : ''}`} data-rolling={rolling} data-dawn={dawn !== undefined}
+    <div className={`autopsy-desk${saved ? ' autopsy-desk--saved' : ' autopsy-desk--live'}`} data-rolling={rolling} data-dawn={dawn !== undefined}
       style={{ '--autopsy-desk-art': `url("${background}")`, '--drop-x': `${(drop?.x ?? 0.83) * 100}%`,
         '--drop-y': `${(drop?.y ?? 0.65) * 100}%` } as CSSProperties}>
-      {!saved && top !== undefined && <img className="autopsy-desk__stack" alt="" src={`${DESK_TOP_ART}/prop-crypt-stack.webp`} />}
+      {!saved && top !== undefined && <DimmedProps />}
       <div className="autopsy-scroll" style={saved || area === undefined ? undefined : deskArea(area)}
         data-testid="autopsy-scroll">
         {rod(FILES.top, 'top')}
         <div ref={scroll} className="autopsy-scroll__body" role="region" aria-label={ROOM_PLAY_LABELS.autopsyHeading}
           tabIndex={0} inert={rolling}
           style={art.has(FILES.sheet) ? { backgroundImage: `url("${FILES.sheet}")` } : undefined}>
-          <AutopsyView {...view} actions={<div className="autopsy-scroll__actions">
+          <AutopsyView {...view} watch={!saved} actions={<div className="autopsy-scroll__actions">
             {onRollUp && <button className="costume-seal" type="button" onClick={onRollUp}>{copy.roll}</button>}
             {onReplay && <button className="costume-plaque" type="button" onClick={onReplay}>{ROOM_PLAY_LABELS.playAgain}</button>}
             {exportAction}

@@ -13,16 +13,32 @@
   pointer-events: none;
 }
 
-.autopsy-desk__stack {
+/*
+ * The live Autopsy is the desk itself: the whole window, the same 1920x1080 frame drawn the way the hub
+ * draws it, the props dimmed. No letterbox and no page scroll; the scroll's own body scrolls.
+ */
+.autopsy-desk--live {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  height: auto;
+  overflow: hidden;
+}
+html:has(.autopsy-desk--live) { overflow: hidden; }
+.autopsy-desk__props,
+.autopsy-desk__prop,
+.autopsy-desk__layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
+.autopsy-desk__props { filter: brightness(0.55) saturate(0.8); }
 
 .autopsy-scroll {
   position: absolute;
+  z-index: 1;
   inset: 8% 16%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;

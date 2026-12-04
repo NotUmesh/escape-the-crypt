@@ -11,9 +11,10 @@
 .final-door__seal-ghost {
   position: absolute;
   z-index: 1;
+  /* Inside its own seal, so it never reaches the label of the seal above. */
   left: 50%;
-  top: 25%;
-  width: 5.5rem;
+  top: 45%;
+  height: 100%;
   aspect-ratio: 2 / 3;
   transform: translate(-50%, -50%);
   opacity: 0.85;
@@ -25,13 +26,20 @@
   height: 100%;
   object-fit: contain;
 }
-/* One line where the others sit; a long title wraps downward, never over the seal. */
+/*
+ * Two short lines where the others sit: the status, then the haunting cut to one line (the full title
+ * is in the seal's name), so the label never reaches the ghost of the seal below.
+ */
 .final-door__art .final-door__seal[data-haunted='true'] .final-door__seal-label {
   top: calc(100% - 1.25rem);
   bottom: auto;
-  max-width: 7.5rem;
-  white-space: normal;
+  max-width: 9rem;
   background: var(--stone-950);
+}
+.final-door__art .final-door__seal[data-haunted='true'] .final-door__seal-haunted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .final-door__seal--placed .final-door__seal-label {
   max-width: 7.5rem;

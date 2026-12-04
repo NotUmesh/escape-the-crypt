@@ -64,7 +64,8 @@ describe('selectAutopsy', () => {
     if (!room || !spec || !review) throw new Error('fixture');
     const view = selectAutopsy({
       ...state,
-      rooms: [{ ...room, published: true, lockSlots: room.lockSlots.map((slot) => ({ ...slot, status: 'solved' })) }],
+      rooms: [{ ...room, published: true, lockSlots: room.lockSlots.map((slot) => ({ ...slot, status: 'solved' })) },
+        ...state.rooms.slice(1).map((r) => ({ ...r, published: true }))],
       concepts: state.concepts.map((record) => record.conceptId === review.conceptId
         ? { ...record, firstQuestionResult: 'challenged', alternateUsed: true, alternateResult: 'wrong', return1Result: 'challenged' }
         : record),
@@ -75,10 +76,15 @@ describe('selectAutopsy', () => {
       }] },
     });
     if (!view.available) throw new Error('expected available');
-    expect(view.rooms).toEqual([{ roomId: room.roomId, counts: { open: 0, solved: 2, settled: 0, challenged: 0 } }]);
+    expect(view.rooms[0]).toEqual({ roomId: room.roomId, counts: { open: 0, solved: 2, settled: 0, challenged: 0 } });
     expect(view.finalDoor).toEqual({ open: 0, solved: 0, settled: 0, challenged: 1 });
     expect(view.counts.challenged).toBe(1);
-    expect(view.challengedQuestions).toBe(4);
+    // One selector (selectChallenges): the replaced question's challenge counts in its room (it left the
+    // slot open), the reserved seal at the door; a return challenge counts only where its slot was played.
+    expect(view.challenges.rooms.find((r) => r.roomId === state.rooms[1]?.roomId)?.challenged).toBe(2);
+    expect(view.challenges.finalDoor).toBe(1);
+    expect(view.challengedQuestions).toBe(view.challenges.total);
+    expect(view.challengedQuestions).toBe(3);
     expect(view.reviewPassages).toEqual([{
       conceptId: review.conceptId, questionId: review.primaryQuestion.questionId, evidenceRefs: review.primaryQuestion.evidenceRefs,
     }]);

@@ -10,8 +10,8 @@ import type {
   State,
 } from './state-types';
 
-export { selectAutopsy } from './autopsy-selector';
-export type { AutopsyView, AutopsyEntry, AutopsyCounts } from './autopsy-selector';
+export { selectAutopsy, selectChallenges } from './autopsy-selector';
+export type { AutopsyView, AutopsyEntry, AutopsyCounts, ChallengeCounts } from './autopsy-selector';
 
 /** Read-only projections of State for the interface (Req 31). All JSON-safe. */
 export interface LockSlotView {

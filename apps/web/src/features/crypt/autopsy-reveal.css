@@ -1,0 +1,61 @@
+/* The Autopsy you watch: rows appear one by one, then the wax-seal verdict stamps. */
+.autopsy-counts li {
+  transition: opacity 200ms ease-out;
+}
+.autopsy-counts li[data-revealed='false'] {
+  opacity: 0;
+}
+.autopsy-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.25rem 0 1rem;
+  transition: opacity 200ms ease-out;
+}
+.autopsy-verdict[data-shown='false'] {
+  opacity: 0;
+}
+.autopsy-verdict__seal {
+  flex: none;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--ember-600) 55%, var(--wax-700)), var(--wax-950) 78%);
+  box-shadow: 0 0 0 2px var(--wax-rim), 0 2px 5px var(--stone-950);
+}
+.autopsy-verdict[data-verdict='haunted'] .autopsy-verdict__seal {
+  background:
+    linear-gradient(112deg, transparent 47%, var(--stone-950) 47.5% 52.5%, transparent 53%),
+    radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--ember-600) 35%, var(--wax-700)), var(--wax-950) 78%);
+}
+.autopsy-verdict__text {
+  font: 700 1.5rem / 1.2 var(--font-title);
+  letter-spacing: 0.04em;
+  color: var(--ink-900);
+}
+.autopsy-verdict[data-shown='true'] .autopsy-verdict__seal {
+  animation: autopsy-stamp 450ms ease-out 1 both;
+}
+@keyframes autopsy-stamp {
+  0% { transform: scale(1.6) rotate(-12deg); opacity: 0.2; }
+  60% { transform: scale(0.94) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+/* "Show source excerpt" sits on its own line under each concept. */
+.autopsy-entry__show {
+  display: block;
+  margin-block-start: 0.4rem;
+}
+/* The caption sits above the live Autopsy desk. */
+.crypt-keeper.crypt-keeper--over {
+  z-index: 41;
+}
+@media (prefers-reduced-motion: reduce) {
+  .autopsy-counts li,
+  .autopsy-verdict {
+    transition: none;
+  }
+  .autopsy-verdict[data-shown='true'] .autopsy-verdict__seal {
+    animation: none;
+  }
+}

@@ -64,4 +64,33 @@ describe('LiveRegion', () => {
     });
     expect(text()).toBe('two');
   });
+  it('says each action once, and always the latest action, never the one before it', () => {
+    const at = (messages: readonly string[], panel: { readonly text: string } | null): void => {
+      act(() => { root.render(<LiveRegion messages={messages} panelMessage={panel} intervalMs={1000} />); });
+    };
+    const none: readonly string[] = [];
+    const picked = { text: 'Sigil E picked. Choose a slot.' };
+    at(none, picked);
+    expect(text()).toBe(picked.text);
+    const placed = { text: 'Sigil E placed in slot 2.' };
+    at(none, placed);
+    expect(text()).toBe(placed.text);
+    // The same words for a new action are a new message, said once more; the same action is not.
+    const node = container.querySelector('[aria-live] span');
+    const again = { text: 'Sigil E placed in slot 2.' };
+    at(none, again);
+    expect(container.querySelector('[aria-live] span')).not.toBe(node);
+    at(none, again);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(text()).toBe('');
+  });
+  it('says the latest action at once, ahead of older lines still waiting', () => {
+    const keep = ['The candle catches.', 'The room is clear.'];
+    act(() => { root.render(<LiveRegion messages={keep} panelMessage={null} intervalMs={1000} />); });
+    act(() => { root.render(<LiveRegion messages={keep} panelMessage={{ text: 'first action' }} intervalMs={1000} />); });
+    act(() => { root.render(<LiveRegion messages={keep} panelMessage={{ text: 'second action' }} intervalMs={1000} />); });
+    expect(text()).toBe('second action');
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(text()).toBe('');
+  });
 });

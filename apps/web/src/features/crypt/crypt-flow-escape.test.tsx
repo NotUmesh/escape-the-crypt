@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { act, createElement } from 'react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildHumanHeartSampleCrypt, FRONT_OF_HOUSE_COPY, ROOM_ANNOUNCEMENT_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
+import { buildHumanHeartSampleCrypt, CRYPT_KEEPER_COPY, FRONT_OF_HOUSE_COPY, ROOM_ANNOUNCEMENT_COPY, ROOM_CHAPTER_COPY, ROOM_PLAY_LABELS } from '@escape-the-crypt/core';
 import type { HumanHeartQuestionsFile, SampleCryptResult, State } from '@escape-the-crypt/core';
 import { useRoomBinding } from '../../state/room-binding';
 import type { RoomBinding } from '../../state/room-binding';
@@ -184,7 +184,9 @@ describe('CryptFlow escape evidence', () => {
     expect(video()).toBeNull();
     expect(inert()).toBe(false);
     expect(document.activeElement).toBe(buttonByText(mount.container, ROOM_PLAY_LABELS.openAutopsy));
-    expect(region()).toBe(escapedAnnouncement);
+    // The escape view says its heading and caption once (Step 8 item 4); the escaped notice is not repeated.
+    expect(region()).toBe(`${ROOM_CHAPTER_COPY.escaped} ${CRYPT_KEEPER_COPY.escape}`);
+    expect(region()).not.toBe(escapedAnnouncement);
     expect(escapedAnnounced()).toBe(1);
 
     // playAgain resets the flag: a second escaping answer shows its Evidence_Panel again.

@@ -36,6 +36,8 @@ export interface EscapedFinalDoorProps extends FinalDoorArtProps {
   readonly escaped: true;
   /** Asks the flow to show the Autopsy. */
   readonly onOpenAutopsy: () => void;
+  /** The one polite region: the escape heading and its caption are read there once. */
+  readonly announce?: (message: string) => void;
 }
 
 export interface PlayingFinalDoorProps extends FinalDoorArtProps {
@@ -68,20 +70,22 @@ export function FinalDoor(props: FinalDoorProps): ReactNode {
 }
 
 /** The escape view: dawn background, the escape card and one button. No room art, no silhouettes. */
-function EscapedDoor({ onOpenAutopsy, showSampleLabel = false }: EscapedFinalDoorProps): ReactNode {
+function EscapedDoor({ onOpenAutopsy, showSampleLabel = false, announce }: EscapedFinalDoorProps): ReactNode {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  // The view replaces the door or the dismissed Evidence_Panel, so focus would otherwise be lost.
+  // The view replaces the door or the dismissed Evidence_Panel, so focus would otherwise be lost. The
+  // heading and the caption are read once through the polite region; focus waits on the one button.
   useEffect(() => {
     buttonRef.current?.focus();
-  }, []);
+    announce?.(`${ROOM_CHAPTER_COPY_ESCAPED} ${CRYPT_KEEPER_COPY.escape}`);
+  }, []); // once, when the view opens
   return (
     <PlayStage className="final-door final-door--escaped" testId="escape-view"
       title={<h1 id="escape-title" className="room-screen__title">{ESCAPE_COPY.message}</h1>} labelledBy="escape-title"
       progress={sampleLabel(showSampleLabel)}>
       <div className="final-door__escape-stage">
         <EscapeDawnBackground />
-        <div className="final-door__escape-card" aria-hidden="true">
-          <p className="final-door__escape-heading">{ROOM_CHAPTER_COPY_ESCAPED}</p>
+        <div className="final-door__escape-card">
+          <h2 className="final-door__escape-heading">{ROOM_CHAPTER_COPY_ESCAPED}</h2>
           <p className="final-door__escape-caption">{CRYPT_KEEPER_COPY.escape}</p>
         </div>
       </div>
@@ -102,7 +106,7 @@ function EscapeDawnBackground(): ReactNode {
           alt=""
           draggable={false}
           className="final-door__escape-bg-img"
-          src="/art/desk-top/desktop/background-dawn.webp"
+          src={`${import.meta.env.BASE_URL}art/desk-top/desktop/background-dawn.webp`}
           onError={() => setFailed(true)}
         />
       )}

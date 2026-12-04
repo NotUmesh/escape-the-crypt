@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trayOrder } from '@escape-the-crypt/core';
+import { recallTrayOrder } from '@escape-the-crypt/core';
 import { buildManifest } from '../../../../packages/core/src/test-support/manifest-fixture';
 import { playToDoor } from '../../../../packages/core/src/test-support/recall-door';
 import type { EventRoomAction } from './room-actions';
@@ -54,7 +54,8 @@ describe('recall selectors', () => {
     const model = doorModel();
     expect(selectRecall(model.state)?.word).toBe('HEART');
     expect(selectSealsActive(model.state)).toBe(false);
-    const order = trayOrder(['sigil-0', 'sigil-1', 'sigil-2'], 'run-7');
+    if (model.state.recall === null) throw new Error('recall');
+    const order = recallTrayOrder(model.state.recall, 'run-7');
     expect(selectTray(model.state, 'run-7').map((s) => s.sigilId)).toEqual(order);
     // Placing one keeps the others in the same order.
     const placed = stepBinding(model, { type: 'placeSigil', sigilId: order[1] ?? '', slotIndex: 0 });

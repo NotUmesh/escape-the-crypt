@@ -7,4 +7,7 @@ export const AUTOPSY_SCROLL_COPY = {
   challenges: 'Questions challenged',
   review: 'Source passages for review',
   tied: 'Open saved Autopsy',
+  /** The wax-seal verdict once the rows are in: no ghost left to meet again, or some still due. */
+  verdictClean: 'Escaped clean',
+  verdictHaunted: 'Escaped haunted',
 } as const;

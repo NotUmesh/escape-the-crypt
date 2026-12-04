@@ -61,8 +61,13 @@ export function useKeeperQueue(state: State, events: readonly Event[]): { readon
   useEffect(() => {
     const before = previous.current;
     previous.current = { state, events };
+    // After the escape the escape view and the Autopsy say their own lines: nothing queued is shown.
+    if (state.status === 'escaped') {
+      setQueue([]);
+      return;
+    }
     if (before === null) {
-      const moment = state.atFinalDoor || state.status === 'escaped' ? null : roomMoment(state, state.currentRoomId);
+      const moment = state.atFinalDoor ? null : roomMoment(state, state.currentRoomId);
       if (moment !== null) setQueue([moment]);
       return;
     }
@@ -82,8 +87,10 @@ export function useKeeperQueue(state: State, events: readonly Event[]): { readon
  * starts. While `paused` (a chapter card, a descent or an open question) it waits, so it never
  * covers the question panel.
  */
-export function CryptKeeperStrip({ text, paused, announce, onDone }: {
+export function CryptKeeperStrip({ text, paused, announce, onDone, className = '' }: {
   readonly text: string | null;
+  /** An extra class, for a strip that must sit above a full-window layer. */
+  readonly className?: string;
   readonly paused: boolean;
   readonly announce: (message: string) => void;
   readonly onDone: () => void;
@@ -106,7 +113,7 @@ export function CryptKeeperStrip({ text, paused, announce, onDone }: {
   }, [showing, text, reduced, announce]);
   if (!showing) return null;
   return (
-    <div className="crypt-keeper costume-stone" data-testid="crypt-keeper" aria-hidden="true">
+    <div className={`crypt-keeper costume-stone ${className}`.trim()} data-testid="crypt-keeper" aria-hidden="true">
       <p className="crypt-keeper__line">
         <span>{text.slice(0, typed)}</span>
         {/* The rest holds the strip at its full width while the line types. */}

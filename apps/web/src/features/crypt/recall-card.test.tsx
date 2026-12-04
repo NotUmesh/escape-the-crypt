@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act } from 'react';
 import { describe, expect, it } from 'vitest';
-import { RECALL_COPY, trayOrder } from '@escape-the-crypt/core';
+import { RECALL_COPY, recallTrayOrder } from '@escape-the-crypt/core';
 import type { State } from '@escape-the-crypt/core';
 import { buildManifest } from '../../../../../packages/core/src/test-support/manifest-fixture';
 import { playToDoor } from '../../../../../packages/core/src/test-support/recall-door';
@@ -37,13 +37,13 @@ describe('the final recall card', () => {
   }
 
   it('pending: title, slots, the tray in run order, help and skip; seals visible but inactive; focus on the first sigil', async () => {
-    await show();
+    const probe = await show();
     expect(card()?.getAttribute('aria-labelledby')).toBe('recall-card-title');
     expect(mount.container.querySelector('#recall-card-title')?.textContent).toBe(RECALL_COPY.title);
     expect(slots().map(nameOf)).toEqual([
       'Slot 1 of 5, empty', 'Slot 2 of 5, empty', 'Slot 3 of 5, empty', 'Sigil R, cracked, fixed in slot 4 of 5', 'Sigil T, cracked, fixed in slot 5 of 5',
     ]);
-    expect(tray().map((b) => b.dataset['sigil'])).toEqual(trayOrder(['sigil-0', 'sigil-1', 'sigil-2'], 'run-9'));
+    expect(tray().map((b) => b.dataset['sigil'])).toEqual(probe.state.recall === null ? [] : recallTrayOrder(probe.state.recall, 'run-9'));
     expect(nameOf(tray().find((b) => b.dataset['sigil'] === 'sigil-0'))).toBe('Sigil H, cracked, from the Rune Tablet, in the tray');
     expect(button(RECALL_COPY.help)).toBeDefined();
     expect(button(RECALL_COPY.skip)).toBeDefined();

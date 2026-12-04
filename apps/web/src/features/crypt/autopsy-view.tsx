@@ -1,16 +1,20 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
-import { AUTOPSY_LABELS, AUTOPSY_OUTCOME_ORDER, AUTOPSY_SCROLL_COPY as copy, RECALL_COPY, ROOM_PLAY_LABELS, SAMPLE_CRYPT_LABEL, recallLabel, selectAutopsy } from '@escape-the-crypt/core';
+import { AUTOPSY_LABELS, AUTOPSY_OUTCOME_ORDER, AUTOPSY_SCROLL_COPY as copy, CRYPT_KEEPER_COPY, RECALL_COPY, ROOM_PLAY_LABELS, SAMPLE_CRYPT_LABEL, recallLabel, selectAutopsy } from '@escape-the-crypt/core';
 import type { ConceptOutcome, State } from '@escape-the-crypt/core';
 import type { RoomAssets } from '../../state/room-assets';
 import { withConceptTitles } from './autopsy-titles';
 import type { AutopsyEntryView } from './autopsy-titles';
+import { CountsSection, Verdict, useAutopsyReveal } from './autopsy-reveal';
+import { CryptKeeperStrip } from './crypt-keeper';
 import { FinalDoorSection } from './final-door-section';
 import { QuillMark } from './quill-mark';
 import { resolveExcerpt } from './evidence-text';
 import { ShareCard } from '../share/share-card';
 import { buildShareCardData } from '../share/share-card-data';
 import type { ResolvedExcerpt } from './evidence-text';
+const noop = (): void => undefined;
 
 export interface AutopsyViewProps {
   readonly state: State;
@@ -20,6 +24,8 @@ export interface AutopsyViewProps {
   readonly announce?: (message: string) => void;
   /** The public title of the sample that was played. Used only when the crypt is a sample. */
   readonly sampleTitle?: string;
+  /** True for the live Autopsy: rows reveal one by one, the verdict stamps, the caption follows. */
+  readonly watch?: boolean;
 }
 
 /* Icons: decorative only. The text label beside each one carries the meaning. */
@@ -123,33 +129,17 @@ function ConceptEntry({
       {entry.outcome === 'challenged' ? (
         <p className="autopsy-entry__statement">{ROOM_PLAY_LABELS.autopsyChallengedStatement}</p>
       ) : null}
-      <button type="button" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
-        {open ? ROOM_PLAY_LABELS.hideExcerpt : ROOM_PLAY_LABELS.showExcerpt}
-      </button>
+      <p className="autopsy-entry__show">
+        <button type="button" aria-expanded={open} aria-controls={panelId} onClick={toggle}>
+          {open ? ROOM_PLAY_LABELS.hideExcerpt : ROOM_PLAY_LABELS.showExcerpt}
+        </button>
+      </p>
       {open ? (
         <div id={panelId} className="autopsy-entry__excerpt">
           <Passage excerpt={resolved} />
         </div>
       ) : null}
     </li>
-  );
-}
-
-function CountsSection({ counts }: { readonly counts: Readonly<Record<ConceptOutcome, number>> }): ReactNode {
-  return (
-    <section className="autopsy-counts" aria-labelledby="autopsy-counts-heading">
-      <h3 id="autopsy-counts-heading">{ROOM_PLAY_LABELS.autopsyCountsHeading}</h3>
-      <ul>
-        {AUTOPSY_OUTCOME_ORDER.map((outcome) => (
-          <li key={outcome} data-outcome={outcome}>
-            <OutcomeMark outcome={outcome} />
-            <span className="autopsy-count" data-testid={`autopsy-count-${outcome}`}>
-              {counts[outcome]}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
@@ -179,8 +169,10 @@ function RecallLine({ state }: { readonly state: State }): ReactNode {
   return <p className="autopsy-view__recall" data-testid="autopsy-recall">{RECALL_COPY.autopsyLine(state.recall.word, label)}</p>;
 }
 /** The shared contents of a live or saved scroll. */
-export function AutopsyView({ state, assets, actions, announce, sampleTitle = SAMPLE_CRYPT_LABEL }: AutopsyViewProps): ReactNode {
+export function AutopsyView({ state, assets, actions, announce, sampleTitle = SAMPLE_CRYPT_LABEL, watch = false }: AutopsyViewProps): ReactNode {
   const view = selectAutopsy(state);
+  const reveal = useAutopsyReveal(AUTOPSY_OUTCOME_ORDER.length, watch);
+  const [captionDone, setCaptionDone] = useState(false);
   if (!view.available || view.counts === null) return null;
   const entries = assets === null ? view.entries.map((e) => ({ ...e, title: e.conceptId })) : withConceptTitles(view.entries, assets.content);
   return (
@@ -189,7 +181,8 @@ export function AutopsyView({ state, assets, actions, announce, sampleTitle = SA
         <h2 id="autopsy-heading">{ROOM_PLAY_LABELS.autopsyHeading}</h2>
         <QuillMark />
       </header>
-      <CountsSection counts={view.counts} />
+      <CountsSection counts={view.counts} revealed={reveal.rows} watching={watch} mark={(outcome) => <OutcomeMark outcome={outcome} />} />
+      <Verdict haunted={view.counts['review-due'] > 0 || state.ghosts.length > 0} shown={reveal.verdict} />
       <ConceptsSection entries={entries} assets={assets} />
       <section aria-label={copy.rooms}>
         <h3>{copy.rooms}</h3>
@@ -216,6 +209,9 @@ export function AutopsyView({ state, assets, actions, announce, sampleTitle = SA
         announce={announce}
       />
       {actions}
+      {watch && typeof document !== 'undefined' ? createPortal(
+        <CryptKeeperStrip text={reveal.caption && !captionDone ? CRYPT_KEEPER_COPY.autopsy : null} paused={false}
+          announce={announce ?? noop} onDone={() => setCaptionDone(true)} className="crypt-keeper--over" />, document.body) : null}
     </section>
   );
 }

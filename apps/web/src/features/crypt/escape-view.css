@@ -26,8 +26,8 @@
 }
 
 /*
- * The escape card: centred over the background. aria-hidden; the HUD heading carries the
- * accessible announcement. Solid backing on each line keeps contrast at all times (always-lit rule).
+ * The escape card: centred over the background. Its heading and caption are real text, and are also
+ * read once through the polite region as the view opens. Solid backing on each line keeps contrast at all times (always-lit rule).
  */
 .final-door__escape-card {
   position: absolute;

@@ -1,3 +1,5 @@
+import type { RecallState } from './recall-types';
+
 /** 32-bit FNV-1a hash of a string. */
 function fnv1a(text: string): number {
   let hash = 0x811c9dc5;
@@ -37,4 +39,37 @@ export function trayOrder(sigilIds: readonly string[], runId: string): readonly 
     [out[0], out[1]] = [out[1] as string, out[0] as string];
   }
   return out;
+}
+
+/** How many of the tray's sigils must sit away from their own word position, for `count` movable sigils. */
+export function trayScatterNeeded(count: number): number {
+  return count <= 2 ? count : Math.max(Math.ceil(count / 2), 3);
+}
+
+/**
+ * The tray order for a recall (Step 8 item 5a): `trayOrder` of the movable sigils, but if it leaves
+ * the word nearly spelled (no more than two sigils away from their place, by letter, so duplicates count
+ * as in place), it shuffles again with the next seed (`runId#1`, `runId#2`, ...) until at least half,
+ * and at least three, are out of place. Still a pure function of the sigils and the run ID; when the
+ * letters cannot be scattered that far (repeated letters), the most scattered order tried is kept.
+ */
+export function recallTrayOrder(recall: RecallState, runId: string): readonly string[] {
+  const movable = recall.sigils.filter((s) => s.origin === 'station');
+  const ids = movable.map((s) => s.sigilId);
+  const letters = new Map(movable.map((s) => [s.sigilId, s.letter]));
+  const outOfPlace = (order: readonly string[]): number =>
+    order.filter((id, i) => letters.get(id) !== movable[i]?.letter).length;
+  const need = trayScatterNeeded(ids.length);
+  let best = trayOrder(ids, runId);
+  for (let k = 1; k < 64 && outOfPlace(best) < need; k += 1) {
+    const next = trayOrder(ids, `${runId}#${k}`);
+    if (outOfPlace(next) > outOfPlace(best)) best = next;
+  }
+  return best;
+}
+
+/** Sigils of the tray away from their own word position (letters compared), for tests and checks. */
+export function trayOutOfPlace(recall: RecallState, order: readonly string[]): number {
+  const movable = recall.sigils.filter((s) => s.origin === 'station');
+  return order.filter((id, i) => recall.sigils.find((s) => s.sigilId === id)?.letter !== movable[i]?.letter).length;
 }

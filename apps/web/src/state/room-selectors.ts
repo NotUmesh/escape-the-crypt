@@ -1,4 +1,4 @@
-import { recallTray, sealsActive, trayOrder, z } from '@escape-the-crypt/core';
+import { recallTray, recallTrayOrder, sealsActive, z } from '@escape-the-crypt/core';
 import type { Event, RecallState, SigilState, State } from '@escape-the-crypt/core';
 
 const ChosenOptionSubmission = z.object({ selectedOptionId: z.string() });
@@ -36,9 +36,8 @@ export function selectSealsActive(state: State | null): boolean {
 export function selectTray(state: State | null, runId: string | undefined): readonly SigilState[] {
   const recall = state?.recall ?? null;
   if (state === null || recall === null) return [];
-  const movable = recall.sigils.filter((s) => s.origin === 'station').map((s) => s.sigilId);
   const inTray = new Set(recallTray(recall).map((s) => s.sigilId));
-  return trayOrder(movable, runId ?? state.manifestId)
+  return recallTrayOrder(recall, runId ?? state.manifestId)
     .filter((id) => inTray.has(id))
     .map((id) => recall.sigils.find((s) => s.sigilId === id))
     .filter((s): s is SigilState => s !== undefined);

@@ -81,7 +81,7 @@ export function CryptRunView({
         />
       ) : renderAutopsy({ state, assets: binding.assets, dispatch, announce, sampleTitle, onRollUp, onReplay, rolling });
       view = <>{menu ? <div className="crypt-autopsy-menu">{menu}</div> : null}
-        {sampleLabel ? <p className="room-screen__sample-label">{SAMPLE_CRYPT_LABEL}</p> : null}{autopsy}</>;
+        {sampleLabel ? <p className="room-screen__sample-label crypt-autopsy__label">{SAMPLE_CRYPT_LABEL}</p> : null}{autopsy}</>;
     } else if (escapeEvidence) {
       view = (
         <FinalDoor
@@ -97,7 +97,8 @@ export function CryptRunView({
         />
       );
     } else {
-      view = <FinalDoor escaped loadSceneImpl={loadSceneImpl} onOpenAutopsy={() => onOpenAutopsy()} showSampleLabel={sampleLabel} />;
+      view = <FinalDoor escaped loadSceneImpl={loadSceneImpl} onOpenAutopsy={() => onOpenAutopsy()} showSampleLabel={sampleLabel}
+        announce={announce} />;
     }
   } else if (state.status === 'in progress') {
     view = state.atFinalDoor ? (

@@ -22,6 +22,34 @@ function tally(slots: readonly { readonly status: SlotStatus }[]): SlotTally {
   return counts;
 }
 
+/** Challenged questions: one count per published room, one for the final door, and their total. */
+export interface ChallengeCounts {
+  readonly rooms: readonly { readonly roomId: string; readonly challenged: number }[];
+  readonly finalDoor: number;
+  readonly total: number;
+}
+
+/**
+ * The one place the Autopsy's challenge counts come from. A room counts the challenges on its stations
+ * (the primary and, if it came in, the alternate; a replaced question leaves the slot open, so its
+ * challenge lives in the concept record) and on its returning questions. The final door counts its
+ * challenged seals, reserved or returning. The total is the sum of the parts.
+ */
+export function selectChallenges(state: State): ChallengeCounts {
+  const records = new Map(state.concepts.map((c) => [c.conceptId, c]));
+  const rooms = state.rooms.filter((room) => room.published).map((room) => {
+    const spec = state.manifest.rooms.find((r) => r.roomId === room.roomId);
+    const stations = (spec?.lockSlots ?? []).reduce((n, slot) => {
+      const record = records.get(slot.conceptId);
+      return n + (record?.firstQuestionResult === 'challenged' ? 1 : 0) + (record?.alternateResult === 'challenged' ? 1 : 0);
+    }, 0);
+    const returns = room.dueReturnSlots.filter((slot) => slot.status === 'challenged').length;
+    return { roomId: room.roomId, challenged: stations + returns };
+  });
+  const finalDoor = state.finalDoor.slots.filter((slot) => slot.status === 'challenged').length;
+  return { rooms, finalDoor, total: rooms.reduce((n, room) => n + room.challenged, 0) + finalDoor };
+}
+
 export type AutopsyView =
   | {
       readonly available: false;
@@ -35,7 +63,9 @@ export type AutopsyView =
       readonly counts: AutopsyCounts;
       readonly rooms: readonly { readonly roomId: string; readonly counts: SlotTally }[];
       readonly finalDoor: SlotTally;
+      /** Questions challenged, from selectChallenges: the total, by room and at the final door. */
       readonly challengedQuestions: number;
+      readonly challenges: ChallengeCounts;
       readonly reviewPassages: readonly { readonly conceptId: string; readonly questionId: string; readonly evidenceRefs: readonly string[] }[];
       readonly returnLabel: string;
     };
@@ -67,16 +97,13 @@ export function selectAutopsy(state: State): AutopsyView {
     outcomes[conceptId] !== 'review-due' ? [] : [{
       conceptId, questionId: primaryQuestion.questionId, evidenceRefs: primaryQuestion.evidenceRefs,
     }]));
-  // Replaced questions disappear from slot status, but their challenges remain in the concept record.
-  const challengedQuestions = state.concepts.reduce((sum, record) => sum + [
-    record.firstQuestionResult, record.alternateResult, record.return1Result, record.return2Result,
-  ].filter((result) => result === 'challenged').length, 0) +
-    state.finalDoor.slots.filter((slot) => slot.origin === 'reserved' && slot.status === 'challenged').length;
+  const challenges = selectChallenges(state);
+  const challengedQuestions = challenges.total;
   return {
     available: true, entries, counts, returnLabel: RETURN_LABEL,
     rooms: state.rooms.filter((room) => room.published).map((room) => ({
       roomId: room.roomId, counts: tally([...room.lockSlots, ...room.dueReturnSlots]),
     })),
-    finalDoor: tally(state.finalDoor.slots), challengedQuestions, reviewPassages,
+    finalDoor: tally(state.finalDoor.slots), challengedQuestions, challenges, reviewPassages,
   };
 }

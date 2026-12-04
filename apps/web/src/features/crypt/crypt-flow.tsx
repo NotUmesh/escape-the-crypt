@@ -101,7 +101,9 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
   const finishWrongChapter = useCallback(() => setChapterRun(binding.runId ?? state?.manifestId), [binding.runId, state?.manifestId]);
   const announceChapter = useCallback((message: string): void => setChapterMessages([message]), []);
   const [overlayStatus, setOverlayStatus] = useState<HTMLDivElement | null>(null);
-  const announceFromPanel = useCallback((message: string): void => setMessages([message]), []);
+  // A panel's message is about the learner's latest action: a new one replaces the last (live-region.tsx).
+  const [panelMessage, setPanelMessage] = useState<{ readonly text: string } | null>(null);
+  const announceFromPanel = useCallback((message: string): void => setPanelMessage({ text: message }), []);
   const previous = useRef<AnnounceTracker>(EMPTY_TRACKER);
 
   const bindingDispatch = binding.dispatch;
@@ -285,7 +287,7 @@ function CryptFlowInner({ useBinding = usePersistedRoomBinding, loadSceneImpl, n
               (state.status === 'escaped' && !escapeEvidenceDismissed && hasEscapeEvidence)} />}
         </DescentLayer>
       )}
-      {showRegion ? <LiveRegion messages={messages} chapterMessages={chapterMessages} host={overlayStatus} /> : null}
+      {showRegion ? <LiveRegion messages={messages} chapterMessages={chapterMessages} panelMessage={panelMessage} host={overlayStatus} /> : null}
     </>
   );
 }
