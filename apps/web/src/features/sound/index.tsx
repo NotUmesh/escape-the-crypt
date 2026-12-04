@@ -43,14 +43,17 @@ export function SoundProvider({ children, baseUrl }: { readonly children: ReactN
     visibility();
     document.addEventListener('visibilitychange', visibility);
     syncAmbience();
-    const unlock = (event: MouseEvent): void => {
+    // Browsers allow sound only after the visitor interacts. Any first press unlocks it: a click, a
+    // pointer or touch press, or a key, so keyboard-only players get sound too.
+    const UNLOCK_EVENTS = ['click', 'pointerdown', 'keydown'] as const;
+    const unlock = (event: Event): void => {
       if (!event.isTrusted) return;
       sound.unlock();
-      document.removeEventListener('click', unlock, true);
+      for (const type of UNLOCK_EVENTS) document.removeEventListener(type, unlock, true);
     };
-    document.addEventListener('click', unlock, true);
+    for (const type of UNLOCK_EVENTS) document.addEventListener(type, unlock, true);
     return () => {
-      document.removeEventListener('click', unlock, true);
+      for (const type of UNLOCK_EVENTS) document.removeEventListener(type, unlock, true);
       document.removeEventListener('visibilitychange', visibility);
       engine.current = null;
       sound.dispose();

@@ -592,3 +592,5 @@ Written by Claude (the reviewer) at the author's request, as a patch the author 
 - Rune answers of more than one word count letters, not characters ("13 letters in 2 words" for "left ventricle"), with a gap between words in the carving.
 - A seal's close-up is titled "Seal 1"; its status stays in the seal's accessible name. Your crypts names a saved sample by its title ("The human heart · Sample crypt").
 - Checks: lint, typecheck, unit tests in every package; the affected Playwright specs in Chromium (the Vault Dial specs time out in this environment on unchanged main too; CI runs them with a longer limit).
+
+Sound unlocks on any first press (Dec 4, written by Claude, not Kiro): browsers allow audio only after the visitor interacts, and the provider listened for `click` only, so a keyboard-only player never got sound. It now also unlocks on the first `keydown` or `pointerdown` (`apps/web/src/features/sound/index.tsx`).
