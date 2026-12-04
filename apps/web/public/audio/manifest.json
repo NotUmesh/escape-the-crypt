@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "cues": {
+    "amb-crypt": {
+      "gain": 0.48
+    },
+    "amb-dawn": {},
+    "amb-desk": {},
+    "amb-final-door": {},
+    "amb-stairs": {
+      "gain": 0.37
+    },
+    "amb-title": {
+      "gain": 0.35
+    },
+    "candle-catch": {},
+    "chains-fall": {
+      "gain": 0.31
+    },
+    "challenge": {},
+    "chapter": {},
+    "door-open": {
+      "gain": 0.42
+    },
+    "escape-door": {},
+    "hint": {
+      "gain": 0.46
+    },
+    "letter-open": {
+      "gain": 0.79
+    },
+    "page-turn": {},
+    "scroll-roll": {},
+    "scroll-unroll": {},
+    "seal-break": {},
+    "seal-press": {},
+    "stairs-steps": {},
+    "ui-hover": {},
+    "ui-press": {},
+    "wrong": {}
+  }
+}
