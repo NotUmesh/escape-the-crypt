@@ -95,9 +95,11 @@ export function DescentGate({ variant, onDone, announce, clips }: DescentGatePro
   const [clipFailed, setClipFailed] = useState(false);
   const play = useOptionalSound()?.play;
   const entering = variant === 'desk-top';
+  // Footsteps walk the learner from one room to the next. The descent into the crypt has none: the
+  // dig screen plays them while the crypt is dug.
   useEffect(() => {
-    if (!reduced && (entering || variant === 'clips')) play?.('stairs-steps');
-  }, [entering, play, reduced, variant]);
+    if (!reduced && (variant === 'room-fade' || isRoomClip(variant))) play?.('stairs-steps');
+  }, [play, reduced, variant]);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
   const announced = useRef(announce);

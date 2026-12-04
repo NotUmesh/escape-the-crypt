@@ -51,7 +51,8 @@ export function ChapterCards({ state, intro, paused, announce, onWrongDismissed,
     if (paused || pending === '') return;
     if (shown !== pending) {
       setShown(pending);
-      play?.('chapter');
+      // The bell marks a turn in the story (the first ghost, the final door), not every room arriving.
+      if (pending === copy.wrong || pending === copy.final) play?.('chapter');
       announce(pending);
     }
     const timer = setTimeout(() => {

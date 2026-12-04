@@ -432,7 +432,6 @@ Bug found by the axe run and fixed: the bone ordering, bound threads and cursed 
 Firefox: Playwright's Firefox build crashes the page when a text input and an axe scan are used on the same page, in either order. The existing rune cipher input does the same, so it is not specific to the dial. Playwright runs a fallback build on this OS. The typed-entry axe state is skipped on Firefox and scanned on chromium and pixel.
 Finding while closing lock types task 5 (not fixed here: schema and judge belong to the other machine): `narrowHint` accepts a bound-threads `tie-thread` hint naming a key pair in either order, but the judge looks for the hint pair as [left, right]. A hint written [right, left] passes validation and then every answer, the correct one too, is judged invalid. The mapper always writes [left, right], so generated and sample crypts are safe; an imported crypt file is untrusted input. Fix `narrowHint` to require [left, right], or compare the pair unordered in the judge. `manifest-hints-answer-safety.test.ts` records it as an expected failure (`it.fails`); remove `.fails` once fixed.
 
-<<<<<<< ours
 Haunting polish, the decisions after the integration push:
 - Open_Decision 1 (title through DeskHub) was already true: `/` is drawn by FrontOfHouse inside CryptFlow's one LanternProvider, and the desk, notes, dig, room, final door, escape view and Autopsy all carry the toggle. `haunting-lantern.e2e.ts` shows one stored value (`escape-the-crypt:lantern`) read and written from the title and from the crypt, nothing written for a default, and Lantern mode on by default under reduced motion on every screen.
 - Open_Decision 2: the quill and a Lantern toggle sit beside the Autopsy heading; the escape view has a toggle. Two escape-view tests asserted exactly one button; they now count buttons other than the toggle and assert the toggle once, since a display setting is not a game control. On the parchment the pressed toggle is ink with a second ring (a shape as well as a colour), never gold.
@@ -462,7 +461,6 @@ Phase 6 checkpoint 47 (sufficiency group), HEAD abf0b40 plus the uncommitted Pha
 | web e2e chromium, firefox, pixel (--workers=2) | 309 | 0 | 2 | port 4173 was free; no 30 s timeout and no connection refused, so no `--last-failed` re-run |
 Checks: the cassette e2e tests (e2e-pipeline, e2e-cassette-digest, bone-ordering, bound-threads, combination-dial, cursed-object, conflict-check-e2e) pass with no digest edit and no cassette file modified. job-completed.json has no diff. CHECK_VERSION is '2026-11-27.5'. DEFAULT_ALLOWED_LOCK_TYPES and ALLOWED_LOCK_TYPES are the six. Sufficiency is on in apps/worker/src/start.ts and false in the five cassette fixtures and HEART_SETTINGS. Task 46.8 stays open until the free replay distribution is run in the user's shell.
 Open product gap (found in 46.7, not fixed): when a conflict exclusion leaves no buildable room, `runConflictStage` returns the `empty-room` assembly error as it is, and `runAssemblyPhase` returns it before the stage counts are merged. The learner gets the generic not-enough-material failure with no conflict notice, and the run metadata has no conflict counts.
-=======
 ## Checks from the crypt-keeper review (2026-11-28, written by hand outside Kiro)
 
 The crypt-keeper agent's review of the six-type dev run (`eval/results/2026-11-27-3.json`) led to three Code_Check changes. `CHECK_VERSION` is now `2026-11-28.1`; only the `checkVersion` field changed in the six synthetic cassettes.
@@ -471,7 +469,6 @@ The crypt-keeper agent's review of the six-type dev run (`eval/results/2026-11-2
 - Cursed-object negative-question exemption widened from "which one/of these … not" to "which … not", so odd-one-out prompts such as "Which item is not…" are no longer rejected.
 - Rejected suggestion: a code check that a contradicted séance option must not cite the supported option's quote. It would reject good questions: one sentence ("The heart has four chambers") legitimately supports "four" and contradicts "three". The agent's remaining séance cases are judgement calls left to blind review.
 - Free replay over the recorded dev cassettes (conflict check on): `units-reveal-number` removes 1 accepted question. dev-04 then fails in replay with `conflict-check-failed`, because its room changed and the recorded conflict-check call no longer matches (a replay artefact; a live run makes a new call).
->>>>>>> theirs
 
 ## Task 46.8: sufficiency floor checked on the dev replay (outside Kiro)
 
@@ -594,3 +591,4 @@ Written by Claude (the reviewer) at the author's request, as a patch the author 
 - Checks: lint, typecheck, unit tests in every package; the affected Playwright specs in Chromium (the Vault Dial specs time out in this environment on unchanged main too; CI runs them with a longer limit).
 
 Sound unlocks on any first press (Dec 4, written by Claude, not Kiro): browsers allow audio only after the visitor interacts, and the provider listened for `click` only, so a keyboard-only player never got sound. It now also unlocks on the first `keydown` or `pointerdown` (`apps/web/src/features/sound/index.tsx`).
+Sound placement from the author's listening pass (Dec 4, written by Claude, not Kiro): the `chapter` bell no longer rings on every room's chapter card (entering room 1, each next room, the sample intro); it rings only for "SOMETHING FOLLOWED YOU" and the final door. The `stairs-steps` footsteps moved off the descent into the crypt: they now play once when the dig starts and on every walk from one room to the next.

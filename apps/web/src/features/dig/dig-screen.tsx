@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { GENERATION_COPY } from '@escape-the-crypt/core';
 import { FRONT_OF_HOUSE_COPY, formatElapsed } from '@escape-the-crypt/core';
 import { isGenerating } from '../generate/generation-flow';
+import { useOptionalSound } from '../sound';
 import type { GenerationState } from '../generate/generation-flow';
 import { GenerationNotice } from '../generate/generation-notice';
 import { cardFromManifest } from '../guide/crypt-card';
@@ -58,10 +59,14 @@ export function DigScreen({ state, onCancel, onDescend, notes, stages, announce,
   const manifest = ready ? state.bundle.manifest : null;
   const counts = state.status === 'polling' || state.status === 'ready' ? state.counts : undefined;
   const card = manifest === null ? null : cardFromManifest(manifest, FRONT_OF_HOUSE_COPY.book.fromNotes, null);
-  // The progress sentence is read once, when the dig starts.
+  // The progress sentence is read once, when the dig starts, and footsteps go down into the dig.
+  const play = useOptionalSound()?.play;
   useEffect(() => {
     if (generating) announce(GENERATION_COPY.progress);
   }, [generating, announce]);
+  useEffect(() => {
+    if (generating) play?.('stairs-steps');
+  }, [generating, play]);
   // A full minute passes: say so once. Counts ticking is never announced.
   useEffect(() => {
     if (generating && minutes > 0) announce(copy.stillWorking(minutes));
