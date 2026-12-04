@@ -16,7 +16,8 @@ async function scan(page: Page, label: string): Promise<void> {
   // The rules really ran, so an empty list of violations is not a scan that did nothing.
   expect(results.passes.length, `${label}: rules ran`).toBeGreaterThan(10);
   expect(
-    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+    // The failure summary carries axe's measured colours, so a CI-only failure can be read from the log.
+    results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} (${n.failureSummary ?? ''})`).join(' | ')}`),
     label,
   ).toEqual([]);
 }
