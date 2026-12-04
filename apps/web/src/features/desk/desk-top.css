@@ -52,8 +52,7 @@
   font-size: max(0.875rem, 1.1cqw);
   font-weight: 600;
 }
-/* Written on the art's paper tag: no second label patch on top of it. */
-.desk-top__tag .costume-tag { background-color: transparent; }
+
 .desk-top__enter { position: absolute; z-index: 3; translate: -50% -50%; white-space: nowrap; }
 .desk-top__flame {
   position: absolute;
