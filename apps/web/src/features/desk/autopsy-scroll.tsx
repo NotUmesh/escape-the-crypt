@@ -82,7 +82,7 @@ export function AutopsyScroll({ onRollUp, onReplay, rolling = false, saved = fal
   }, [onRollUp]);
 
   const dawn = art.has(FILES.dawn) ? FILES.dawn : undefined;
-  const background = dawn ?? (top === undefined ? '/art/desk/desktop/background.webp' : `${DESK_TOP_ART}/background.webp`);
+  const background = dawn ?? `${DESK_TOP_ART}/background.webp`;
   const area = top?.scrollArea;
   const drop = top?.stackDrop;
   const rod = (url: string, position: 'top' | 'bottom') => (

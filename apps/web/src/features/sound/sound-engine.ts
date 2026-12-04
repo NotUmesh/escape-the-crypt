@@ -19,6 +19,8 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
   const active = new Map<SoundCue, Playback>();
   let manifest: ReturnType<typeof readAudioManifest> | undefined;
   let context: AudioContext | null = null;
+  // A context made before any press, kept suspended until a press resumes it.
+  let waiting: AudioContext | null = null;
   let unlocked = false;
   let enabled = initiallyEnabled;
   let hidden = false;
@@ -64,6 +66,22 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
     }
   }
 
+  function start(existing: AudioContext | null): void {
+    unlocked = true;
+    waiting = null;
+    context = existing;
+    if (context === null && typeof AudioContext !== 'undefined') {
+      try {
+        context = new AudioContext();
+      } catch {
+        // Browsers without usable Web Audio play through HTML audio.
+      }
+    }
+    // A suspended context can leave resume pending. playVoice uses HTML audio until it is running.
+    if (context !== null) void context.resume().catch(() => undefined);
+    if (ambience !== null) play(ambience, true);
+  }
+
   const play = (cue: SoundCue, loop = false): void => {
     if (!enabled || !unlocked || hidden || lifetime.signal.aborted || active.has(cue)) return;
     if (cue === 'ui-hover') {
@@ -102,17 +120,24 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
   return {
     unlock: () => {
       if (unlocked || lifetime.signal.aborted) return;
-      unlocked = true;
-      if (typeof AudioContext !== 'undefined') {
-        try {
-          context = new AudioContext();
-          // A suspended context can leave resume pending. playVoice uses HTML audio until it is running.
-          void context.resume().catch(() => undefined);
-        } catch {
-          // Browsers without usable Web Audio play through HTML audio.
-        }
+      start(waiting);
+    },
+    /**
+     * Starts sound without a press when the browser already allows it: in Chrome, after a press on the
+     * page this one was opened from on the same site (desk to notes and back), so the sound carries on
+     * across those page loads. Otherwise the context waits, suspended, for the first press.
+     */
+    autoUnlock: () => {
+      if (unlocked || waiting !== null || lifetime.signal.aborted || typeof AudioContext === 'undefined') return;
+      let probe: AudioContext;
+      try {
+        probe = new AudioContext();
+      } catch {
+        return;
       }
-      if (ambience !== null) play(ambience, true);
+      const policy = (navigator as Navigator & { getAutoplayPolicy?: (type: string) => string }).getAutoplayPolicy?.('audiocontext');
+      if (probe.state === 'running' || policy === 'allowed') start(probe);
+      else waiting = probe;
     },
     play: (cue: SoundCue) => play(cue),
     setAmbience: (cue: AmbienceCue | null) => {
@@ -151,6 +176,7 @@ export function createSoundEngine(base: string, initiallyEnabled: boolean) {
     },
     dispose: () => {
       lifetime.abort();
+      if (waiting !== null) void waiting.close().catch(() => undefined);
       for (const cue of active.keys()) stop(cue);
       if (context !== null) void context.close().catch(() => undefined);
     },

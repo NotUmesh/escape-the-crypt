@@ -19,7 +19,9 @@ test('only accepted play events and their scenes request the listed audio cues',
   });
   await page.goto('/');
   await expect(page.getByRole('main')).toBeVisible();
-  expect(requested).toEqual([]);
+  // Before any press only the title's own ambience may load, and only where the browser already allows
+  // sound (Firefox's test build does; Chromium waits for the press).
+  expect(requested.filter((cue) => cue !== 'amb-title')).toEqual([]);
   await startSample(page, 'human-heart', 'click');
   await expect.poll(() => requested.includes('amb-crypt')).toBe(true);
   expect(requested).not.toContain('lock-open');

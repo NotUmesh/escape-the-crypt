@@ -52,6 +52,7 @@ export function SoundProvider({ children, baseUrl }: { readonly children: ReactN
       for (const type of UNLOCK_EVENTS) document.removeEventListener(type, unlock, true);
     };
     for (const type of UNLOCK_EVENTS) document.addEventListener(type, unlock, true);
+    sound.autoUnlock();
     return () => {
       for (const type of UNLOCK_EVENTS) document.removeEventListener(type, unlock, true);
       document.removeEventListener('visibilitychange', visibility);

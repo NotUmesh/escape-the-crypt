@@ -97,6 +97,38 @@ describe('sound foundations', () => {
     expect([...AMBIENCE_CUES].sort()).toEqual(rows.filter((row) => row[2] === 'loop').flatMap(ids).sort());
   });
 
+  it('starts without a press only when the browser already lets audio run', async () => {
+    const fetchManifest = vi.fn(() => Promise.resolve(Response.json({ version: 1, cues: { 'amb-desk': { gain: 0.4 } } })));
+    vi.stubGlobal('fetch', fetchManifest);
+    vi.stubGlobal('Audio', Media);
+    Media.play.mockReset().mockResolvedValue(undefined);
+    const resume = vi.fn(() => Promise.resolve());
+    let state = 'suspended';
+    vi.stubGlobal('AudioContext', class { get state() { return state; } resume = resume; close() { return Promise.resolve(); } });
+    const blocked = createSoundEngine('/audio/', true);
+    try {
+      blocked.autoUnlock();
+      blocked.setAmbience('amb-desk');
+      expect(fetchManifest).not.toHaveBeenCalled();
+      // The first press resumes the context made earlier instead of making a second one.
+      blocked.unlock();
+      expect(resume).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(fetchManifest).toHaveBeenCalledTimes(1));
+    } finally {
+      blocked.dispose();
+    }
+    state = 'running';
+    fetchManifest.mockClear();
+    const allowed = createSoundEngine('/audio/', true);
+    try {
+      allowed.setAmbience('amb-desk');
+      allowed.autoUnlock();
+      await vi.waitFor(() => expect(fetchManifest).toHaveBeenCalledTimes(1));
+    } finally {
+      allowed.dispose();
+    }
+  });
+
   it('waits for unlock, falls back to MP3, deduplicates and stops on mute', async () => {
     const fetchManifest = vi.fn(() => Promise.resolve(Response.json({ version: 1, cues: { 'amb-title': { gain: 0.4 } } })));
     vi.stubGlobal('fetch', fetchManifest);

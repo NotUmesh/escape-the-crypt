@@ -30,7 +30,9 @@ export function TitleScreen({ baseUrl, onDone }: {
 
   useEffect(() => { void loadArtSet('desk-top'); }, []);
 
-  useSceneAmbience('amb-title');
+  // The desk's ambience fades in (and the title's fades out) while the camera moves down to the desk,
+  // not after it lands.
+  useSceneAmbience(leaving ? 'amb-desk' : 'amb-title');
 
   useEffect(() => {
     if (!leaving) return;

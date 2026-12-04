@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useMount } from '../../test-support/flow-dom';
 import { DeskScene } from './desk-scene';
-import { DESK_PROPS, deskPropFile } from './desk-props';
 
 function stubMatchMedia(reduced: boolean): void {
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -25,24 +24,14 @@ describe('DeskScene', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each([{ width: 1280, height: 720 }, { width: 800, height: 1200 }])('uses desktop art at $width x $height', (viewport) => {
+  it.each([{ width: 1280, height: 720 }, { width: 800, height: 1200 }])('draws only the desk-top background at $width x $height', (viewport) => {
     stubMatchMedia(false);
     mount.render(scene('hub', viewport));
     const root = mount.container.querySelector('[data-testid="desk-scene"]');
     const sources = Array.from(root?.querySelectorAll('img') ?? []).map((i) => i.getAttribute('src'));
-    expect(sources).toEqual([
-      '/art/desk/desktop/background.webp',
-      ...DESK_PROPS.flatMap((prop) => [deskPropFile(prop), deskPropFile(prop, true)]).map((file) => `/art/desk/${file}`),
-      '/art/desk/desktop/candle.webp',
-      '/art/desk/desktop/foreground.webp',
-    ]);
+    // The old three-quarter desk (art/desk) is never drawn, so it cannot flash up while the desk-top loads.
+    expect(sources).toEqual(['/art/desk-top/desktop/background.webp']);
     expect(root?.querySelector('.desk-scene__background')?.getAttribute('srcset')).toContain('background@2x.webp 2x');
-  });
-
-  it('draws the candle flame in code', () => {
-    stubMatchMedia(false);
-    mount.render(scene('hub'));
-    expect(mount.container.querySelector('[data-flame="ambient"]')).not.toBeNull();
   });
 
   it('pushes in on the book screen only, and not under reduced motion', () => {
