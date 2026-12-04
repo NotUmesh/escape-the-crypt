@@ -16,7 +16,7 @@
 
 Clip names: the desk part of the descent is `descent-desk` and the crypt part is `descent`.
 
-This is the agreement between the art track (Blender scenes and renders by the author, set up with Claude through the Blender MCP) and the app code (written by Kiro). Kiro builds against placeholder files with exactly these names and sizes; the real renders replace them later with **no code changes**.
+This is the agreement between the art track (Blender scenes and renders by the author, set up outside Kiro through the Blender MCP) and the app code (written by Kiro). Kiro builds against placeholder files with exactly these names and sizes; the real renders replace them later with **no code changes**.
 
 Source scenes live outside the repo in `design-refs/3d/*.blend`. Only exported files go in the repo, under `apps/web/public/art/`. Every shipped file is listed in `ASSETS.md`.
 

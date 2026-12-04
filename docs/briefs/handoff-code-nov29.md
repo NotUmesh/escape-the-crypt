@@ -34,7 +34,7 @@ All code is **Person A's** (plan decision D11, Nov 30). There are **two code cha
 
 ---
 
-## 2. Workflow (Claude can't push and can't run e2e)
+## 2. Workflow (the reviewer chat can't push and can't run e2e)
 
 1. **Clone in the cloud workspace:** `git clone https://github.com/NotUmesh/escape-the-crypt.git etc && cd etc && corepack enable && corepack prepare pnpm@12.23.0 --activate && pnpm install --frozen-lockfile`. Before each patch: `git fetch && git reset --hard origin/main`.
 2. **Change, then run:** `pnpm typecheck`, `pnpm lint`, `cd packages/core && npx vitest run --maxWorkers=50%`, `cd apps/web && npx vitest run --maxWorkers=50%`, `cd apps/worker && npx vitest run`, `pnpm exec vitest run --project scripts`. All green.

@@ -154,4 +154,4 @@ After the cut-off: bug fixes only, and nothing that changes how a screen looks i
   - 200% browser zoom must still work (text grows; panels scroll).
   - Order: R0 + F0 remove the phone code first, then W6 deletes the mobile art, so nothing ever points at a deleted file.
 - **D11. One code owner** (decided Nov 30, 15:45). All code is Person A's; Person B does sound, playtesting and the video.
-- **D12 and later (Dec 2):** Kiro builds all remaining code, Claude reviews, and the work runs screen by screen. The remaining work and decisions D12–D21 are in `docs/briefs/final-steps-dec2.md`, which supersedes the remaining chunk order and calendar here.
+- **D12 and later (Dec 2):** Kiro builds all remaining code, a reviewer outside Kiro checks it, and the work runs screen by screen. The remaining work and decisions D12–D21 are in `docs/briefs/final-steps-dec2.md`, which supersedes the remaining chunk order and calendar here.

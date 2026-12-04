@@ -1,4 +1,4 @@
-# Handoff: Claude reviewer chat (from Dec 2)
+# Handoff: reviewer chat outside Kiro (from Dec 2)
 
 You're the reviewer for **Escape the Crypt**, a Kiroween 2026 entry (Costume Contest). **Kiro builds the code; you review it.** The author runs Kiro on their computer, commits and pushes. You check each step, play the live site, and write the next Kiro prompt. A separate art chat makes the renders. The author does sound on Dec 3.
 

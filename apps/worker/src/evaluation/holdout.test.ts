@@ -86,7 +86,7 @@ describe('eval holdout refuses before reading or spending anything', () => {
     const { root } = repo(true);
     expect(await main(['holdout', '--confirm-final-run', '--model', '../escape'], {}, root, io(), { live: failing })).toBe(1);
     const out = io();
-    expect(await main([...HOLDOUT, '--provider', 'claude'], {}, root, out, { live: failing })).toBe(1);
+    expect(await main([...HOLDOUT, '--provider', 'unknown'], {}, root, out, { live: failing })).toBe(1);
     expect(out.lines[0]).toContain('Unknown provider');
   });
 

@@ -2,7 +2,7 @@
 
 This is **the** list of what's left. It merges three playtests (Dec 2) with the decisions made with the author the same day, and supersedes the remaining chunk order in `plan-nov29.md` and the open items in `master-change-list.md`. Where they disagree, this file wins.
 
-- **Who builds:** Kiro builds all the code (decision D12). A Claude reviewer chat checks each step and plays the live site. The art chat builds the art. The author does sound on Dec 3.
+- **Who builds:** Kiro builds all the code (decision D12). A reviewer chat outside Kiro checks each step and plays the live site. The art chat builds the art. The author does sound on Dec 3.
 - **How:** one step at a time, in order. Each step is built, tested (lint, typecheck, unit, e2e), committed with exact paths and pushed. Then the author and the reviewer play it live, and only then does the next step start. The site stays playable at every commit.
 - **Deadline:** Sat Dec 5, 03:30 IST (Dec 4, 2:00 PM PST). Submit by about 23:00 IST on Dec 4.
 - **Rules that still hold:**
@@ -21,7 +21,7 @@ This is **the** list of what's left. It merges three playtests (Dec 2) with the 
 
 | # | Decision |
 |---|---|
-| D12 | **Kiro builds all remaining code**; Claude reviews. The final-door puzzle is built as a proper Kiro spec. |
+| D12 | **Kiro builds all remaining code**; a reviewer outside Kiro checks it. The final-door puzzle is built as a proper Kiro spec. |
 | D13 | **Sealed stations keep their chains.** Every station in every room gets an **always-visible label**. Live: bright, with the station name. Sealed: dim, "Sealed in this crypt". |
 | D14 | **Station names** (used on labels, in the guide and in copy): The Rune Tablet (rune cipher), The Séance Board (séance board), The Ossuary Shelf (bone ordering), The Binding Loom (bound threads), The Cursed Reliquary (cursed object), The Vault Dial (combination dial). |
 | D15 | **The desk letter becomes "Read this first"**, the scholar's guide to the stations. **Import moves** into the Menu and into Your crypts. |
@@ -212,7 +212,7 @@ Captions appear as a short typed line in a stone strip at the bottom centre (abo
 - Remove every TODO from `docs/kiro.md` and `README.md`. Where there's no capture, cut the claim.
 - Fill the results table from `eval/results/2026-11-28.json`, or delete it.
 - One "Kiro caught this" story with its commit hash. Note the second Kiro surface if one was used.
-- An honest disclosure: planning, reviews, art and the Dec 1–2 polish were done with Claude; the engine, specs, tests and hooks, and the Dec 2+ steps, were done with Kiro.
+- An honest disclosure: planning, reviews, art and the Dec 1–2 polish were done outside Kiro; the engine, specs, tests and hooks, and the Dec 2+ steps, were done with Kiro.
 
 ## If time allows (only after step 8 is live)
 - "Face your ghosts": a short replay of only the missed concepts, using the existing alternates.

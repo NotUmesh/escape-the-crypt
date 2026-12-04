@@ -463,7 +463,7 @@ Out of scope: `eval/holdout` (not read, not referenced, not requested), streamin
 1. THE Core, UI copy, docs and README text produced by this spec SHALL NOT contain the banned phrases from the evidence-and-honesty rule.
 2. THE Core SHALL expose the banned-phrase list as one data constant that `banned-phrase` and a repository lint test both use.
 3. WHEN this spec adds user-facing labels, THE labels SHALL be drawn from "Source excerpt matched", "Blind model review passed", "Human-reviewed", "Challenged: excluded from score" and "Review due".
-4. WHEN the build log is updated for this spec, THE entry SHALL state that the planning briefs and the eval dev, adversarial and sample sets were drafted with Claude outside Kiro, and that all specs, code, tests and hooks are authored by Kiro.
+4. WHEN the build log is updated for this spec, THE entry SHALL state that the planning briefs and the eval dev, adversarial and sample sets were drafted outside Kiro, and that all specs, code, tests and hooks are authored by Kiro.
 5. THE evaluation write-up SHALL report real numbers, including Wrong_Accepted and failures.
 
 ### Requirement 27: Gate 1 sample crypt (P1)

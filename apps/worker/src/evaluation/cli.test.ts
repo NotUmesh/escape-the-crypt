@@ -128,8 +128,8 @@ describe('evaluation CLI', () => {
 
     it('rejects an unknown provider and a Gemini model ID that is not bare', async () => {
       const bad = io();
-      expect(await main(['replay', '--model', 'm', '--provider', 'claude'], {}, fakeRepo(), bad)).toBe(1);
-      expect(bad.lines[0]).toBe('Unknown provider "claude"; use openai or gemini. Nothing was called.');
+      expect(await main(['replay', '--model', 'm', '--provider', 'unknown'], {}, fakeRepo(), bad)).toBe(1);
+      expect(bad.lines[0]).toBe('Unknown provider "unknown"; use openai or gemini. Nothing was called.');
       const path = io();
       expect(await main(['replay', '--model', '../dev', '--provider', 'gemini'], {}, fakeRepo(), path)).toBe(1);
       expect(path.lines[0]).toContain('bare model ID');
