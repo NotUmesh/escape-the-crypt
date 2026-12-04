@@ -13,21 +13,31 @@
     "amb-title": {
       "gain": 0.35
     },
+    "book-open": {},
     "candle-catch": {},
     "chains-fall": {
       "gain": 0.31
     },
     "challenge": {},
     "chapter": {},
+    "chest-open": {},
     "door-open": {
       "gain": 0.42
     },
     "escape-door": {},
+    "figure-swell": {},
+    "ghost-return": {
+      "gain": 0.69
+    },
+    "ghost-sweep": {},
     "hint": {
       "gain": 0.46
     },
     "letter-open": {
       "gain": 0.79
+    },
+    "lock-open": {
+      "gain": 0.72
     },
     "page-turn": {},
     "scroll-roll": {},
@@ -35,6 +45,12 @@
     "seal-break": {},
     "seal-press": {},
     "stairs-steps": {},
+    "thunder-far": {
+      "gain": 0.6
+    },
+    "thunder-near": {
+      "gain": 0.6
+    },
     "ui-hover": {},
     "ui-press": {},
     "wrong": {}
