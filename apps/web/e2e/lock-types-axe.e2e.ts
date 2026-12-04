@@ -34,6 +34,9 @@ async function useHint(page: Page): Promise<void> {
 }
 
 test.describe('axe with each newer lock panel open', () => {
+  // Each test walks a sample to its lock and runs axe up to three times; on a loaded CI runner that
+  // passes 30 seconds, so these get longer than the default.
+  test.describe.configure({ timeout: 90_000 });
   test('bone ordering', async ({ page }) => {
     const question = await open(page, 'bone-ordering');
     await scan(page, 'bone ordering, fresh');

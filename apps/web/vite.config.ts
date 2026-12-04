@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -33,6 +33,21 @@ function workerOriginHeaders(rawOrigin: string | undefined, outDir: string): Plu
     },
   };
 }
+// The e2e build ships no sound: an empty manifest and no audio files. Every spec would otherwise fetch and
+// decode the real ambience loops (about 0.8 MB each) and slow the axe scans past their timeout on CI.
+// The sound spec answers the manifest and the files itself with page.route.
+function e2eWithoutAudio(outDir: string): Plugin {
+  return {
+    name: "e2e-without-audio",
+    apply: "build",
+    closeBundle() {
+      const audio = fileURLToPath(new URL(`./${outDir}/audio/`, import.meta.url));
+      if (!existsSync(audio)) return;
+      for (const file of readdirSync(audio)) if (file !== "manifest.json") rmSync(`${audio}${file}`);
+      writeFileSync(`${audio}manifest.json`, JSON.stringify({ version: 1, cues: {} }));
+    },
+  };
+}
 export default defineConfig(({ mode }) => {
   const workerUrl = loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), "VITE_").VITE_WORKER_URL;
   const motionFiles = ["title.webm", "title.mp4", "to-desk-top.webm", "to-desk-top.mp4",
@@ -42,7 +57,8 @@ export default defineConfig(({ mode }) => {
     "room-to-room-library.webm", "room-to-room-library.mp4", "room-to-room-chapel.webm", "room-to-room-chapel.mp4"]
     .filter((file) => existsSync(new URL(`./public/art/motion/${file}`, import.meta.url)));
   return {
-  plugins: [react(), workerOriginHeaders(workerUrl, mode === "e2e" ? "dist-e2e" : "dist")],
+  plugins: [react(), workerOriginHeaders(workerUrl, mode === "e2e" ? "dist-e2e" : "dist"),
+    ...(mode === "e2e" ? [e2eWithoutAudio("dist-e2e")] : [])],
   define: { __MOTION_FILES__: JSON.stringify(motionFiles) },
   worker: { format: "es" },
   preview: { headers: pagesHeaders(workerUrl) },
