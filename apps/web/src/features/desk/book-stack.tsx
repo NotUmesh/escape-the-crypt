@@ -23,7 +23,7 @@ export function BookStack({ entries, selectedKey, onSelect, limit = BOOK_STACK_L
     const key = shelfKey(entry);
     return (
       <li key={key}>
-        <BookSpine entry={entry} index={index} selected={key === selectedKey} onSelect={() => onSelect(key)} />
+        <BookSpine entry={entry} index={index} shelf={entries} selected={key === selectedKey} onSelect={() => onSelect(key)} />
       </li>
     );
   };

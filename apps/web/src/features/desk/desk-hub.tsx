@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 import { FRONT_OF_HOUSE_COPY, IMPORT_COPY, LANDING_COPY, STATIONS_GUIDE_COPY } from '@escape-the-crypt/core';
 import { useArtSet } from '../art-sets';
+import { navigate } from '../../navigation';
 import { getLoadedDesk, loadArtSet } from '../art-sets/load-art-set';
 import { LETTER_READ_KEY, readFlag, writeFlag } from '../guide/guide-prefs';
 import { LetterSpread } from '../guide/letter-spread';
@@ -10,6 +11,7 @@ import { StationsGuide } from '../guide/stations-guide';
 import { PlayMenu } from '../crypt/play-menu';
 import { useOptionalSound, useSceneAmbience } from '../sound';
 import { BookStack } from './book-stack';
+import { CryptTitleField } from './crypt-title-field';
 import { StatusIcon } from './book-spine';
 import { DeskMenu } from './desk-menu';
 import type { DeskPanel } from './desk-menu';
@@ -68,7 +70,9 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
   const opener = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const selected = shelf.find((entry) => shelfKey(entry) === picked) ?? shelf[0];
-  const label = selected === undefined ? null : bookLabel(selected);
+  // Bumped when a crypt is renamed, so the spine and the card read the new title.
+  const [, setTitlesSaved] = useState(0);
+  const label = selected === undefined ? null : bookLabel(selected, shelf);
   const panelTitle = panel === 'shelf' ? copy.shelfTitle : panel === 'samples' ? copy.samplesTitle : IMPORT_COPY.button;
   const ownDialog = panel === 'letter' || panel === 'guide';
   const legacyInUse = focused !== null || ((panel !== null || busy) && opener.current?.matches('.desk-menu__prop'));
@@ -114,7 +118,7 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
     setEntryNotice(undefined);
     if (prop === 'notes-book') {
       sound?.play('book-open');
-      globalThis.location.assign(bringHref);
+      navigate(bringHref);
       return;
     }
     if (prop !== 'crypt-stairs') {
@@ -196,6 +200,8 @@ export function DeskHub({ shelf, samples, bringHref, onPlaySample, onEnter, rend
                     {label.status}
                     {label.reviewDue === null ? null : ` · ${label.reviewDue}`}
                   </p>
+                  {selected.source === 'generated' ? <CryptTitleField key={shelfKey(selected)} manifestId={selected.manifestId}
+                    title={label.title} onSaved={() => setTitlesSaved((n) => n + 1)} /> : null}
                   {renderBookActions?.(selected, () => heading.current?.focus())}
                 </section>
               )}

@@ -114,7 +114,7 @@ test('a ready generated crypt is saved before Descend: after a reload it is in Y
   await gotoDesk(page);
   await page.getByTestId('desk-top').getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.shelfTitle }).click();
   const card = page.getByTestId('book-card');
-  await expect(card).toContainText(FRONT_OF_HOUSE_COPY.book.fromNotes);
+  await expect(card).toContainText(FRONT_OF_HOUSE_COPY.book.notesTitle(1));
   await card.getByRole('button', { name: 'Continue your crypt', exact: true }).click();
   await expect(page.getByRole('heading', { name: STATIONS_GUIDE_COPY.beforeDescent })).toBeFocused();
   await passGuide(page);

@@ -90,11 +90,27 @@ describe('DeskHub', () => {
     const all = spines(mount.container);
     expect(all).toHaveLength(3);
     expect(all.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
-    expect(all[0]?.textContent).toContain('Crypt from your notes');
+    expect(all[0]?.textContent).toContain('Notes crypt 3');
     expect(all[0]?.textContent).toContain('27 Nov 2026');
     expect(all[0]?.textContent).toContain('3 rooms');
     expect(all[0]?.textContent).toContain('In progress');
     expect(all[0]?.textContent).toContain('selected');
+  });
+
+  it('renames a crypt from notes on its card, on this device', () => {
+    mount.render(hub([entry(0)]));
+    open(mount.container, 'crypt-stack');
+    const input = mount.container.querySelector<HTMLInputElement>('.crypt-title-field input');
+    expect(input?.value).toBe('Notes crypt 1');
+    act(() => {
+      if (input === null) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'Cell biology');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => mount.container.querySelector<HTMLFormElement>('.crypt-title-field')?.requestSubmit());
+    expect(spines(mount.container)[0]?.textContent).toContain('Cell biology');
+    expect(mount.container.querySelector('[data-testid="book-card"] h3')?.textContent).toContain('Cell biology');
+    globalThis.localStorage.clear();
   });
 
   it('gives every spine picture empty alt text and the label as real text', () => {

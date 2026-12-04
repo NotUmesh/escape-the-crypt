@@ -26,15 +26,27 @@ export function DoorLayers({ ctx, open, animate }: DoorLayersProps): ReactNode {
           data={{ door: 'closed' }}
         />
       ) : null}
-      {/* The open door alone: its light-door glow washed the doorway out to white, so it is not drawn. */}
+      {/* The open door is clipped to the arch (the closed door's shape), so no part of the render pokes
+          out past the stone frame, and its glow is a soft wash inside the doorway, not a white-out. */}
       {open ? (
-        <ArtImage
-          ctx={ctx}
-          layer="door"
-          file="door-open.webp"
-          className={animate ? 'art-layer--fade-in' : undefined}
-          data={{ door: 'open' }}
-        />
+        <>
+          <ArtImage
+            ctx={ctx}
+            layer="door"
+            file="door-open.webp"
+            mask="door-closed.webp"
+            className={animate ? 'art-layer--fade-in' : undefined}
+            data={{ door: 'open' }}
+          />
+          <ArtImage
+            ctx={ctx}
+            layer="door"
+            file="light-door.webp"
+            mask="door-closed.webp"
+            className={`art-layer--light art-layer--door-glow${animate ? ' art-layer--fade-in' : ''}`}
+            data={{ door: 'light' }}
+          />
+        </>
       ) : null}
     </>
   );

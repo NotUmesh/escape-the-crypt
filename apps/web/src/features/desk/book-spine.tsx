@@ -10,6 +10,8 @@ export interface BookSpineProps {
   readonly index: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
+  /** The whole shelf, so a crypt from notes gets its default number. */
+  readonly shelf?: readonly ShelfEntry[];
 }
 
 /** Status shown as an icon and a word, never colour alone. Icons are decoration. */
@@ -31,8 +33,8 @@ export function StatusIcon({ status }: { readonly status: ShelfEntry['status'] }
  * One saved crypt on the stack: the spine picture beside a solid label, in one native button.
  * The picture has no lettering; the text is HTML on the panel.
  */
-export function BookSpine({ entry, index, selected, onSelect }: BookSpineProps): ReactNode {
-  const label = bookLabel(entry);
+export function BookSpine({ entry, index, selected, onSelect, shelf }: BookSpineProps): ReactNode {
+  const label = bookLabel(entry, shelf);
   const picture = (index % 4) + 1;
   return (
     <button type="button" className="book-spine" aria-pressed={selected} onClick={onSelect}>

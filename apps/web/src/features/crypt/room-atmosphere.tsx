@@ -92,21 +92,22 @@ export function ArchwayFigure({ spots, frame, paused, reducedMotion, random = Ma
 }
 
 /**
- * The tags of sealed stations: dim, "Sealed in this crypt", no control of their own. A sealed station
- * a waiting ghost has taken over reads "Haunted: …" instead (the ghost is the control).
+ * Sealed stations carry no tag: it is plain they are sealed. The one exception is a sealed station a
+ * waiting ghost has taken over, which reads "Haunted: …" (the ghost is the control).
  */
 export function SealedTags({ tags, haunted }: {
   readonly tags: readonly StationTag[];
   readonly haunted?: ReadonlyMap<LockType, string>;
 }): ReactNode {
-  return tags.filter((tag) => !tag.live).map((tag) => {
-    const concept = haunted?.get(tag.type);
-    return (
-      <span key={tag.type} className={`station-tag ${concept === undefined ? 'station-tag--sealed' : 'station-tag--haunted'}`}
-        data-testid="station-tag" data-station={tag.type} data-live="false" data-haunted={concept === undefined ? undefined : 'true'}
+  return tags.flatMap((tag) => {
+    const concept = tag.live ? undefined : haunted?.get(tag.type);
+    if (concept === undefined) return [];
+    return [
+      <span key={tag.type} className="station-tag station-tag--haunted"
+        data-testid="station-tag" data-station={tag.type} data-live="false" data-haunted="true"
         aria-hidden="true" style={{ left: tag.x, top: tag.y, fontSize: tag.fontSize }}>
-        {concept === undefined ? tag.text : concept}
-      </span>
-    );
+        {concept}
+      </span>,
+    ];
   });
 }

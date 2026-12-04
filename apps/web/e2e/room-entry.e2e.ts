@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { CRYPT_KEEPER_COPY, FIRST_CHAPTER_TAG_LINE, IMPORT_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, STATIONS_GUIDE_COPY, STATION_COPY, STATION_TAG_COPY } from '@escape-the-crypt/core';
+import { CRYPT_KEEPER_COPY, FIRST_CHAPTER_TAG_LINE, IMPORT_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY, STATIONS_GUIDE_COPY, STATION_COPY } from '@escape-the-crypt/core';
 import type { LockType } from '@escape-the-crypt/core';
 import { answerSlot, buildSampleCrypt, correctAnswerFor, enterCrypt, openLockName, roomOneSlots } from './crypt-helpers';
 
@@ -45,9 +45,8 @@ for (const viewport of [{ width: 1024, height: 640 }, { width: 1280, height: 720
     const live = roomOneSlots(crypt).map((slot) => slot.stationType);
     expect(placed.filter((tag) => tag.live).map((tag) => [tag.station, tag.text]).sort())
       .toEqual(live.map((type) => [type, STATION_COPY[type].name]).sort());
-    const sealed = placed.filter((tag) => !tag.live);
-    expect(sealed.length).toBeGreaterThan(0);
-    for (const tag of sealed) expect(tag.text).toBe(STATION_TAG_COPY.sealed);
+    // Sealed stations carry no tag at all.
+    expect(placed.filter((tag) => !tag.live)).toEqual([]);
     for (const tag of placed) {
       expect(tag.rect.x, tag.station).toBeGreaterThanOrEqual(0);
       expect(tag.rect.x + tag.rect.width, tag.station).toBeLessThanOrEqual(viewport.width);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AUTOPSY_SCROLL_COPY as copy, sampleIdForManifestId } from '@escape-the-crypt/core';
 import { restoreRun } from '../../state/storage/restore-run';
@@ -17,6 +17,11 @@ export function SavedAutopsy({ runId, deps, announce, onReplay }: {
 }): ReactNode {
   const [open, setOpen] = useState(false);
   const [run, setRun] = useState<RestoredRun | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  function close(): void {
+    setOpen(false);
+    opener.current?.focus();
+  }
   useEffect(() => {
     if (!open || run !== null) return;
     let active = true;
@@ -27,21 +32,23 @@ export function SavedAutopsy({ runId, deps, announce, onReplay }: {
     });
     return () => { active = false; };
   }, [announce, deps, open, run, runId]);
+  // The saved Autopsy opens as the same full-window desk view the end of a crypt shows, not inside the
+  // shelf. Roll it up (or press Escape) to come back to the shelf.
   return (
     <>
-      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary className="fh-button autopsy-saved__summary"><TiedScroll />{copy.tied}</summary>
-        {open && run && <AutopsyScroll saved state={run.model.state} assets={run.assets} announce={announce}
-          sampleTitle={sampleTitleFor(sampleIdForManifestId(run.crypt.manifestId) ?? undefined)}
-          onReplay={() => onReplay({
-            manifest: run.model.manifest,
-            content: run.assets.content,
-            chunks: run.assets.chunks,
-            source: run.assets.source,
-            documentDigest: run.crypt.documentDigest,
-          }, run.run.settings)}
-          exportAction={<BookExport runId={runId} deps={deps} onStatus={announce} />} />}
-      </details>
+      <button ref={opener} type="button" className="fh-button autopsy-saved__summary" aria-expanded={open}
+        onClick={() => setOpen(true)}><TiedScroll />{copy.tied}</button>
+      {open && run && <AutopsyScroll state={run.model.state} assets={run.assets} announce={announce}
+        sampleTitle={sampleTitleFor(sampleIdForManifestId(run.crypt.manifestId) ?? undefined)}
+        onRollUp={close}
+        onReplay={() => onReplay({
+          manifest: run.model.manifest,
+          content: run.assets.content,
+          chunks: run.assets.chunks,
+          source: run.assets.source,
+          documentDigest: run.crypt.documentDigest,
+        }, run.run.settings)}
+        exportAction={<BookExport runId={runId} deps={deps} onStatus={announce} />} />}
       {(!open || run === null) && <BookExport runId={runId} deps={deps} onStatus={announce} />}
     </>
   );

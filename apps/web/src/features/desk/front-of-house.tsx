@@ -13,6 +13,7 @@ import { FrontOfHouseStart } from './front-of-house-start';
 import { AutopsyScroll } from './autopsy-scroll';
 import type { FrontOfHouseRoute } from './screen-flow';
 import { useShellAnnouncer } from './shell-announcer';
+import { navigate } from '../../navigation';
 
 export const AUTOPSY_STACK_HASH = '#crypt-stack';
 
@@ -51,7 +52,7 @@ export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, crea
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   const [focusStack, setFocusStack] = useState(() => route === 'home' && globalThis.location.hash === AUTOPSY_STACK_HASH);
   const onAutopsyClosed = useCallback(() => {
-    if (route === 'ingest') globalThis.location.assign(`${base}${AUTOPSY_STACK_HASH}`);
+    if (route === 'ingest') navigate(`${base}${AUTOPSY_STACK_HASH}`);
     else setFocusStack(true);
   }, [base, route]);
   const onStackFocused = useCallback(() => {
@@ -96,7 +97,7 @@ export function FrontOfHouse({ route, store, baseUrl = '/', deskHeadingRef, crea
       renderStart={renderStart}
       renderAutopsy={renderAutopsy ?? ((context) => <AutopsyScroll {...context} />)}
       onAutopsyClosed={renderAutopsy === undefined ? onAutopsyClosed : undefined}
-      onReturnToDesk={route === 'ingest' ? () => globalThis.location.assign(base) : undefined}
+      onReturnToDesk={route === 'ingest' ? () => navigate(base) : undefined}
     />
   );
 }

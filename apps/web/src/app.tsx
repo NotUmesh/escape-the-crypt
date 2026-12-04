@@ -8,6 +8,7 @@ import type { NotesStore } from './features/ingest/notes-store';
 import { rememberDeskReached, shouldPlayIntro } from './features/title/intro-seen';
 import { TitleScreen } from './features/title/title-screen';
 import { SoundProvider } from './features/sound';
+import { NAVIGATE_EVENT, inAppLink, navigate } from './navigation';
 import { routeFor } from './routes';
 import './styles/app.css';
 
@@ -34,7 +35,28 @@ export function IngestScreen({ store: notesStore, createClient, useBinding, gene
 /** `/` opens the title on every page load, then the desk; returning to the desk inside a session skips it. `/ingest` opens the book directly. */
 export function App(): React.JSX.Element {
   const baseUrl = import.meta.env.BASE_URL;
-  const route = routeFor(globalThis.location.pathname, baseUrl);
+  // `screen` counts in-app moves between the desk and the notes book, so each one rebuilds the screen.
+  const [{ route, screen }, setPlace] = useState(() => ({ route: routeFor(globalThis.location.pathname, baseUrl), screen: 0 }));
+  useEffect(() => {
+    const moved = (): void => {
+      setPlace((place) => ({ route: routeFor(globalThis.location.pathname, baseUrl), screen: place.screen + 1 }));
+      globalThis.scrollTo(0, 0);
+    };
+    const click = (event: MouseEvent): void => {
+      const url = inAppLink(event, baseUrl);
+      if (url === null) return;
+      event.preventDefault();
+      navigate(url.href);
+    };
+    globalThis.addEventListener(NAVIGATE_EVENT, moved);
+    globalThis.addEventListener('popstate', moved);
+    document.addEventListener('click', click);
+    return () => {
+      globalThis.removeEventListener(NAVIGATE_EVENT, moved);
+      globalThis.removeEventListener('popstate', moved);
+      document.removeEventListener('click', click);
+    };
+  }, [baseUrl]);
   const [intro, setIntro] = useState(() => route === 'home' && globalThis.location.hash !== AUTOPSY_STACK_HASH && shouldPlayIntro());
   const [arriving, setArriving] = useState(false);
   const focusDesk = useRef(false);
@@ -58,7 +80,7 @@ export function App(): React.JSX.Element {
       {intro
         ? <TitleScreen baseUrl={baseUrl} onDone={finishIntro} />
         : <div className={arriving ? 'desk-arrival' : undefined}>
-            <FrontOfHouse route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />
+            <FrontOfHouse key={screen} route={route} store={store} baseUrl={baseUrl} deskHeadingRef={deskHeadingRef} />
           </div>}
     </SoundProvider>
   );

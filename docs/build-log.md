@@ -604,3 +604,11 @@ Sound and desk fixes from the author's play (Dec 4, written by Claude, not Kiro)
 Desk and door fixes from the author's play (Dec 4, written by Claude, not Kiro):
 - The old three-quarter desk menu no longer shows while the desk-top art loads. The desk-top check fetches every required file first, so on a slow load the old menu, tags placed over the old desk, came up for a moment. Now nothing is shown until that check settles; if the desk-top art really is unavailable, the plain fallback menu shows as a simple list, never placed over desk art.
 - The open door between rooms is drawn without its `light-door` glow layer, which (blended additively) washed the doorway out to white and brightened the whole room. The open-door art alone shows the corridor beyond.
+
+Fixes from the author's play, round 3 (Dec 4, written by Claude, not Kiro):
+- The desk and the notes book swap in place instead of loading a new page (history.pushState; Back and Forward still work; each move rebuilds the screen as a load would). A page load made the browser wait for a fresh press before any sound, so going to the notes book was silent.
+- Crypts from notes get a default title, "Notes crypt N" (numbered oldest first), and a Title field on their card in Your crypts to rename them. Titles are kept on this device.
+- "Open saved Autopsy" in Your crypts opens the same full-window Autopsy the end of a crypt shows (Roll up or Escape returns to the shelf), instead of a small scroll inside the shelf.
+- The dawn ambience (birds) stops once the Autopsy opens at the end of a crypt.
+- Sealed stations carry no tag ("Sealed in this crypt" is gone); a live station shows its name, and a sealed station a ghost has taken over still reads "Haunted: …".
+- The open door between rooms is clipped to the arch (masked by the closed door's shape), so the render's square top corners no longer stick out past the stone frame, and its `light-door` glow is back at a quarter strength inside the doorway only. In the library and chapel rooms the open-door render itself shows a flat grey slab in the doorway; that needs a new render.

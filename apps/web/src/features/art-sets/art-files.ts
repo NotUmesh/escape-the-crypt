@@ -14,7 +14,7 @@ export const finalDoorFiles = (): string[] => desktopFiles([
 ]);
 
 export function roomFiles({ desktop }: RoomArtScene): string[] {
-  const names = ['foreground.webp', 'door-closed.webp', 'door-open.webp'];
+  const names = ['foreground.webp', 'door-closed.webp', 'door-open.webp', 'light-door.webp'];
   for (const lock of Object.keys(desktop.locks)) {
     names.push(`light-${lock}.webp`, ...['', '-hover', '-solved', '-solved-hover'].map((state) => `lock-${lock}${state}.webp`));
   }

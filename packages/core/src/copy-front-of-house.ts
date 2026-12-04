@@ -32,6 +32,11 @@ export const FRONT_OF_HOUSE_COPY = {
   },
   book: {
     fromNotes: 'Crypt from your notes',
+    /** The default title of a crypt made from notes, numbered oldest first; the learner can rename it. */
+    notesTitle: (n: number): string => `Notes crypt ${n}`,
+    titleLabel: 'Title',
+    titleSave: 'Save title',
+    titleSaved: 'Title saved.',
     sample: 'Sample crypt',
     rooms: (n: number): string => plural(n, 'room', 'rooms'),
     status: {

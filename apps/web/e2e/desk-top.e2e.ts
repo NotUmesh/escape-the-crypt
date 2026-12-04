@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { FRONT_OF_HOUSE_COPY, LETTER_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
+import { AUTOPSY_SCROLL_COPY, FRONT_OF_HOUSE_COPY, LETTER_COPY, ROOM_PLAY_LABELS, ROOM_SHELL_COPY } from '@escape-the-crypt/core';
 import { gotoDesk } from './desk-nav';
 import { openAutopsy, skipRooms, skipSealsToEscape } from './haunting-flows';
 import { tabTo } from './keyboard-answers';
@@ -42,7 +42,9 @@ test('a finished saved book reopens the existing Autopsy without replaying', asy
   await page.getByTestId('desk-top').getByRole('button', { name: FRONT_OF_HOUSE_COPY.hub.shelfTitle }).click();
   await expect(page.getByTestId('book-stack').locator('img')).toHaveAttribute('src', /scroll-rolled\.webp$/);
   const card = page.getByTestId('book-card');
-  await card.locator('summary').click();
+  await card.getByRole('button', { name: AUTOPSY_SCROLL_COPY.tied }).click();
+  // It opens as the full-window Autopsy, the same view the end of a crypt shows.
+  await expect(page.locator('.autopsy-desk--live')).toBeVisible();
   await expect(card.getByRole('heading', { name: ROOM_PLAY_LABELS.autopsyHeading })).toBeVisible();
   await expect(card.getByRole('button', { name: ROOM_PLAY_LABELS.playAgain })).toBeVisible();
   await expect(card.getByTestId('book-export')).toBeVisible();

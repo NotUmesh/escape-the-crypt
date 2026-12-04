@@ -33,10 +33,12 @@ export interface ArtImageProps {
   readonly data?: Readonly<Record<string, string>>;
   readonly srcSet?: string;
   readonly onLoad?: () => void;
+  /** Another full-frame file of the room whose alpha clips this layer (the open door to the arch). */
+  readonly mask?: string;
 }
 
 /** One full-frame art layer. Empty alt text: nothing needed to answer a question is only in an image (Requirement 7.7). */
-export function ArtImage({ ctx, layer, file, className, data, srcSet, onLoad }: ArtImageProps): ReactNode {
+export function ArtImage({ ctx, layer, file, className, data, srcSet, onLoad, mask }: ArtImageProps): ReactNode {
   const path = artPath(ctx.directory, file);
   if (ctx.failed.has(path)) return null;
   const dataAttributes: Record<string, string> = {};
@@ -50,10 +52,15 @@ export function ArtImage({ ctx, layer, file, className, data, srcSet, onLoad }: 
       srcSet={srcSet}
       data-layer={layer}
       data-file={file}
-      style={frameStyle(ctx.frame)}
+      style={mask === undefined ? frameStyle(ctx.frame) : { ...frameStyle(ctx.frame), ...maskStyle(artUrl(ctx.artRoom, ctx.directory, mask)) }}
       onLoad={onLoad}
       onError={() => ctx.onFail(path)}
       {...dataAttributes}
     />
   );
+}
+
+function maskStyle(url: string): CSSProperties {
+  const image = `url("${url}")`;
+  return { maskImage: image, WebkitMaskImage: image, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskMode: 'alpha' };
 }

@@ -57,8 +57,9 @@ export function CryptRunView({
   const sampleLabel = binding.assets?.source !== 'notes';
   const escapeEvidence = !escapeEvidenceDismissed && binding.assets !== null &&
     (state?.finalDoor.slots.some((slot) => slot.evidencePanelOpen) ?? false);
-  useSceneAmbience(phase !== 'running' || state === null ? null :
-    state.status === 'escaped' && (!escapeEvidence || autopsyRequested) ? 'amb-dawn' :
+  // The dawn (birds) plays over the escape view and stops once the Autopsy opens.
+  useSceneAmbience(phase !== 'running' || state === null || autopsyRequested ? null :
+    state.status === 'escaped' && !escapeEvidence ? 'amb-dawn' :
     state.atFinalDoor ? 'amb-final-door' : 'amb-crypt');
   let view: ReactNode;
   if (phase === 'start-failed') {

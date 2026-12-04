@@ -24,6 +24,11 @@
   mix-blend-mode: screen;
 }
 
+/* The doorway's light, kept to a quarter: at full strength it washed the open door out to white. */
+.art-layer--door-glow {
+  filter: brightness(0.25);
+}
+
 @supports (mix-blend-mode: plus-lighter) {
   .art-layer--light {
     mix-blend-mode: plus-lighter;
