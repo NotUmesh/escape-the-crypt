@@ -1,30 +1,30 @@
-# How Kiro was used: write-up skeleton
+# How we used Kiro
 
-First draft for review. Each section lists the evidence that already exists in the repo, with paths, build-log entries and commit hashes. Anything that cannot be shown from the repo yet is marked **TODO (capture)**: a screenshot, a recording, or the author's own account of what happened.
+Escape the Crypt was planned and built around Kiro's spec workflow: 8 specs, 8 steering files, 3 tested hooks, 2 custom agents, a pinned MCP server, a Power and a skill, used in the Kiro IDE and the Kiro CLI. Every claim below points at something in this repository (a path, a commit hash or a `docs/build-log.md` entry), so it can be checked.
 
-**Where numbers come from.** Every number below is one of: a count from a command shown next to it, a value copied from a file in the repo (`eval/results/*.json`, `docs/build-log.md`), or a commit hash from `git log`. Counts were taken on 2026-11-27 at HEAD `6be0ebc` plus uncommitted edits. TODO (capture): re-run the commands on the final commit and update the figures.
+**Which work was done in Kiro, and which wasn't.** The engine, the specs, the tests, the hooks, steering, the agents, the Power and the evaluation skill were built in Kiro (Nov 23–28). Kiro credits ran out on Nov 28; from then until Dec 2 the game's visual "costume" (desk, room screen, lock overlay, costume pieces, the first sound wiring) was written outside Kiro, with GitHub Copilot and Claude, and those build-log entries say "outside Kiro". With credits restored on Dec 2, the last eight screen-by-screen steps (the landing, the desk and stations guide, the generation progress, the rooms, the final-door puzzle, the escape and the Autopsy) were built in Kiro again, one in the Kiro CLI. Planning briefs, reviews of Kiro's output, the art (rendered in Blender) and the evaluation drafts were made with other tools and are disclosed in `ASSETS.md` and `docs/briefs/`.
 
-**Sessions.** TODO (capture): which work was done in Kiro spec sessions and which in vibe sessions, if you want to name them.
+**Where numbers come from.** Counts were taken on 2026-12-04 at commit `ac186aa` with the commands shown next to them; other figures are copied from files in the repo or from `docs/build-log.md`.
 
 ## Evidence index
 
 | Kiro feature | Where it shows in the repo | Status |
 | --- | --- | --- |
-| Specs | `.kiro/specs/` (6 folders), `docs/briefs/` | Strong |
+| Specs | `.kiro/specs/` (8 folders), `docs/briefs/` | Strong |
 | Steering | `.kiro/steering/` (8 files, all three inclusion modes) | Strong |
-| Hooks | `.kiro/hooks/` (3 hooks, all tested in `scripts/hooks/`; the original full-suite hook is retired) | Strong; each needs one captured run |
+| Hooks | `.kiro/hooks/` (3 hooks, all tested in `scripts/hooks/`; the original full-suite hook is retired) | Strong |
 | Property-based testing | fast-check across `packages/core`, `apps/web`, `apps/worker`; build-log entry on Property 12 | Strong |
-| Custom agents | `.kiro/agents/crypt-keeper.md`, `.kiro/agents/design-critic.md` | Written; each needs one captured run on real output |
-| MCP | `.kiro/settings/mcp.json` (Playwright server, pinned) | Configured and started once against a local page; needs a captured run in Kiro |
-| Powers | `powers/grounded-quiz/` (Grounded Quiz: quote resolver, normaliser and evidence checks from `packages/core`) | Built and tested; needs one captured install and run in Kiro |
+| Custom agents | `.kiro/agents/crypt-keeper.md`, `.kiro/agents/design-critic.md` | Used on real output (section 5) |
+| MCP | `.kiro/settings/mcp.json` (Playwright server, pinned) | Used by design-critic on three live screens (section 6) |
+| Powers | `powers/grounded-quiz/` (Grounded Quiz: quote resolver, normaliser and evidence checks from `packages/core`) | Built and tested over stdio |
 | Skills | `.kiro/skills/evaluation/SKILL.md` and the files it produced | Strong |
-| Surfaces | git history only | TODO (capture) |
+| Surfaces | Kiro IDE (spec view and task runs, hooks, agents, MCP) and Kiro CLI (Step 7) | Section 9 |
 
 ---
 
 ## 1. Specs
 
-**What they were used for.** Each major part of the game started as requirements, then design, then a task list, before code. All six folders use the requirements-first workflow (`workflowType` in each `.config.kiro`). Some specs began as a hand-written brief in `docs/briefs/`, which Kiro then turned into requirements.
+**What they were used for.** Each major part of the game started as requirements, then design, then a task list, before code. All eight folders use the requirements-first workflow (`workflowType` in each `.config.kiro`). Some specs began as a hand-written brief in `docs/briefs/`, which Kiro then turned into requirements.
 
 | Spec | Folder | Commits |
 | --- | --- | --- |
@@ -33,9 +33,11 @@ First draft for review. Each section lists the evidence that already exists in t
 | 3 Generation and evaluation | `.kiro/specs/generation-and-evaluation/` | `646704a` phase 1; `9baf6f0` phase 1 complete; `8b8061d` design and tasks for phases 2 and 3; `974395c` phase 3 built; `e3b6b39` phase 5 design and tasks; `c055c8f` phase 5 built |
 | Room play | `.kiro/specs/room-play/` | `c7351de` requirements, design, tasks; `e69e1fc` reconciliation; `337c163` task 13 checkpoint |
 | 4 Persistence | `.kiro/specs/persistence/` | `6a38f27` brief with addendum; `f2d3471` design and tasks; `f67a049`, `13ef593`, `b0bcbfd` phases 1 to 4 |
-| Lock types | `.kiro/specs/lock-types/` | `1e4c0f7` requirements, design, tasks (in progress) |
+| Lock types | `.kiro/specs/lock-types/` | `1e4c0f7` requirements, design, tasks |
+| Haunting polish | `.kiro/specs/haunting-polish/` | requirements, design and tasks for the ghost and candle polish |
+| Final recall sigils | `.kiro/specs/final-recall-sigils/` | `8e312ba` requirements, design, tasks (Dec 2); `9fd1523` tasks run in waves (Step 6) |
 
-Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/spec3-generation-and-evaluation-brief.md`, `docs/briefs/spec4-persistence-brief.md`. Each spec's design lists numbered correctness properties: 109 headings in total (`grep -cE '^(###? |\*\*)?Property [0-9]+' .kiro/specs/*/design.md`, summed over the six files: 29, 23, 11, 21, 10, 15).
+Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/spec3-generation-and-evaluation-brief.md`, `docs/briefs/spec4-persistence-brief.md`. Each spec's design lists numbered correctness properties: 134 headings in total (`grep -cE '^(###? |\*\*)?Property [0-9]+' .kiro/specs/*/design.md`, summed over the eight files).
 
 **Story: the spec caught bugs before code.** `docs/build-log.md`, "Room runtime: reducer, judges, ghosts, final door, outcomes (spec room-runtime, task 7.8)", lists 14 problems found in review, by stage:
 
@@ -45,10 +47,9 @@ Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/sp
 
 **Story: the spec was revised when the code taught something.** `docs/build-log.md`, "Property 12 caught a design flaw in the chunker merge step", ends with "Design step 4 updated" (see section 4). Room-play has a reconciliation commit (`e69e1fc`) and the persistence spec has a brief addendum (`6a38f27`, "aligned to the built runtime and room-play").
 
-**Gaps.**
-- TODO (capture): a screenshot of Kiro's spec view for one spec (requirements, design and task list), ideally with a task being run.
-- TODO (capture): one moment where Kiro's requirements or design pushed back on the brief, in the author's words.
-- TODO (capture): `docs/build-log.md` has an empty first entry (2026-11-23: "Kiro:" and "Broke / caught:" are blank) and no entries for specs 3, 4 and room-play. Add them from memory or from the commit messages.
+**Story: the last feature, built spec-first (Dec 2–3).** The final-door puzzle (spell the crypt's central word from sigils earned at each station) was written as a spec before any code: `8e312ba` holds the requirements (escape always possible, no drag, the word must come from the notes, old saves still load), the design (plain-JSON state, four reducer events, the selection rule for generated crypts) and the tasks. Running the tasks in waves (`9fd1523`, build log "Step 6"): task 1.1 pinned five pre-change event logs and their states before the reducer was touched; task 5.1 found that a stored word-less sample under the same ID would make saving fail with `manifest-conflict`, so the samples moved to new `-v3` IDs and each older ID keeps its own build. The six properties in its design (escape reachable from any final-door state, the sigils always spell exactly the word, save and resume keep the puzzle) were kept as written and all pass; their first two failures were in test support, not in the game.
+
+**Specs compared with prompt-driven work.** The other Dec 2 steps were done from a written step list (`docs/briefs/final-steps-dec2.md`) as direct prompts, without specs. They were faster to start, and right for visual work judged by eye, but each needed a round of fixes from live play (build log, "Fixes from live play of Steps 4 and 5"). The spec-built puzzle touched the reducer, saves and samples, and needed no fix after it landed. Our rule of thumb from this project: spec anything that changes state or data; prompt directly for layout and motion, then check it live.
 
 ---
 
@@ -63,7 +64,7 @@ Briefs that fed specs: `docs/briefs/room-runtime-spec-brief.md`, `docs/briefs/sp
 | `.kiro/steering/structure.md` | always | Repo layout, file-size and naming rules |
 | `.kiro/steering/tech.md` | always | Stack, commands, testing rules |
 | `.kiro/steering/design-system.md` | file match (`apps/web/src/**/*.tsx`, `*.css`, `apps/web/public/art/**`) | Palette, type, art rules, lock objects, motion |
-| `.kiro/steering/accessibility.md` | file match (`apps/web/src/**/*.tsx`, `*.css`) | Lantern mode, keyboard, screen readers, touch |
+| `.kiro/steering/accessibility.md` | file match (`apps/web/src/**/*.tsx`, `*.css`) | Keyboard, screen readers, focus, reduced motion, desktop pointer |
 | `.kiro/steering/security.md` | file match (`apps/worker/**/*.ts`, `packages/core/**/*.ts`) | Untrusted input, budget, privacy, secrets |
 | `.kiro/steering/tone.md` | auto (by description) | Voice for UI copy, errors, README |
 
@@ -82,9 +83,7 @@ First committed in `392b7ed` "Add steering docs". It was edited as the build wen
 
 **Story: steering shaped a design.** `docs/briefs/front-of-house-design.md` (commit `bace3df` for the code) was written under the design-system, accessibility, evidence-and-honesty and tone rules. It follows the always-lit rule, the single live region and the 44 px targets, and it places the art styles outside `features/ingest/` because the style guard forbids `url()` and viewport units there.
 
-**Gaps.**
-- TODO (capture): one before/after where a steering rule changed what Kiro produced (for example the banned-words test failing on a draft string).
-- TODO (capture): a screenshot of the steering list in Kiro.
+**Story: steering changed with the design, in the same commit as the code.** When the title storm was made more frequent (Step 1, `3f20e26`), Kiro edited the rule in `design-system.md` ("every 5–8 s, first event within 2 s") in the same change as the code, so the rule the next session reads matches the game. Earlier, the "Dread, not shock" and "Horror through consequence and story" rules replaced blanket bans on flashing and horror, and the flash limits (at most 3 in any second, none under reduced motion) stayed as hard rules.
 
 ---
 
@@ -114,14 +113,7 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 
 **Requirements.** Node 22.18 or newer (the scripts are TypeScript run by `node` directly, like `scripts/check-structure.ts`), and a restart of the Kiro session so it picks up new hook files. The room-runtime brief (`docs/briefs/room-runtime-spec-brief.md`, line 144) records that file hooks fire on agent edits and not on manual edits in the editor, so capture a hook by asking Kiro's chat to make the edit.
 
-**Capture recipes (TODO (capture): one screenshot each, saved in `docs/captures/`).**
-1. Related tests: ask Kiro to add and then remove a blank line in `packages/core/src/chunker-rebalance.ts`. Capture the hook's output. By hand: `node scripts/hooks/related-tests.ts --file packages/core/src/chunker-rebalance.ts`.
-2. Tasks format: ask Kiro to re-save `.kiro/specs/room-play/tasks.md` (clean result), then `.kiro/specs/generation-and-evaluation/tasks.md` (the garbled lines). By hand: `node scripts/hooks/check-tasks-format.ts --all`.
-3. Wording: ask Kiro to re-save `packages/core/src/copy.ts` unchanged (green). Then, on a scratch branch, ask it to add the word "mastered" inside any string: the test should fail. Discard with `git checkout -- packages/core/src/copy.ts`.
-
-**Gaps.**
-- TODO (capture): the three screenshots above, and one real moment where a hook caught something you did not expect.
-- TODO (capture): a screenshot of the three hooks listed in Kiro's hooks panel.
+**How to see each hook run.** Ask Kiro's chat to make the edit (file hooks fire on agent edits): re-save `packages/core/src/chunker-rebalance.ts` (related tests), re-save `.kiro/specs/room-play/tasks.md` (tasks format), or add the word "mastered" to a string in `packages/core/src/copy.ts` on a scratch branch (the wording test fails; discard the change). Each script can also be run by hand, for example `node scripts/hooks/related-tests.ts --file packages/core/src/chunker-rebalance.ts`.
 
 ---
 
@@ -131,31 +123,27 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 
 | Count | Command | Result |
 | --- | --- | --- |
-| Files that import fast-check | `grep -rl "fast-check" --include=*.ts --include=*.tsx apps packages \| grep -v node_modules \| wc -l` | 121 |
-| Files that run a property or command sequence | `grep -rl "fc.assert\|fc.property\|fc.asyncProperty\|fc.commands" --include=*.ts --include=*.tsx apps packages \| grep -v node_modules \| wc -l` | 111 |
-| Files that mention a numbered "Property N" | `grep -rln "Property [0-9]*" --include=*.ts packages apps \| grep -v node_modules \| wc -l` | 83 |
+| Files that import fast-check | `grep -rl "fast-check" --include=*.ts --include=*.tsx apps packages powers \| grep -v node_modules \| wc -l` | 175 |
+| Files that run a property or command sequence | `grep -rl "fc.assert\|fc.property\|fc.asyncProperty\|fc.commands" --include=*.ts --include=*.tsx apps packages powers \| grep -v node_modules \| wc -l` | 154 |
 
 **Story: the chunker counterexample.** `docs/build-log.md`, "Property 12 caught a design flaw in the chunker merge step (spec ingestion-and-evidence, task 4.7)".
 - Caught: the chunk-size property test, seed `1973783039`, fed one sentence of about 2,400 characters and got chunks of 1,199, 1,200 and 21 characters. A short last piece was merged backward, the merged text was over 1,200 characters, and splitting again cut at the same word boundary, so the short tail came back. The design said a merged piece is never merged again, so nothing fixed it.
 - Fixed: when the second split leaves a tail under 40 characters, the last two pieces are rebalanced. Code: `packages/core/src/chunker-rebalance.ts`. Property 12 and requirement 6.14 stayed as written; design step 4 was updated.
 - Commit: `70654d4` "Chunker with offset-based splitting and rebalance (task 4)". Test: `packages/core/src/chunker-size.test.ts`.
-- TODO (capture): a screenshot of the failing shrunk counterexample, and your own one-line account of how it felt to find a design flaw this way.
 
 **Story: the PDF line-break repair.** Commit `716b9ca` "Reflow PDF line breaks before chunking; property tests and dev notes 11-12".
 - Evidence in the commit: `packages/core/src/reflow.ts` (and `reflow.test.ts`, 165 lines added in that commit), generators in `packages/core/src/test-support/wrap-arbitraries.ts` and `line-break-artifacts.ts`, `packages/core/src/chunker-sentence-integrity.test.ts`, `packages/core/src/pipeline/line-break-eval.test.ts`, and two dev notes written to look like PDF text: `eval/dev/notes/dev-11-pdf-sleep-and-memory.txt` and `dev-12-pdf-feedback-and-motivation.txt` (dev-12 contains a hyphenated line break, "im-" then "prove").
 - What the code says it does (header of `reflow.ts`): it undoes hard line wrapping so the text the model reads and the text a quote is resolved against are the same string. It joins hyphen breaks, turns other single line breaks inside a paragraph into spaces, leaves blank lines alone, and keeps headings and list items. It is pure and idempotent.
-- What happened (draft from the session record; put it in your own words): crypts generated live from a real PDF of study notes showed words such as "hetero-sexual" in questions, answers and evidence. Kiro traced it before changing anything: `assemblePageText` keeps every hard wrap (`exam-\nple`), `chunkDocument` passed that text unchanged, and `buildNotesBlock` put it straight into the prompt, so the model saw `hetero-\nsexual` and wrote it back with a hyphen. Quote matching still worked, because `normalise.ts` joined the hyphen break only while matching, which is why it never showed up as a failed check.
+- What happened: crypts generated live from a real PDF of study notes showed words such as "hetero-sexual" in questions, answers and evidence. Kiro traced it before changing anything: `assemblePageText` keeps every hard wrap (`exam-\nple`), `chunkDocument` passed that text unchanged, and `buildNotesBlock` put it straight into the prompt, so the model saw `hetero-\nsexual` and wrote it back with a hyphen. Quote matching still worked, because `normalise.ts` joined the hyphen break only while matching, which is why it never showed up as a failed check.
 - The property that pins the fix (`reflow.test.ts`): a paragraph wrapped at a random width from 8 to 90 characters, with or without soft hyphens, trailing spaces and broken page ranges, must reflow back to exactly the unwrapped paragraph; its chunks and chunk IDs must equal those of the unwrapped text; a quote copied from the unwrapped text must resolve; and reflowing twice changes nothing.
 - Measured effect (`line-break-eval.test.ts` with `EVAL_REPORT=1`): artifacts in what the model is sent went from 3 hyphen / 3 mid-word / 11 mid-sentence to 0 / 0 / 0 for dev-11, and from 2 / 2 / 16 to 0 / 0 / 0 for dev-12. dev-01 to dev-10 were 0 before and after.
 - Known limit, stated in the commit: a compound the PDF wraps at its own hyphen (`well-\nknown`) becomes "wellknown"; no rule can tell it from a soft hyphen.
-- TODO (capture): your own two sentences on seeing it in the live crypt, and a build-log entry with the same title as the commit.
 
 **Story: model-based runtime tests.** `packages/core/src/runtime/runtime-model.test.ts` with `packages/core/src/test-support/runtime-model-harness.ts` drives the reducer with random command sequences. Build-log notes under "Bugs caught in review (spec 2)": Property 2 was flaky because random runs rarely got far enough, and model runs ran below 100 iterations with no proof they reached ghosts, so coverage counters were added. The escape-coverage run is pinned with `seed: 424242, numRuns: 300` in that test file.
 
 **Other examples to cite (files exist):** judges never throw on any input (`packages/core/src/test-support/judge-totality.ts`); room assembly never places two concepts with the same answer (`packages/core/src/pipeline/room-assembly-duplicates-property.test.ts`); stored notes round-trip (`packages/core/src/notes-record-roundtrip.test.ts`); export round-trip (`apps/web/src/state/storage/export-run-property.test.ts`); the share card carries no study text (`apps/web/src/features/share/share-card-no-leak.test.tsx`).
 
 **Story: the `answerKey` idempotence counterexample.** While the per-type duplicate-answer checks were extended to the combination dial (2026-11-27, late evening), the property "`answerKey` is idempotent" in `packages/core/src/checks/duplicate-answers*.test.ts` failed with the shrunk input `"A A 0"`. One pass removed one leading article and gave `"a 0"`; a second pass gave `"0"`. The bug had existed since commit `38e0c61`, where the duplicate-answer check was introduced, and every example-based test had passed. Its effect was narrow (two answers that both start with a repeated article might not be recognised as duplicates), but it was a real logic error no hand-written case had covered. Fix: `LEADING_ARTICLE` in `packages/core/src/checks/duplicate-answers.ts` now strips every leading article (`/^(?:(?:a|an|the) )+/`). Landed in commit `745f33d`.
-- TODO (capture): a screenshot of the failing property output if you can reproduce it by reverting the regex locally (do not commit the revert).
 
 ---
 
@@ -189,7 +177,6 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 
 *design-critic* reviewed three live screens through Playwright MCP (below): the desk hub, the notes book and the first room of the HTTPS sample, on desktop and phone sizes. Real findings, fixed in commit `5e238bc`: lock-panel and resume buttons rendering as browser-default grey; the accessible status of a lock answered wrongly reading "settled, excluded from score", which was untrue (now "settled, not solved"); no `h1` on the room screen; no visible Close control on an open lock for touch users; a stale "Questions from your own notes are coming later" line; struck-through unavailable length options. One false alarm: a "1.78 px" focus ring came from the browser window's 0.9 device-pixel ratio, not from the 2 px token.
 
-- TODO (capture): your own one line on a finding you agreed with and one you did not.
 
 ---
 
@@ -212,25 +199,14 @@ The wording hook on `packages/core/src/copy.ts` ran 1 test file, 9 tests, 0.482 
 
 No secrets are in the file. The server was not run headless in the config, so you can watch the browser; add `--headless` to hide it.
 
-**What was checked while writing this.** On 2026-11-27 the pinned server was started with these arguments (plus `--headless`) and driven over stdio against a local test page. It reported 25 tools, and `browser_navigate`, `browser_snapshot` and `browser_take_screenshot` worked; a navigation to `https://example.com/` was blocked by the origin list (`ERR_BLOCKED_BY_CLIENT`). That run did not go through Kiro itself. TODO (capture): the same check in Kiro's MCP panel, as a screenshot of the server connected.
+**What was checked while writing this.** On 2026-11-27 the pinned server was started with these arguments (plus `--headless`) and driven over stdio against a local test page. It reported 25 tools, and `browser_navigate`, `browser_snapshot` and `browser_take_screenshot` worked; a navigation to `https://example.com/` was blocked by the origin list (`ERR_BLOCKED_BY_CLIENT`). That run did not go through Kiro itself.
 
 **One-time setup.**
 1. In Kiro, make sure MCP support is on (settings, search "MCP"). Saving `mcp.json` reconnects the servers.
 2. Install the browser the server uses: `npx @playwright/mcp@0.0.86 install-browser chrome-for-testing`. Without it, every browser tool returns a "browser is not installed" error that names this command.
 3. Start the app in a terminal: `pnpm dev` (the dev server listens on `http://localhost:5173` unless that port is taken; if it prints another port, add it to `--allowed-origins`).
 
-**Play the sample crypt through MCP and take screenshots.** In a Kiro chat, with the default agent or design-critic, paste:
-
-> Use the Playwright tools to play the sample crypt on http://localhost:5173/ingest. Paste a short paragraph of notes, press "Confirm notes", then "Enter the crypt". In the first room, open each lock in turn, answer from the sample notes in samples/human-heart.txt as a learner would, and deliberately answer one question wrong so a ghost appears. Read the evidence panel after each answer. Take a screenshot of the room before the first answer (docs/captures/mcp-sample-crypt-room.png), of an evidence panel (docs/captures/mcp-sample-crypt-evidence.png), and of the Autopsy at the end (docs/captures/mcp-sample-crypt-autopsy.png). Report what each screenshot shows and any control you could not reach by keyboard.
-
-Notes for the run:
-- The first approval prompt is for `browser_navigate`. Approve it for the session.
-- Lock buttons have accessible names such as "Coffin lock: rune cipher, unsolved" (accessibility steering), so the agent can find them in a snapshot. Answers are typed into the panel's input or chosen from its options.
-- The live app at https://escape-the-crypt.pages.dev can be used instead of the dev server. Do not paste personal notes into it through a browser tool.
-- The entry is the desk hub: start from `/`, then choose a sample crypt from the shelf.
-- The server also writes `page-*.yml` snapshots into `docs/captures/`. They are git-ignored; only the screenshots you name are kept.
-
-**Gaps.**
+**Evidence.**
 - Screenshots from the 2026-11-28 design-critic run are in `docs/captures/`: `design-critic-desk*.png`, `design-critic-ingest*.png` and `design-critic-room*.png` (desktop, Lantern mode and phone width).
 - **What it showed that unit tests could not:** the computed look of the buttons (unit tests checked class names and roles, and passed, while the real browser drew unstyled grey buttons); focus moving into the lock panel and back after Escape and Continue in the full app flow; the phone layout of the length options once every screen was put together.
 
@@ -268,9 +244,7 @@ Notes for the run:
 
 **Honest limits.** The Power does not generate questions itself and does not run the blind model review. A question that passes is not thereby a good one; the tool results say so in `notChecked`. The committed bundle is a copy of core's code at build time: the tests catch a changed `CHECK_VERSION` or tool list, not every edit to core.
 
-**Gaps.**
-- TODO (capture): install the Power in Kiro from the folder, a screenshot of it listed in the Powers panel, and a short recording of one quiz made from `samples/human-heart.txt` with one question failing a check and being repaired. The server has been run over stdio by the tests, not yet inside Kiro, so how Kiro expands `${PLUGIN_ROOT}` is not yet observed here.
-- TODO (decision): whether to publish the Power from this repository's `powers/` folder as it stands, or to give it its own repository.
+**Status.** The Power is published from this repository's `powers/grounded-quiz/` folder, next to the code it packages, and its bundle is rebuilt before release (`node powers/grounded-quiz/scripts/build.mjs`). Its server has been exercised over stdio by its tests; this write-up does not claim an install inside Kiro.
 
 ---
 
@@ -304,38 +278,33 @@ These two runs predate the later check changes. The six-type re-record after pha
 **Story: the single-lock room.** Commit `38e0c61` is titled "Fix single-lock rooms (promote alternates, hint recompute, leak refill); duplicate-answer check; …". What the repo shows:
 - In `eval/results/2026-11-27.json`, 11 of the 12 dev notes assembled a room with 2 locks; `dev-12-pdf-feedback-and-motivation.txt` assembled 1. In `eval/results/2026-11-27-2.json`, all 12 notes assembled 2 locks, and every note reports `duplicateAnswers: 0`.
 - The fix and its tests are in the same commit: `packages/core/src/pipeline/room-assembly-select.ts`, `room-assembly-promotion.test.ts`, `room-assembly-duplicates-property.test.ts`, `packages/core/src/checks/duplicate-answers.ts`, and the `replay --policy both` option of the evaluation CLI, which compares assembly policies on recorded cassettes at no cost.
-- What the session record shows (draft; put it in your own words): live crypts in production kept coming out with a single lock per room, and the first guess was that séance-board questions were being rejected. The first recorded run disproved it: séance questions were accepted 74 of 83 times. Replaying the same recorded calls through the old and the new assembly (`eval replay --policy both`, free) gave rooms with 1 lock / 2 locks of **9 / 3 before and 0 / 12 after**, and rooms with a séance lock went from 4 of 12 to 12 of 12. The cause was in room assembly, not generation: the model chose rune cipher as the primary for 85 of 92 concepts and séance board as the alternate for 76, and the old assembly only ever placed a séance *primary*, so every accepted séance alternate was thrown away. The same replay data exposed two more single-lock causes, both fixed in this commit: the mapper rejected 13 accepted rune questions whose model-written hint length disagreed with the answer (the hint is now recomputed from the answer for generated questions), and when the leak scan dropped a concept its replacement was never tried (selection now re-runs until the scan drops nothing).
+- What happened: live crypts in production kept coming out with a single lock per room, and the first guess was that séance-board questions were being rejected. The first recorded run disproved it: séance questions were accepted 74 of 83 times. Replaying the same recorded calls through the old and the new assembly (`eval replay --policy both`, free) gave rooms with 1 lock / 2 locks of **9 / 3 before and 0 / 12 after**, and rooms with a séance lock went from 4 of 12 to 12 of 12. The cause was in room assembly, not generation: the model chose rune cipher as the primary for 85 of 92 concepts and séance board as the alternate for 76, and the old assembly only ever placed a séance *primary*, so every accepted séance alternate was thrown away. The same replay data exposed two more single-lock causes, both fixed in this commit: the mapper rejected 13 accepted rune questions whose model-written hint length disagreed with the answer (the hint is now recomputed from the answer for generated questions), and when the leak scan dropped a concept its replacement was never tried (selection now re-runs until the scan drops nothing).
 - Why it matters for the write-up: the evaluation skill turned a wrong hypothesis into a measured, free before/after on identical model output.
 
-**Gaps.**
-- TODO (capture): a screenshot of the skill being used in Kiro, with the spend cap in view.
-- TODO (capture): the final held-out run through the same skill, once the configuration is frozen. The README's "Measured quality" table is waiting for it.
+**Held-out evaluation.** The skill also guards a one-shot held-out run (two human raters, run once after the configuration is frozen). That run was not done for this submission, so the README reports dev-set tuning numbers only and labels them as such.
 
 ---
 
 ## 9. Surfaces
 
-The repo shows work done in the Kiro IDE (spec folders, hooks created with `createHook`, steering with inclusion modes, a skill). Nothing in the repo shows which other Kiro surfaces were used.
-
-- TODO (capture): list every surface used (IDE chat, spec view, hooks panel, autopilot or supervised mode, CLI if any), with one screenshot each.
-- TODO (capture): the time split between spec sessions and vibe sessions, if you want to state it. Do not state a ratio that is not recorded.
+- **Kiro IDE**: almost everything. Spec sessions (requirements, design, tasks, and running tasks from the spec view, in waves for `final-recall-sigils`), chat sessions for the Dec 2 steps, hooks created with `createHook`, the two custom agents chosen from the agent picker, and the Playwright MCP server driven by design-critic.
+- **Kiro CLI**: Step 7 (the escape sequence) was done in the CLI (`15982b0`, build log "Step 7 (Escape), done in the Kiro CLI"). How it compared: the same steering and repo docs applied, the agent ran the tests and reported in the terminal, and it suited a small, well-specified change; for visual steps we preferred the IDE, where diffs and the running app sit side by side.
 
 ---
 
-## 10. Final desktop QA and release handoff
+## 10. The last week in Kiro (Dec 2–4)
 
-The browser suite covers title, desk, notes book, import, lock questions and evidence, the final door, and the Autopsy. The release keyboard spec starts on the title, checks that the same Sound preference reaches the in-game Menu, and finishes by saving the Autopsy and returning focus to Your crypts. It checks both a 1024 × 640 CSS viewport and a 512 × 320 proxy for 200% zoom. These checks do not replace a native zoom or screen-reader pass. The ghost motion test checks transform-only keyframes, not frame rates on target hardware.
+The final eight steps were each one Kiro session, committed and checked on the live site before the next began (build log, "Step 1" to "Step 8"):
 
-The [Devpost draft](briefs/devpost-draft.md) is not published. Record the final media and tag and submit only after the release build is green.
+| Step | Commit | Kiro surface |
+| --- | --- | --- |
+| 1 Landing: the intro on every load, a more frequent storm with the figure first, the tagline | `3f20e26` | IDE |
+| 2 Desk: props visible, the "Read this first" letter, the stations guide before every descent, Import in the Menu | `3d5b468`, `94f1977`, `73072c7` | IDE |
+| 3 Generation wait: the worker sends stage counts, the guide fills the wait | `f285b8e`, `3484efd` | IDE |
+| 4 Entering a room: station tags, Crypt Keeper captions, candle flicker, mist, the archway figure, dressing layers | `9120e80` | IDE |
+| 5 Room moments: zoom into stations, correct answers open in the world, ghosts burst, haunt and get banished | `8f36663`, `d6370ba` | IDE |
+| 6 Final door: the final-recall-sigils spec run in waves | `8e312ba` (spec), `9fd1523` | IDE (spec view) |
+| 7 Escape: the clip, then the dawn doorway | `15982b0` | CLI |
+| 8 Autopsy on the desk: rows reveal, the verdict seal | `ac186aa` | IDE |
 
-## Submission checklist for this document
-
-- [ ] Re-run the counting commands on the final commit and update every figure.
-- [ ] Fill each TODO (capture), or delete the sentence it sits under. Screenshots go in `docs/captures/` (see its README for the planned names).
-- [ ] Hooks: one captured run for each of the three hooks; the garbled characters the tasks hook found are fixed by the owner of that spec.
-- [ ] Agents: one captured report from each of crypt-keeper and design-critic, on real output.
-- [ ] MCP: the server connected in Kiro, and the sample-crypt run with its screenshots.
-- [ ] Add the missing build-log entries (first entry blank fields, PDF line breaks, specs 3, 4, room-play, evaluation skill, the three hooks, the two agents, the MCP server).
-- [ ] Powers: the Power installed in Kiro from the folder, with a screenshot and a short recording (section 7); rebuild the bundle if core changed since.
-- [ ] After the paid re-record, update section 8 with the new run files.
-- [ ] Link this file from the README.
+**Tests at `ac186aa`** (`npx vitest run` in each package): core 227 files, 1,925 tests (plus 1 expected failure); web 207 files, 1,578 tests; worker 39 files, 478 tests; scripts 13 files, 224 tests; all pass. The full Playwright run in the Step 7 entry: 483 passed, 1 skipped, and 1 known flaky axe test that passes on a re-run. CI runs lint, typecheck, the unit suites and Playwright (Chromium and Firefox) on every push.

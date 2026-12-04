@@ -9,7 +9,7 @@ Built for Kiroween 2026 (Costume Contest) with Kiro. Every spooky element carrie
 ## Try it
 
 - **Live app:** https://escape-the-crypt.pages.dev
-- **Demo video:** TODO (capture): add the link when the video is uploaded.
+- **Desktop only.** Open it in a desktop or laptop browser; phones and tablets get a short notice instead.
 
 ## Try it in 60 seconds
 
@@ -95,19 +95,14 @@ pnpm test         # unit, property-based and recorded-cassette tests: core, web,
 pnpm lint         # eslint and the structure checks (scripts/check-structure.ts)
 pnpm typecheck
 pnpm --filter @escape-the-crypt/web exec playwright install --with-deps chromium firefox   # once
-pnpm e2e          # Playwright: Chromium, Firefox and Pixel 7 emulation, including axe scans
+pnpm e2e          # Playwright: Chromium and Firefox, including axe scans
 ```
 
 - Tests never call a real AI provider. They replay recorded cassettes, and the end-to-end tests answer the worker origin with a fake.
-- Counts from a run on 2026-11-27 (HEAD `6be0ebc` plus uncommitted edits): core 143 files, 1,145 tests; worker 19 files, 228 tests; web 136 files, 1,126 tests; scripts 1 file, 24 tests; all passed. The last full end-to-end run in `docs/build-log.md` (Checkpoint 30) was 172 passed, 0 failed, 1 skipped.
-- TODO: re-run `pnpm test` and `pnpm e2e` on the final commit and update these numbers.
+- Counts at commit `ac186aa` (2026-12-04): core 227 files, 1,925 tests (plus 1 expected failure); web 207 files, 1,578 tests; worker 39 files, 478 tests; scripts 13 files, 224 tests; all pass. The last full end-to-end run in `docs/build-log.md` (Step 7) was 483 passed and 1 skipped, with 1 known flaky axe test that passes on a re-run.
 - Paid evaluation runs go only through the evaluation skill (`.kiro/skills/evaluation/SKILL.md`). Replaying recorded cassettes is free:
   `pnpm --filter @escape-the-crypt/worker eval replay --model <model-id> --policy both`
 
-## Release checklist
-- [ ] Rebuild the Power bundle at Tuesday's freeze, and again before submission: `node powers/grounded-quiz/scripts/build.mjs`. The bundle in `powers/grounded-quiz/server/index.mjs` contains a copy of core, so it is stale after any change to core. Commit the rebuilt file.
-- [ ] Publish the Power from this repo's `powers/` folder, so judges see it next to the code. Check that `powers/grounded-quiz` installs from that folder after the second rebuild.
-- [ ] Re-run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm e2e` on the final commit, and update the counts under Tests.
 ## Repo layout
 
 ```
@@ -128,17 +123,7 @@ scripts/         structure checks (file size, naming, imports, build contents)
 
 ## Measured quality
 
-Not measured yet. These cells are filled only from the held-out set, run once after the configuration is frozen and rated by two people (see the evaluation skill), and each links to its `eval/results/` file. Numbers from the dev set are tuning aids and are not reported as quality. For reference, the latest dev runs (`eval/results/2026-11-27-3.json` with all six lock types, and `2026-11-28.json` with the conflict check on) published a crypt for 12 of 12 dev notes at about $0.03 per note; the code has since moved to Check_Version `2026-11-28.1`.
-
-| Measure | Set | Configuration (model, Check_Version, prompt versions) | Result | Source file |
-| --- | --- | --- | --- | --- |
-| Questions accepted per lock type | holdout | TODO | TODO | TODO |
-| Rejected by code check (per Check_ID) | holdout | TODO | TODO | TODO |
-| Rejected by blind review | holdout | TODO | TODO | TODO |
-| Adversarial questions wrongly accepted | adversarial | TODO | TODO | TODO |
-| Wrong-accepted questions found by a human reader | holdout | TODO | TODO | TODO |
-| Cost per generated crypt (USD) | holdout | TODO | TODO | TODO |
-| Time per generated crypt | holdout | TODO | TODO | TODO |
+**Dev-set tuning numbers only.** The held-out evaluation (a frozen configuration, run once, rated by two people) was not run for this submission, so there is no quality result to report, and none is claimed. What the dev runs show (`eval/results/2026-11-27-3.json` with all six lock types, and `2026-11-28.json` with the conflict check on): a crypt was published for 12 of 12 dev notes, at about $0.03 per note, with p50 10.4 s and p90 14.3 s per note across all stages in the six-type run. These are tuning aids on notes the prompts were tuned against, not evidence of question quality. The code has since moved to Check_Version `2026-11-28.1`.
 
 ## Limits
 
@@ -150,7 +135,7 @@ Not measured yet. These cells are filled only from the held-out set, run once af
 - **No claims about learning.** The app does not claim to improve results, mastery or exam performance.
 - **AI provider and what is sent.** Generation uses OpenAI through the worker, with the model named by `OPENAI_MODEL`. Only the text of the notes you confirm is sent (up to 6,000 words), plus the worker's own prompts. Your PDF file and its name never leave your device. The worker keeps job text and results only while the job runs and for 30 minutes after it ends by default, then keeps a content-free record for 24 hours. Its logs hold counts, timings and error types, never notes or model output. Under OpenAI's default API terms, data sent to the API is not used to train OpenAI's models, and OpenAI may keep it for up to 30 days for abuse monitoring. See [OpenAI's API data controls page](https://developers.openai.com/api/docs/guides/your-data) for the details, which can change. If the worker is switched to the Gemini fallback (`PROVIDER=gemini`), the same text goes to Google's Gemini API instead, through `generateContent`, which keeps no conversation state. On paid quota, Google's terms say prompts and responses are not used to improve its products and are logged for a limited time to detect policy violations; on unpaid quota, human reviewers may read them, so the fallback must use a billing-enabled project. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms), which can change.
 - **The worker's budget cap is in memory.** It resets if the worker restarts. The backstop is a monthly limit on the provider project. A database-backed ledger is planned.
-- **Samples are drafts.** The sample question files are marked draft until the author has read every question, so none shows the "Human-reviewed" label yet. TODO: update after review.
+- **Samples are drafts.** The sample question files are marked draft until the author has read every question, so none shows the "Human-reviewed" label.
 - **Not in this version:** accounts, leaderboards, teacher mode, multiplayer, OCR, diagram labelling, server-side storage of private uploads.
 - **Art is AI-generated and disclosed** in `ASSETS.md`, with prompt logs in `docs/art/`. Interface elements are drawn in code.
 
